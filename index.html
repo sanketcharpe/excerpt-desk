@@ -45,6 +45,7 @@ button,label.btn,input,select,textarea{font:inherit;color:inherit}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:9px 16px;border-bottom:1px solid var(--line);background:var(--surface)}
 .brand{font-family:var(--f-read);font-weight:600;font-style:italic;font-size:19px;letter-spacing:-.01em;white-space:nowrap}
 .brand b{font-style:normal;color:var(--accent)}
+.brand .appv{font:500 10px/1 var(--f-ui,system-ui);font-style:normal;color:var(--muted);margin-left:6px;letter-spacing:0}
 .projbtn{display:flex;flex-direction:column;align-items:flex-start;min-width:0;flex:1 1 170px;line-height:1.25;border:0;background:transparent;cursor:pointer;padding:2px 6px;border-radius:6px;text-align:left}
 .projbtn:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .projbtn .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -815,7 +816,7 @@ html.paper .rcvbox{background:rgba(60,60,58,.35)}
 <body>
 <div class="app" id="app" data-pane="doc">
   <header class="bar">
-    <span class="brand">Excerpt <b>Desk</b></span>
+    <span class="brand">Excerpt <b>Desk</b><small class="appv" id="appV"></small></span>
     <button class="projbtn" id="projBtn" title="Open the library"><span class="nm" id="projName">Loading…</span><span class="ct" id="projStatus"></span></button>
     <div class="tabs" role="group" aria-label="View">
       <button id="tabDoc" aria-pressed="true">PDF</button>
@@ -2371,7 +2372,7 @@ function tapHint(mouse){clearTimeout(tapHintT);tapHintT=setTimeout(()=>{if(Date.
   toast(mouse?'Double-click on the worksheet to type there.':'Press and hold on the worksheet to type there. A quick tap is ignored.')},380)}
 
 /* ================= problem recorder: a short diary of recent actions, kept on this device only ================= */
-const APPV='2026-12-10c';
+const APPV='2026-12-10d';
 let crumbs=[];try{crumbs=JSON.parse(localStorage.getItem('xdesk:log')||'[]')}catch(e){crumbs=[]}
 function crumb(m){try{crumbs.push([Date.now(),String(m).slice(0,160)]);if(crumbs.length>90)crumbs=crumbs.slice(-90);localStorage.setItem('xdesk:log',JSON.stringify(crumbs))}catch(e){}}
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
@@ -2410,6 +2411,18 @@ async function checkNewer(){if(!navigator.onLine||(location.protocol!=='https:'&
   try{const r=await fetch('./index.html?check='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const APPV='([^']+)'/);
     if(m&&m[1]>APPV&&m[1]!==verTold){verTold=m[1];ls('xdesk:newestv',m[1]);crumb('newer version on GitHub: '+m[1]);
       toast('A newer version of Excerpt Desk ('+m[1]+') is ready.',{label:'Load it now',run:async()=>{try{if(proj&&saveT)await saveNow()}catch(e){}location.replace(location.pathname+'?v='+Date.now())}})}}catch(e){}}
+try{$('#appV').textContent='v '+APPV}catch(e){}
+/* Dec 2026: on every opening, look for a newer version first and load it straight away (once per opening),
+   so an old copy kept by the iPad or the installed app never stays in use */
+(async()=>{let done=null;try{done=sessionStorage.getItem('xdesk:vchk')}catch(e){}
+  if(done||!navigator.onLine||location.protocol!=='https:')return;try{sessionStorage.setItem('xdesk:vchk','1')}catch(e){}
+  try{const ac=new AbortController();setTimeout(()=>ac.abort(),4000);
+    const r=await fetch('./index.html?check='+Date.now(),{cache:'no-store',signal:ac.signal});if(!r.ok)return;const m=(await r.text()).match(/const APPV='([^']+)'/);
+    if(m&&m[1]>APPV&&!proj?.blocked){crumb('newer version '+m[1]+' found on opening; loading it');ls('xdesk:newestv',m[1]);
+      try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
+      try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(x=>x.update().catch(()=>0)))}catch(e){}
+      if(!(P&&!untitled()&&saveT))location.replace(location.pathname+'?v='+Date.now());
+      else toast('A newer version of Excerpt Desk ('+m[1]+') is ready.',{label:'Load it now',run:async()=>{try{await saveNow()}catch(e){}location.replace(location.pathname+'?v='+Date.now())}})}}catch(e){}})();
 setTimeout(checkNewer,20000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(checkNewer,3000)});
 async function problemReport(){
