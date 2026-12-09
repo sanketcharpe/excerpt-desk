@@ -348,6 +348,11 @@ button,label.btn,input,select,textarea{font:inherit;color:inherit}
 .plist li .files mark{background:color-mix(in srgb,#ffd84d 70%,transparent);color:inherit;border-radius:2px}
 .plist li .n mark{background:color-mix(in srgb,#ffd84d 70%,transparent);color:inherit;border-radius:2px}
 .item.text{display:flex;align-items:flex-start;gap:6px;max-width:var(--nw);font-family:var(--note-font);line-height:1.42;color:var(--ink)}
+.nhl{border-radius:2px;padding:0 1px;color:#1b1f27}
+.nhlbar{position:fixed;z-index:80;display:flex;gap:4px;align-items:center;padding:5px 6px;background:var(--surface);border:1px solid var(--line);border-radius:9px;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.nhlbar[hidden]{display:none}
+.nhlbar .sw{width:24px;height:24px;border-radius:50%;border:1px solid rgba(0,0,0,.15);background:var(--sc);cursor:pointer}
+.nhlbar .nx{width:26px;height:24px;border:0;background:transparent;cursor:pointer;color:var(--muted);font-size:13px}
 .tx{outline:none;white-space:pre-wrap;word-break:break-word;min-width:2ch;padding:1px 3px;border-radius:3px;cursor:text}
 .tx:empty::before{content:attr(data-ph);color:var(--muted);font-style:italic}
 .tx:focus{background:color-mix(in srgb,var(--accent) 7%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 35%,transparent)}
@@ -2223,6 +2228,42 @@ function removeItem(id,silent){
 }
 const pLabel=a=>a?'p.'+a.page:'';
 function srcTitle(a){if(!a)return'';if(!a.doc)return 'PDF not in this matter: '+(a.file||'');const d=docById(a.doc);return (d?d.title:'')+', page '+a.page+(a.missing?' (passage not found)':'')}
+/* ================= highlighting words inside worksheet notes (Dec 2026) =================
+   Select words in a note: a small colour bar appears above them. The note keeps its plain text plus a list of
+   coloured ranges (it.hl = [{s,e,c}]), so links, search, export and sync are unchanged. */
+function txFill(tx,it){
+  const t=it.text||'',hl=(it.hl||[]).filter(h=>h.e>h.s).sort((a,b)=>a.s-b.s);tx.textContent='';
+  if(!hl.length){tx.textContent=t;return}
+  let i=0;for(const h of hl){const s=Math.max(i,Math.min(t.length,h.s)),e=Math.min(t.length,h.e);if(s>i)tx.append(document.createTextNode(t.slice(i,s)));
+    if(e>s){const m=document.createElement('span');m.className='nhl';m.dataset.c=h.c;m.style.backgroundColor=COLORS[h.c]||COLORS.yellow;m.textContent=t.slice(s,e);tx.append(m)}i=Math.max(i,e)}
+  if(i<t.length)tx.append(document.createTextNode(t.slice(i)));else tx.append(document.createTextNode('\u200B')) /* so typing after a highlight is not coloured */}
+const HLNAME=(()=>{const m={};const d=document.createElement('div');document.body.append(d);for(const k in COLORS){d.style.backgroundColor=COLORS[k];m[getComputedStyle(d).backgroundColor]=k}d.remove();return m})();
+function txRead(tx){
+  let text='';const hl=[];
+  const colourOf=n=>{for(let p=n.parentNode;p&&p!==tx;p=p.parentNode){if(p.nodeType!==1)continue;if(p.dataset&&p.dataset.c&&COLORS[p.dataset.c])return p.dataset.c;
+      const bg=p.style&&p.style.backgroundColor;if(bg&&bg!=='transparent'&&!/rgba\(0, 0, 0, 0\)/.test(bg)){const k=HLNAME[bg]||HLNAME[getComputedStyle(p).backgroundColor];if(k)return k}}return null};
+  const walk=n=>{for(const c of [...n.childNodes]){
+      if(c.nodeType===3){const d=c.data.replace(/\u200B/g,'');const s=text.length;text+=d;const k=colourOf(c);if(k&&d.length){const last=hl[hl.length-1];if(last&&last.c===k&&last.e===s)last.e=text.length;else hl.push({s,e:text.length,c:k})}}
+      else if(c.nodeName==='BR'){text+='\n'}
+      else if(c.nodeType===1){const block=/^(DIV|P)$/.test(c.nodeName);if(block&&text&&!text.endsWith('\n'))text+='\n';walk(c)}}};
+  walk(tx);return {text,hl}}
+const nhlBar=document.createElement('div');nhlBar.className='nhlbar';nhlBar.hidden=true;
+nhlBar.innerHTML=Object.keys(COLORS).map(k=>'<button type="button" class="sw" data-c="'+k+'" title="'+CNAMES[k]+'" style="--sc:'+COLORS[k]+'"></button>').join('')+'<button type="button" class="nx" data-c="" title="Remove highlight">✕</button>';
+document.body.append(nhlBar);
+nhlBar.addEventListener('pointerdown',e=>e.preventDefault());
+nhlBar.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const sel=getSelection();if(!sel.rangeCount||sel.isCollapsed)return;
+  const tx=sel.anchorNode&&(sel.anchorNode.nodeType===1?sel.anchorNode:sel.anchorNode.parentElement).closest('.tx');if(!tx)return;
+  commitHist(true);try{document.execCommand('styleWithCSS',false,true)}catch(_){}
+  document.execCommand('hiliteColor',false,b.dataset.c?COLORS[b.dataset.c]:'transparent');
+  const el=tx.closest('.item'),it=el&&byId(el.dataset.id);if(it){const r=txRead(tx);it.text=r.text.replace(/\n$/,'');if(r.hl.length)it.hl=r.hl;else delete it.hl;touch();commitHist(true);
+    const keep=document.activeElement===tx;txFill(tx,it);if(keep){const rg=document.createRange();rg.selectNodeContents(tx);rg.collapse(false);sel.removeAllRanges();sel.addRange(rg)}}
+  nhlBar.hidden=true});
+let nhlT=null;
+document.addEventListener('selectionchange',()=>{clearTimeout(nhlT);nhlT=setTimeout(()=>{const sel=getSelection();
+  const n=sel&&sel.rangeCount&&!sel.isCollapsed?sel.anchorNode:null;const tx=n&&(n.nodeType===1?n:n.parentElement).closest&&(n.nodeType===1?n:n.parentElement).closest('#cards .tx');
+  if(!tx||!tx.contains(sel.focusNode)){nhlBar.hidden=true;return}
+  const r=sel.getRangeAt(0).getBoundingClientRect();nhlBar.hidden=false;const w=nhlBar.offsetWidth,h=nhlBar.offsetHeight;
+  nhlBar.style.left=Math.max(6,Math.min(innerWidth-w-6,r.left+r.width/2-w/2))+'px';nhlBar.style.top=Math.max(6,r.top-h-8)+'px'},120)});
 function renderItems(){
   if(!P)return;cardsEl.innerHTML='';
   for(const it of P.items){if(it.sheet!==curSheet)continue;
@@ -2241,7 +2282,7 @@ function renderItems(){
       el.className='item text';el.style.fontSize=(it.size||settings.fontSize)+'px';
       const chip=a?`<button class="achip${(!a.doc||a.missing)?' miss':''}" title="${esc('Go to '+srcTitle(a))}">${esc(pLabel(a))}</button>`:'';
       el.innerHTML=`<span class="grip" title="Drag to move">⠿</span>${chip}<div class="tx" contenteditable="true" spellcheck="true" data-ph="Type here"></div><span class="port" title="Drag onto another item to connect"></span>`;
-      el.querySelector('.tx').textContent=it.text||'';
+      txFill(el.querySelector('.tx'),it);
     }
     cardsEl.append(el);
   }
@@ -2269,7 +2310,7 @@ cardsEl.addEventListener('click',e=>{
 });
 cardsEl.addEventListener('input',e=>{
   const el=e.target.closest('.item');if(!el)return;const it=byId(el.dataset.id);if(!it)return;
-  if(e.target.classList.contains('tx'))it.text=e.target.innerText.replace(/\n$/,'');else if(e.target.classList.contains('cmt'))it.comment=e.target.innerText.replace(/\n$/,'');
+  if(e.target.classList.contains('tx')){const r=txRead(e.target);it.text=r.text.replace(/\n$/,'');if(r.hl.length)it.hl=r.hl;else delete it.hl}else if(e.target.classList.contains('cmt'))it.comment=e.target.innerText.replace(/\n$/,'');
   touch();drawLinks();posBar();
 });
 cardsEl.addEventListener('paste',e=>{if(!e.target.isContentEditable)return;e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,t)});
@@ -2381,7 +2422,7 @@ function tapHint(mouse){clearTimeout(tapHintT);tapHintT=setTimeout(()=>{if(Date.
   toast(mouse?'Double-click on the worksheet to type there.':'Press and hold on the worksheet to type there. A quick tap is ignored.')},380)}
 
 /* ================= problem recorder: a short diary of recent actions, kept on this device only ================= */
-const APPV='2026-12-10h';
+const APPV='2026-12-10i';
 let crumbs=[];try{crumbs=JSON.parse(localStorage.getItem('xdesk:log')||'[]')}catch(e){crumbs=[]}
 function crumb(m){try{crumbs.push([Date.now(),String(m).slice(0,160)]);if(crumbs.length>90)crumbs=crumbs.slice(-90);localStorage.setItem('xdesk:log',JSON.stringify(crumbs))}catch(e){}}
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
@@ -3002,7 +3043,7 @@ function normAnchor(a){
 function normItem(raw){
   const type=raw.type==='excerpt'?'excerpt':'text';const it={id:String(raw.id||uid()),type};
   if(type==='excerpt'){it.comment=String(raw.comment||'');if(typeof raw.img==='string'&&/^data:image\//.test(raw.img)){it.img=raw.img;it.iw=+raw.iw||0;it.ih=+raw.ih||0}it.anchor=normAnchor(raw.anchor||{doc:raw.doc,page:raw.page,quote:raw.quote||raw.text,color:raw.color,rects:raw.rects})}
-  else{it.text=String(raw.text||'');it.size=Math.max(10,Math.min(40,parseInt(raw.size,10)||settings.fontSize));if(raw.anchor)it.anchor=normAnchor(raw.anchor)}
+  else{if(Array.isArray(raw.hl))it.hl=raw.hl.filter(h=>h&&isFinite(h.s)&&isFinite(h.e)&&h.e>h.s&&COLORS[h.c]).map(h=>({s:+h.s,e:+h.e,c:h.c}));it.text=String(raw.text||'');it.size=Math.max(10,Math.min(40,parseInt(raw.size,10)||settings.fontSize));if(raw.anchor)it.anchor=normAnchor(raw.anchor)}
   if(typeof raw.x==='number'&&typeof raw.y==='number'){it.x=raw.x;it.y=raw.y}
   if(raw.sheet!=null)it.sheet=String(raw.sheet);
   return it;
