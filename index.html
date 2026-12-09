@@ -127,9 +127,12 @@ button,label.btn,input,select,textarea{font:inherit;color:inherit}
 .view{position:relative;flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column}
 #docArea.multi .view{margin:4px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--gutter)}
 #docArea.multi .view.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
-.vhead{display:none}
-#docArea.multi .vhead{display:flex;align-items:center;gap:8px;height:28px;padding:0 2px 0 10px;background:var(--surface);border-bottom:1px solid var(--line);font-size:12px;flex:none}
-.vhead .vt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+/* Dec 2026: the open PDF's full name is always shown in a strip above it (wraps, never cut short) */
+.vhead{display:flex;align-items:center;gap:8px;min-height:26px;padding:3px 2px 3px 10px;background:var(--surface);border-bottom:1px solid var(--line);font-size:12.5px;flex:none}
+.vhead:not(:has(.vt:not(:empty))){display:none}
+#docArea.multi .vhead{min-height:28px}
+.vhead .vt{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3;font-weight:600}
+.vhead .vt::before{content:"📄 ";font-weight:400}
 .vhead .vp{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .view.on .vhead .vt{color:var(--accent)}
 .vscroll{position:relative;flex:1;min-height:0;overflow:auto}
@@ -1836,7 +1839,7 @@ async function renderPage(pg){
 }
 document.addEventListener('mouseup',()=>document.querySelectorAll('.textLayer.selecting').forEach(t=>t.classList.remove('selecting')));
 function viewMsg(v,html){if(v.io)v.io.disconnect();v.pages=[];v.pagesEl.innerHTML='<div class="docmsg">'+html+'</div>';setHead(v);if(v===V())updateNav()}
-function setHead(v){const d=docById(v.doc);v.el.querySelector('.vt').textContent=d?d.title:'';v.el.querySelector('.vp').textContent=v.pages.length?'p. '+pageLabel(d,v.cur)+(p1Of(d)>1?' (PDF '+v.cur+')':'')+' / '+v.pages.length:'';v.el.querySelector('.vx').hidden=views.length<2;updateFloat(v)}
+function setHead(v){const d=docById(v.doc);const vt=v.el.querySelector('.vt');vt.textContent=d?d.title:'';vt.title=d?d.file:'';v.el.querySelector('.vp').textContent=v.pages.length?'p. '+pageLabel(d,v.cur)+(p1Of(d)>1?' (PDF '+v.cur+')':'')+' / '+v.pages.length:'';v.el.querySelector('.vx').hidden=views.length<2;updateFloat(v)}
 async function viewShow(v,docId,o={}){
   const doc=docById(docId);if(!doc)return;
   if(isWordDoc(doc))return showWordView(v,doc,o);
@@ -2378,7 +2381,7 @@ function tapHint(mouse){clearTimeout(tapHintT);tapHintT=setTimeout(()=>{if(Date.
   toast(mouse?'Double-click on the worksheet to type there.':'Press and hold on the worksheet to type there. A quick tap is ignored.')},380)}
 
 /* ================= problem recorder: a short diary of recent actions, kept on this device only ================= */
-const APPV='2026-12-10g';
+const APPV='2026-12-10h';
 let crumbs=[];try{crumbs=JSON.parse(localStorage.getItem('xdesk:log')||'[]')}catch(e){crumbs=[]}
 function crumb(m){try{crumbs.push([Date.now(),String(m).slice(0,160)]);if(crumbs.length>90)crumbs=crumbs.slice(-90);localStorage.setItem('xdesk:log',JSON.stringify(crumbs))}catch(e){}}
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
