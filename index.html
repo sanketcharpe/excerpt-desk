@@ -1212,7 +1212,7 @@ html.paper .rcvbox{background:rgba(60,60,58,.35)}
 <!-- Settings -->
 <div class="panel" id="setPanel" hidden><div class="pc" role="dialog" aria-labelledby="setTitle">
   <h2 id="setTitle">Settings</h2>
-  <div class="field"><label for="sStart">When Excerpt Desk opens</label><select id="sStart"><option value="blank">Start blank</option><option value="last">Reopen the matter I used last</option></select></div>
+  <div class="field"><label for="sStart">When Excerpt Desk opens</label><select id="sStart"><option value="blank">Start blank (always)</option></select></div>
   <div class="field"><label for="sSize">Text size for new notes</label><div class="row"><input type="number" id="sSize" min="10" max="36" step="1" style="width:90px"><span style="color:var(--muted)">px</span><button class="btn" id="sApply">Apply to all notes in this matter</button></div></div>
   <div class="field"><label for="sTap">Start typing on the worksheet with</label><select id="sTap"><option value="hold">Press and hold (iPad) or double-click (laptop)</option><option value="tap">A single tap or click</option></select></div>
   <div class="field"><label for="sFont">Note typeface</label><select id="sFont"><option value="serif">Serif (reading)</option><option value="sans">Sans (plain)</option></select></div>
@@ -2371,7 +2371,7 @@ function tapHint(mouse){clearTimeout(tapHintT);tapHintT=setTimeout(()=>{if(Date.
   toast(mouse?'Double-click on the worksheet to type there.':'Press and hold on the worksheet to type there. A quick tap is ignored.')},380)}
 
 /* ================= problem recorder: a short diary of recent actions, kept on this device only ================= */
-const APPV='2026-12-10b';
+const APPV='2026-12-10c';
 let crumbs=[];try{crumbs=JSON.parse(localStorage.getItem('xdesk:log')||'[]')}catch(e){crumbs=[]}
 function crumb(m){try{crumbs.push([Date.now(),String(m).slice(0,160)]);if(crumbs.length>90)crumbs=crumbs.slice(-90);localStorage.setItem('xdesk:log',JSON.stringify(crumbs))}catch(e){}}
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
@@ -3066,7 +3066,14 @@ async function openProject(store,name){
   if(store===BrowserStore&&typeof syncOn==='function'&&syncOn())requestSync(name,400);
   try{if(window.ibAfterOpen)setTimeout(window.ibAfterOpen,900)}catch(e){}
 }
-async function openUntitled(recover){const s=MemoryStore('untitled');await s.create('Untitled');const got=recover?await recoverUntitled(s):false;
+async function openUntitled(recover){const s=MemoryStore('untitled');await s.create('Untitled');
+  /* 'blank' (Dec 2026): open on a clean, blank page; unsaved work from last time is kept and offered, not opened */
+  if(recover==='blank'){let has=false;try{const j=await idb.get('kv',REC);const o=j&&JSON.parse(j);has=!!(o&&((o.docs||[]).length||(o.items||[]).length||(o.ink||[]).length))}catch(e){}
+    if(has){try{const j=await idb.get('kv',REC);await idb.set('kv',REC+':kept',j)}catch(e){}}
+    await openProject(s,'Untitled');
+    if(has)toast('Unsaved work from last time is kept aside.',{label:'Bring it back',run:async()=>{try{const j=await idb.get('kv',REC+':kept');if(j)await idb.set('kv',REC,j)}catch(e){}openUntitled(true)}});
+    return}
+  const got=recover?await recoverUntitled(s):false;
   if(!recover)await forgetUntitled();await openProject(s,'Untitled');
   if(got)toast('Your unsaved work from last time was brought back. Press Save to keep it under a name.',{label:'Start blank',run:()=>openUntitled(false)})}
 
@@ -4537,6 +4544,10 @@ window.addEventListener('beforeunload',e=>{
       if(res.sheet&&P.sheets.some(x=>x.id===res.sheet))switchSheet(res.sheet);
       if(res.doc&&docById(res.doc))await viewShow(V(),res.doc,{page:res.page||1,record:false});else if(res.page)goPageView(V(),res.page,{record:false});
       toast('The iPad closed the app to free memory. You are back where you were; nothing was lost.');return}}catch(e){console.warn(e)}}
+  /* Dec 2026: Excerpt Desk always opens afresh on a blank page with no matter or PDF open. Only a reload that
+     Excerpt Desk itself makes (loading a new version) or the iPad closing it in the middle of work brings you back. */
+  const ownReload=/[?&]v=\d/.test(location.search);
+  if(!ownReload){try{sessionStorage.removeItem('xdesk:open')}catch(e){}await openUntitled('blank');return}
   if(again&&again.kind==='browser'){try{if((await BrowserStore.list()).includes(again.name)){await openProject(BrowserStore,again.name);if(again.sheet&&P.sheets.some(x=>x.id===again.sheet))switchSheet(again.sheet);return}}catch(e){console.warn(e)}}
   if(again&&again.kind==='folder'&&rootHandle){try{if((await rootHandle.queryPermission({mode:'readwrite'}))==='granted'){await openProject(FolderStore,again.name);return}}catch(e){}}
   if(settings.startup==='last'&&last){
