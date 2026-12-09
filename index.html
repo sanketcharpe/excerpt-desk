@@ -2029,7 +2029,7 @@ async function resolveAnchors(rt){
   }
   if(changed){drawMarks();renderItems();touch({hist:false});const miss=allAnchors().filter(x=>x.a.doc===rt.doc.id&&x.a.missing).length;if(miss)toast(miss+' quoted passage'+(miss===1?' was':'s were')+' not found in '+rt.doc.title+'. They are marked with a red outline.')}
 }
-function rebindAnchors(doc){allAnchors().forEach(({a})=>{if(!a.doc&&a.file&&(eqName(a.file,doc.file)||eqName(a.file,doc.title))){a.doc=doc.id;delete a.file;delete a.missing}})}
+function rebindAnchors(doc){const nn=x=>String(x||'').toLowerCase().replace(/\.pdf$/,'').replace(/[^a-z0-9]+/g,'');allAnchors().forEach(({a})=>{if(!a.doc&&a.file&&(eqName(a.file,doc.file)||eqName(a.file,doc.title)||nn(a.file)===nn(doc.file)||nn(a.file)===nn(doc.title))){a.doc=doc.id;delete a.file;delete a.missing}})}
 
 /* marks on the PDF */
 function drawMarksView(v){
@@ -2372,7 +2372,7 @@ function tapHint(mouse){clearTimeout(tapHintT);tapHintT=setTimeout(()=>{if(Date.
   toast(mouse?'Double-click on the worksheet to type there.':'Press and hold on the worksheet to type there. A quick tap is ignored.')},380)}
 
 /* ================= problem recorder: a short diary of recent actions, kept on this device only ================= */
-const APPV='2026-12-10d';
+const APPV='2026-12-10e';
 let crumbs=[];try{crumbs=JSON.parse(localStorage.getItem('xdesk:log')||'[]')}catch(e){crumbs=[]}
 function crumb(m){try{crumbs.push([Date.now(),String(m).slice(0,160)]);if(crumbs.length>90)crumbs=crumbs.slice(-90);localStorage.setItem('xdesk:log',JSON.stringify(crumbs))}catch(e){}}
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
@@ -2938,7 +2938,8 @@ $('#toneBtn').onclick=e=>{e.stopPropagation();const old=document.querySelector('
 /* ✕ at the top of every window */
 document.querySelectorAll('.panel>.pc').forEach(pc=>{if(pc.querySelector(':scope>.pcx'))return;const x=document.createElement('button');x.className='pcx';x.type='button';x.setAttribute('data-close','');x.setAttribute('aria-label','Close');x.title='Close';x.textContent='×';pc.prepend(x)});
 
-async function addPdfs(files){try{setTimeout(()=>window.ibAuto&&window.ibAuto(),2500)}catch(e){}
+async function addPdfs(files){try{return await addPdfs0(files)}finally{try{setTimeout(()=>window.ibAuto&&window.ibAuto(),1200)}catch(e){}}}
+async function addPdfs0(files){
   if(!proj)return;
   let pdfs=files.filter(isDocFile);if(!pdfs.length){toast('Only PDF and Word (.docx) files can be added.');return}
   {const plain=pdfs.filter(isPdf),gated=await czGate(plain);if(gated===null){toast('Nothing was added.');return}
@@ -4052,14 +4053,13 @@ async function docSha(d){const k=proj.name+'|'+d.file;if(shaMemo[k])return shaMe
 const normN=s=>String(s||'').toLowerCase().replace(/\.pdf$/,'').replace(/[^a-z0-9]+/g,'');
 /* which PDFs of the open matter the notes' docs are: returns {map:{srcFile:docFile}, hits} */
 async function ibMatch(x){
-  const ws=x.worksheet||{};const sd=Array.isArray(ws.docs)?ws.docs:[];const map={};let hits=0;
-  if(!P||untitled())return {map,hits};const mine=P.docs.filter(d=>!isWordDoc(d));
+  const ws=x.worksheet||{};const sd=(Array.isArray(ws.docs)?ws.docs:[]).filter(d=>!/\.docx$/i.test(d.file||''));const map={};let hits=0;const missing=[];
+  if(!P||untitled())return {map,hits,total:sd.length,missing:sd.map(s=>s.title||s.file)};const mine=P.docs.filter(d=>!isWordDoc(d));
   for(const s of sd){let d=null;
     if(s.sha256){for(const m of mine){if(await docSha(m)===String(s.sha256).toLowerCase()){d=m;break}}}
-    if(!d)d=mine.find(m=>normN(m.file)===normN(s.file||s.title)||normN(m.title)===normN(s.title||s.file));
-    if(d){map[String(s.file||s.title||s.id)]=d.file;hits++}}
-  if(!hits&&mine.length&&x.matter&&normN(x.matter)===normN(P.name))hits=-1; /* same matter name, PDF named differently */
-  return {map,hits}}
+    if(!d)d=mine.find(m=>normN(m.file)===normN(s.file||s.title)||normN(m.title)===normN(s.title||s.file)||normN(m.file)===normN(s.title));
+    if(d){map[String(s.file||s.title||s.id)]=d.file;hits++}else missing.push(s.title||s.file)}
+  return {map,hits,total:sd.length,missing}}
 async function ibInsert(x,map){
   const src=JSON.parse(JSON.stringify(x.worksheet||{}));if(!Array.isArray(src.items)||!src.items.length){toast('Those notes from Claude were empty.');return false}
   (src.docs||[]).forEach(s=>{const f=map[String(s.file||s.title||s.id)];if(f){s.file=f;s.title=stripExt(f)}});
@@ -4078,22 +4078,24 @@ async function ibInsert(x,map){
   const um=[...rep.unmatched].filter(Boolean);
   toast('Notes from Claude added: “'+(x.title||'Notes')+'” · '+rep.items+' items'+(um.length?'. Add '+um.join(', ')+' to link them.':'.'),{label:'Undo',run:()=>undoRedo(-1)});
   return true}
-let ibBusy=false,ibPending=null;
+let ibBusy=false,ibPending=null;const ibTold=new Set();
+/* Dec 2026: notes wait in the inbox until EVERY PDF they were made from is in the open matter, then go in by
+   themselves on sheets of their own (sheets already in the matter, e.g. Gemini notes, are never touched).
+   Nothing is marked as done until the notes are actually in a matter. */
 async function ibAuto(){
   if(ibBusy||!navigator.onLine||document.visibilityState!=='visible')return;const c=ibCfg();if(!c.url||!c.tok)return;
   ibBusy=true;
   try{let items=[];try{items=(await ibPost({action:'inbox',kind:'notes'})).items||[]}catch(e){return}
-    for(const x of items){if(!x||!x.fid||ibSeen.has(x.fid)&&!(ibPending&&ibPending.fid===x.fid))continue;
+    for(const x of items){if(!x||!x.fid||ibSeen.has(x.fid))continue;
       const m=await ibMatch(x);
-      if(m.hits>0||m.hits===-1){await ibInsert(x,m.map);continue}
-      const target=x.matter&&(libNames||[]).find(n=>normN(n)===normN(x.matter));
-      if(P&&!untitled()&&x.matter&&normN(x.matter)===normN(P.name))continue; /* its PDF is not here yet: try again once it is added */
-      ibMark(x.fid);
-      if(target&&(!P||P.name!==target)){ibPending=x;toast('Claude\'s notes for “'+target+'” are ready.',{label:'Open and add them',run:async()=>{await openProject(libStore,target)}});continue}
-      toast('Notes from Claude: “'+(x.title||'Notes')+'”'+(x.matter?' ('+x.matter+')':'')+'.',{label:P&&!untitled()?'Add to this matter':'Show',run:async()=>{if(!P||untitled()){$('#claudeBtn').click();return}await ibInsert(x,(await ibMatch(x)).map)}});
+      if(m.total&&m.hits===m.total){await ibInsert(x,m.map);continue}
+      const key=x.fid+'|'+(P?P.name:'')+'|'+m.hits;if(ibTold.has(key))continue;ibTold.add(key);
+      if(m.hits>0)toast('Claude\'s notes “'+(x.title||'Notes')+'” will go in by themselves once '+m.missing.length+' more PDF'+(m.missing.length===1?' is':'s are')+' added: '+m.missing.slice(0,4).join(', ')+(m.missing.length>4?'…':''),{label:'Add now anyway',run:async()=>{await ibInsert(x,(await ibMatch(x)).map)}});
+      else if(P&&!untitled()&&x.matter&&normN(x.matter)===normN(P.name))toast('Claude\'s notes “'+(x.title||'Notes')+'” are waiting for their PDFs.',{label:'Add now anyway',run:async()=>{await ibInsert(x,(await ibMatch(x)).map)}});
+      else if(!ibTold.has('w|'+x.fid)){ibTold.add('w|'+x.fid);toast('Claude\'s notes “'+(x.title||'Notes')+'” are waiting. They go in by themselves when you add their PDFs to a matter.')}
     }
   }finally{ibBusy=false}}
-window.ibAfterOpen=async()=>{if(!ibPending||!P)return;const x=ibPending;if(x.matter&&normN(x.matter)!==normN(P.name))return;ibPending=null;await ibInsert(x,(await ibMatch(x)).map)};
+window.ibAfterOpen=async()=>{setTimeout(()=>window.ibAuto&&window.ibAuto(),800)};
 if(/[?&]ngtest\b/.test(location.search))window.__ib={docSha,ibMatch};
 window.ibAuto=ibAuto;setTimeout(ibAuto,6000);setInterval(ibAuto,120000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(ibAuto,2500)});
