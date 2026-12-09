@@ -2371,7 +2371,7 @@ function tapHint(mouse){clearTimeout(tapHintT);tapHintT=setTimeout(()=>{if(Date.
   toast(mouse?'Double-click on the worksheet to type there.':'Press and hold on the worksheet to type there. A quick tap is ignored.')},380)}
 
 /* ================= problem recorder: a short diary of recent actions, kept on this device only ================= */
-const APPV='2026-12-10a';
+const APPV='2026-12-10b';
 let crumbs=[];try{crumbs=JSON.parse(localStorage.getItem('xdesk:log')||'[]')}catch(e){crumbs=[]}
 function crumb(m){try{crumbs.push([Date.now(),String(m).slice(0,160)]);if(crumbs.length>90)crumbs=crumbs.slice(-90);localStorage.setItem('xdesk:log',JSON.stringify(crumbs))}catch(e){}}
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
@@ -2925,7 +2925,7 @@ $('#toneBtn').onclick=e=>{e.stopPropagation();const old=document.querySelector('
 /* ✕ at the top of every window */
 document.querySelectorAll('.panel>.pc').forEach(pc=>{if(pc.querySelector(':scope>.pcx'))return;const x=document.createElement('button');x.className='pcx';x.type='button';x.setAttribute('data-close','');x.setAttribute('aria-label','Close');x.title='Close';x.textContent='×';pc.prepend(x)});
 
-async function addPdfs(files){
+async function addPdfs(files){try{setTimeout(()=>window.ibAuto&&window.ibAuto(),2500)}catch(e){}
   if(!proj)return;
   let pdfs=files.filter(isDocFile);if(!pdfs.length){toast('Only PDF and Word (.docx) files can be added.');return}
   {const plain=pdfs.filter(isPdf),gated=await czGate(plain);if(gated===null){toast('Nothing was added.');return}
@@ -3064,6 +3064,7 @@ async function openProject(store,name){
   if((foundNew||!json)&&store.kind!=='memory')touch({hist:false});
   resetHistory();
   if(store===BrowserStore&&typeof syncOn==='function'&&syncOn())requestSync(name,400);
+  try{if(window.ibAfterOpen)setTimeout(window.ibAfterOpen,900)}catch(e){}
 }
 async function openUntitled(recover){const s=MemoryStore('untitled');await s.create('Untitled');const got=recover?await recoverUntitled(s):false;
   if(!recover)await forgetUntitled();await openProject(s,'Untitled');
@@ -4008,6 +4009,74 @@ async function clInbox(){const L=$('#clInboxL');L.innerHTML='<span class="muted"
     $('#clText').value=JSON.stringify(x.worksheet||{});await $('#clImport').onclick();try{await ibPost({action:'inboxdone',fid:x.fid})}catch(e){}});
   L.querySelectorAll('[data-id]').forEach(b=>b.onclick=async()=>{const x=IB[+b.dataset.id];if(!confirm('Discard “'+(x.title||'these notes')+'”? It is moved to Claude Inbox › Done in your Drive.'))return;try{await ibPost({action:'inboxdone',fid:x.fid})}catch(e){toast(e.message)}clInbox()});
 }
+/* ---- Dec 2026: notes made by Claude in the Claude app go in by themselves ----
+   Sanket shares a PDF in the Claude app and asks for notes; Claude puts the notes in the Claude Inbox.
+   Excerpt Desk looks there on opening and every two minutes. Notes are matched to a PDF by its exact
+   content (SHA-256 fingerprint), then by file name, then by the matter's name:
+   - the matter that holds that PDF is open → the notes go in at once, on sheets of their own (Undo removes them);
+   - another matter holds it → a message offers to open that matter, and the notes go in as it opens;
+   - no matter holds that PDF → a message offers to put them into the open matter (add the PDF to link them). */
+const ibSeen=new Set((()=>{try{return JSON.parse(localStorage.getItem('xdesk:ibseen')||'[]')}catch(e){return []}})());
+const ibMark=fid=>{ibSeen.add(fid);try{localStorage.setItem('xdesk:ibseen',JSON.stringify([...ibSeen].slice(-200)))}catch(e){}};
+/* SHA-256 without crypto.subtle (a page opened from a file or plain http) */
+function sha256js(m){const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];const l=m.length,n=((l+9+63)>>6)<<6,b=new Uint8Array(n);b.set(m);b[l]=0x80;const dv=new DataView(b.buffer);dv.setUint32(n-8,Math.floor(l/0x20000000));dv.setUint32(n-4,(l<<3)>>>0);
+  const w=new Uint32Array(64),r=(x,k)=>(x>>>k)|(x<<(32-k));
+  for(let o=0;o<n;o+=64){for(let i=0;i<16;i++)w[i]=dv.getUint32(o+i*4);for(let i=16;i<64;i++){const s0=r(w[i-15],7)^r(w[i-15],18)^(w[i-15]>>>3),s1=r(w[i-2],17)^r(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0}
+    let [a,bb,c,d,e,f,g,h]=H;for(let i=0;i<64;i++){const t1=(h+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+K[i]+w[i])>>>0,t2=((r(a,2)^r(a,13)^r(a,22))+((a&bb)^(a&c)^(bb&c)))>>>0;h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=bb;bb=a;a=(t1+t2)>>>0}
+    H[0]=(H[0]+a)>>>0;H[1]=(H[1]+bb)>>>0;H[2]=(H[2]+c)>>>0;H[3]=(H[3]+d)>>>0;H[4]=(H[4]+e)>>>0;H[5]=(H[5]+f)>>>0;H[6]=(H[6]+g)>>>0;H[7]=(H[7]+h)>>>0}
+  const out=new Uint8Array(32);H.forEach((x,i)=>new DataView(out.buffer).setUint32(i*4,x));return out.buffer}
+const shaMemo={};
+async function docSha(d){const k=proj.name+'|'+d.file;if(shaMemo[k])return shaMemo[k];
+  try{const b=await proj.store.readFile(proj.name,d.file);const h=crypto.subtle?await crypto.subtle.digest('SHA-256',b):sha256js(new Uint8Array(b.buffer||b,b.byteOffset||0,b.byteLength));return shaMemo[k]=[...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return ''}}
+const normN=s=>String(s||'').toLowerCase().replace(/\.pdf$/,'').replace(/[^a-z0-9]+/g,'');
+/* which PDFs of the open matter the notes' docs are: returns {map:{srcFile:docFile}, hits} */
+async function ibMatch(x){
+  const ws=x.worksheet||{};const sd=Array.isArray(ws.docs)?ws.docs:[];const map={};let hits=0;
+  if(!P||untitled())return {map,hits};const mine=P.docs.filter(d=>!isWordDoc(d));
+  for(const s of sd){let d=null;
+    if(s.sha256){for(const m of mine){if(await docSha(m)===String(s.sha256).toLowerCase()){d=m;break}}}
+    if(!d)d=mine.find(m=>normN(m.file)===normN(s.file||s.title)||normN(m.title)===normN(s.title||s.file));
+    if(d){map[String(s.file||s.title||s.id)]=d.file;hits++}}
+  if(!hits&&mine.length&&x.matter&&normN(x.matter)===normN(P.name))hits=-1; /* same matter name, PDF named differently */
+  return {map,hits}}
+async function ibInsert(x,map){
+  const src=JSON.parse(JSON.stringify(x.worksheet||{}));if(!Array.isArray(src.items)||!src.items.length){toast('Those notes from Claude were empty.');return false}
+  (src.docs||[]).forEach(s=>{const f=map[String(s.file||s.title||s.id)];if(f){s.file=f;s.title=stripExt(f)}});
+  if(!(src.docs||[]).some(s=>Object.values(map).includes(s.file))&&P.docs.filter(d=>!isWordDoc(d)).length===1&&(src.docs||[]).length===1){const f=P.docs.find(d=>!isWordDoc(d)).file;src.docs[0].file=f;src.docs[0].title=stripExt(f)}
+  if(!Array.isArray(src.sheets)||!src.sheets.length){src.sheets=[{id:'c1',name:x.title||'Notes from Claude'}];src.items.forEach(i=>i.sheet='c1')}
+  commitHist(true);
+  /* always on sheet(s) of their own, unless the open sheet is blank */
+  const empty=!P.items.some(onSheet)&&!(P.ink||[]).some(k=>k.doc==null&&onSheet(k));
+  if(src.sheets.length===1&&!empty){const ns={id:uid(),name:uniqueSheetName(src.sheets[0].name||'Notes from Claude')};P.sheets.push(ns);renderSheets();switchSheet(ns.id)}
+  else if(src.sheets.length===1&&empty){const t=P.sheets.find(s=>s.id===curSheet);if(t){t.name='';t.name=uniqueSheetName(src.sheets[0].name||'Notes from Claude')}}
+  const first=P.sheets.length;const rep=importInto(src,false);
+  renderItems();renderSheets();touch();commitHist(true);
+  if(src.sheets.length>1&&P.sheets[first])switchSheet(P.sheets[first].id);
+  for(const v of views){const rt=v.doc&&RT[v.doc];if(rt)await resolveAnchors(rt)}drawMarks();showPane('desk');
+  try{await ibPost({action:'inboxdone',fid:x.fid})}catch(e){}ibMark(x.fid);
+  const um=[...rep.unmatched].filter(Boolean);
+  toast('Notes from Claude added: “'+(x.title||'Notes')+'” · '+rep.items+' items'+(um.length?'. Add '+um.join(', ')+' to link them.':'.'),{label:'Undo',run:()=>undoRedo(-1)});
+  return true}
+let ibBusy=false,ibPending=null;
+async function ibAuto(){
+  if(ibBusy||!navigator.onLine||document.visibilityState!=='visible')return;const c=ibCfg();if(!c.url||!c.tok)return;
+  ibBusy=true;
+  try{let items=[];try{items=(await ibPost({action:'inbox',kind:'notes'})).items||[]}catch(e){return}
+    for(const x of items){if(!x||!x.fid||ibSeen.has(x.fid)&&!(ibPending&&ibPending.fid===x.fid))continue;
+      const m=await ibMatch(x);
+      if(m.hits>0||m.hits===-1){await ibInsert(x,m.map);continue}
+      const target=x.matter&&(libNames||[]).find(n=>normN(n)===normN(x.matter));
+      if(P&&!untitled()&&x.matter&&normN(x.matter)===normN(P.name))continue; /* its PDF is not here yet: try again once it is added */
+      ibMark(x.fid);
+      if(target&&(!P||P.name!==target)){ibPending=x;toast('Claude\'s notes for “'+target+'” are ready.',{label:'Open and add them',run:async()=>{await openProject(libStore,target)}});continue}
+      toast('Notes from Claude: “'+(x.title||'Notes')+'”'+(x.matter?' ('+x.matter+')':'')+'.',{label:P&&!untitled()?'Add to this matter':'Show',run:async()=>{if(!P||untitled()){$('#claudeBtn').click();return}await ibInsert(x,(await ibMatch(x)).map)}});
+    }
+  }finally{ibBusy=false}}
+window.ibAfterOpen=async()=>{if(!ibPending||!P)return;const x=ibPending;if(x.matter&&normN(x.matter)!==normN(P.name))return;ibPending=null;await ibInsert(x,(await ibMatch(x)).map)};
+if(/[?&]ngtest\b/.test(location.search))window.__ib={docSha,ibMatch};
+window.ibAuto=ibAuto;setTimeout(ibAuto,6000);setInterval(ibAuto,120000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(ibAuto,2500)});
 $('#clCopy').onclick=async()=>{if(await copyText($('#clPrompt').textContent))toast('Request copied');else{const r=document.createRange();r.selectNodeContents($('#clPrompt'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Press Ctrl+C to copy')}};
 $('#clFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#clText').value=await f.text();$('#clFileName').textContent=f.name});
 $('#clImport').onclick=async()=>{
