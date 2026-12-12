@@ -394,6 +394,34 @@ button,label.btn,input,select,textarea{font:inherit;color:inherit}
 #projStatus,.bar .sub,.dtools .muted{color:color-mix(in srgb,var(--ink) 72%,var(--muted))}
 .dtabs .dtab{font-weight:600}
 html.paper .bar,html.paper .dtools,html.paper .sheetbar{--ink:#1c1c1c;--muted:#4b4b48;--line:#a8a8a3}
+/* Dec 2026 (2): each PDF view has its own page ‹ › and zoom − + at its bottom left, in a blue tint;
+   the worksheet's zoom is green, at its bottom right with the page box. The same buttons at the top are gone. */
+.dtools .pnav,.dtools .grp.hide-sm:has(#zIn){display:none!important}
+.vfab{position:absolute;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:7;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.vfab[hidden]{display:none}
+.vfab .zrow,.zfab{display:flex;align-items:center;gap:1px;padding:2px;border-radius:999px;
+  background:rgba(44,73,201,.13);border:1px solid rgba(44,73,201,.38);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);box-shadow:0 2px 8px rgba(20,30,80,.10)}
+.vfab button,.zfab button{min-width:36px;height:34px;border:0;border-radius:999px;background:transparent;color:#2c49c9;font:700 19px/1 var(--f-ui,system-ui);cursor:pointer;touch-action:manipulation;padding:0 6px}
+.vfab button:disabled{opacity:.35;cursor:default}
+.vfab button.zv,.zfab button.zv{min-width:50px;font-size:12px;font-weight:700}
+.vfab .zpg{min-width:52px;text-align:center;font:700 12px/1 var(--f-ui,system-ui);color:#2c49c9;font-variant-numeric:tabular-nums}
+.vfab button:not(:disabled):hover,.vfab button:active{background:rgba(44,73,201,.18)}
+#deskZoomFab{left:auto;right:16px;bottom:62px;opacity:1;background:rgba(23,138,62,.13);border-color:rgba(23,138,62,.42);box-shadow:0 2px 8px rgba(10,60,30,.10)}
+#deskZoomFab button{color:#137a37}
+#deskZoomFab button:hover,#deskZoomFab button:active{background:rgba(23,138,62,.18)}
+.pghost{bottom:112px!important}
+/* the page box (which also belongs to the PDF) in the same blue tint */
+.pghost .pgf-row{background:rgba(44,73,201,.11)!important;border-color:rgba(44,73,201,.38)!important;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.pghost .pgf-arrows button{background:rgba(44,73,201,.11);border-color:rgba(44,73,201,.38);color:#2c49c9}
+html[data-theme="dark"] .vfab button,html[data-theme="dark"] .vfab .zpg,html[data-theme="dark"] .pghost .pgf-arrows button{color:#9db1ff}
+html[data-theme="dark"] #deskZoomFab button{color:#7fd69c}
+/* the PDF's name is shown in full */
+.dtabs{flex-wrap:wrap;overflow:visible}
+.dtabs .dtab{height:auto;min-height:30px;white-space:normal;max-width:100%}
+.dtabs .dtab span.t{overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere;line-height:1.25;padding:3px 0}
+/* a link placed with the pen: just the page button; tap beside it to type */
+.item.text.lb .tx:empty:not(:focus)::before{content:"⌨";font-style:normal;opacity:.5;font-size:.8em}
+.item.text.lb .tx:empty:not(:focus){min-width:26px;display:inline-block}
 /* Dec 2026: see-through zoom buttons in the bottom-left corner of the PDF and of the worksheet */
 .zfab{position:absolute;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;
   background:color-mix(in srgb,var(--surface) 38%,transparent);border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);
@@ -922,7 +950,6 @@ html.paper .rcvbox{background:rgba(60,60,58,.35)}
           <div id="srchOcr" class="socr" hidden></div>
           <div id="srchList" class="slist"></div>
         </div>
-        <div class="zfab" id="pdfZoomFab" role="group" aria-label="Zoom the PDF"><button type="button" data-z="-1" title="Zoom out the PDF" aria-label="Zoom out the PDF">−</button><button type="button" class="zv" data-z="0" title="PDF at 100% (tap to reset)">100%</button><button type="button" data-z="1" title="Zoom in the PDF" aria-label="Zoom in the PDF">+</button></div>
         <div class="drophint" id="dropHint" hidden>Drop PDFs to add them to this matter</div>
         <div class="banner" id="docBanner" hidden><span id="docBannerText"></span><span class="grow"></span><button class="btn" data-cancel>Cancel</button></div>
       </div>
@@ -1743,8 +1770,11 @@ function parsePage(doc,t){t=String(t||'').trim();let m;
   if((m=t.match(/^p(?:df)?\s*(\d+)$/i)))return +m[1];            /* the PDF's own page number */
   if((m=t.match(/^-?\d+$/))){const k=parseInt(t,10);return k+p1Of(doc)-1}
   return 0}
+function paintVfab(v){const f=v.vf;if(!f)return;const n=v.pages.length;f.hidden=!n;if(!n)return;
+  f.querySelector('.zv').textContent=Math.round((v.zoom||1)*100)+'%';f.querySelector('.zpg').textContent=v.cur+' / '+n;
+  f.querySelector('[data-a=prev]').disabled=v.cur<=1;f.querySelector('[data-a=next]').disabled=v.cur>=n}
 function updateFloat(v){
-  const f=v.pf;if(!f)return;const doc=docById(v.doc),n=v.pages.length;f.hidden=!n;if(!n)return;
+  paintVfab(v);const f=v.pf;if(!f)return;const doc=docById(v.doc),n=v.pages.length;f.hidden=!n;if(!n)return;
   const inp=f.querySelector('.pf-in'),s=p1Of(doc);if(document.activeElement!==inp)inp.value=pageLabel(doc,v.cur);
   f.querySelector('.pdfp').textContent=s>1?'PDF '+v.cur+'/'+n:'/ '+n;
   f.querySelector('.pf-prev').disabled=v.cur<=1;f.querySelector('.pf-next').disabled=v.cur>=n;
@@ -1774,10 +1804,18 @@ function makeView(){
   el.innerHTML='<div class="vhead"><span class="vt"></span><span class="vp"></span><button class="ic vx" aria-label="Close this view" title="Close this view">×</button></div><div class="vscroll"><div class="pages"></div></div>'+
     '<div class="pgfloat" hidden><div class="pgf-set" hidden>Page 1 is PDF page <input class="pf-p1" inputmode="numeric" aria-label="PDF page that counts as page 1"><button class="pf-ok">Set</button></div>'+
     '<div class="pf-part" hidden></div><div class="pgf-row"><input class="pf-in" inputmode="numeric" aria-label="Page number" title="Type a page number and press Go (or Enter). f2 = 2nd front page, p7 = PDF page 7"><button class="go pf-go" title="Go to this page">Go</button><span class="pdfp"></span><button class="gear pf-gear" title="Set which PDF page counts as page 1">⚙</button></div>'+
-    '<div class="pgf-arrows"><button class="pf-prev" title="Previous page" aria-label="Previous page">‹</button><button class="pf-next" title="Next page" aria-label="Next page">›</button></div></div>';
+    '<div class="pgf-arrows"><button class="pf-prev" title="Previous page" aria-label="Previous page">‹</button><button class="pf-next" title="Next page" aria-label="Next page">›</button></div></div>'+
+    '<div class="vfab" role="group" aria-label="Page and zoom for this PDF view"><div class="zrow"><button type="button" data-a="prev" title="Previous page" aria-label="Previous page">‹</button><span class="zpg"></span><button type="button" data-a="next" title="Next page" aria-label="Next page">›</button></div>'+
+    '<div class="zrow"><button type="button" data-a="out" title="Zoom out this PDF" aria-label="Zoom out">−</button><button type="button" class="zv" data-a="fit" title="Back to 100%">100%</button><button type="button" data-a="in" title="Zoom in this PDF" aria-label="Zoom in">+</button></div></div>';
   const v={el,scroller:el.querySelector('.vscroll'),pagesEl:el.querySelector('.pages'),doc:null,pages:[],cache:{},zoom:1,cur:1,back:[],fwd:[],io:null,tok:0};
   v.pf=el.querySelector('.pgfloat');v.pfHome=v.pf.parentNode;
   wirePgFloat(v);
+  const vf=el.querySelector('.vfab');v.vf=vf;
+  vf.addEventListener('pointerdown',e=>{e.stopPropagation();const i=views.indexOf(v);if(i!==av)setActiveView(i)});
+  vf.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();if(!v.doc||!v.pages.length)return;const a=b.dataset.a;
+    if(a==='prev')goPageView(v,v.cur-1,{record:false});else if(a==='next')goPageView(v,v.cur+1,{record:false});
+    else{const z=a==='fit'?1:(v.zoom||1)+(a==='in'?.1:-.1);v.zoom=Math.max(.5,Math.min(2.5,Math.round(z*10)/10));const n=v.cur;layoutView(v);goPageView(v,n,{record:false})}
+    paintVfab(v)});
   v.scroller.addEventListener('scroll',()=>{clearTimeout(v.st);v.st=setTimeout(()=>{updateCur(v)},60);if(!selbar.hidden)updateSelbar();hlMenu.hidden=true},{passive:true});
   el.addEventListener('pointerdown',()=>{const i=views.indexOf(v);if(i!==av)setActiveView(i)},true);
   el.querySelector('.vx').onclick=e=>{e.stopPropagation();closeView(v)};
@@ -1905,7 +1943,7 @@ function updateNav(){
   $('#backBtn').disabled=!v.back.length;$('#fwdBtn').disabled=!v.fwd.length;
   $('#backBtn').title=v.back.length?'Back to '+lbl(v.back[v.back.length-1])+' ('+v.back.length+' earlier)':'No earlier page yet';
   $('#fwdBtn').title=v.fwd.length?'Forward to '+lbl(v.fwd[v.fwd.length-1]):'Nothing to go forward to';
-  $('#zVal').textContent=Math.round(v.zoom*100)+'%';{const zf=document.querySelector('#pdfZoomFab .zv');if(zf)zf.textContent=Math.round(v.zoom*100)+'%'}
+  $('#zVal').textContent=Math.round(v.zoom*100)+'%';
 }
 function goPageView(v,n,o={}){
   if(!v.pages.length)return;n=Math.max(1,Math.min(v.pages.length,n|0));
@@ -2248,9 +2286,9 @@ function addExcerpt(anchor,pos){
   P.items.push(it);clearSel();drawMarks();renderItems();touch();
   if(narrow())toast('Excerpt added to the worksheet',{label:'Show',run:()=>flashItem(it.id)});else flashItem(it.id,true);
 }
-function createText(x,y,anchor){
+function createText(x,y,anchor,noFocus){
   const it={id:uid(),type:'text',x:Math.max(0,x),y:Math.max(0,y),text:'',size:settings.fontSize,sheet:curSheet};if(anchor)it.anchor=anchor;
-  P.items.push(it);renderItems();if(anchor){drawMarks();touch()}refocus(it.id);return it;
+  P.items.push(it);renderItems();if(anchor){drawMarks();touch()}if(!noFocus)refocus(it.id);return it;
 }
 function removeItem(id,silent){
   const it=byId(id);if(!it)return;P.items=P.items.filter(x=>x!==it);P.links=P.links.filter(l=>l.a!==id&&l.b!==id);
@@ -2309,7 +2347,7 @@ function renderItems(){
       else{const bq=el.querySelector('blockquote');bq.textContent=(a&&a.quote)||'';bq.title='Show in '+srcTitle(a)}
       el.querySelector('.cmt').textContent=it.comment||'';
     }else{
-      el.className='item text';el.style.fontSize=(it.size||settings.fontSize)+'px';
+      el.className='item text'+(it.anchor&&!(it.text||'').trim()?' lb':'');el.style.fontSize=(it.size||settings.fontSize)+'px';
       const chip=a?`<button class="achip${(!a.doc||a.missing)?' miss':''}" title="${esc('Go to '+srcTitle(a))}">${esc(pLabel(a))}</button>`:'';
       el.innerHTML=`<span class="grip" title="Drag to move">⠿</span>${chip}<div class="tx" contenteditable="true" spellcheck="true" data-ph="Type here"></div><span class="port" title="Drag onto another item to connect"></span>`;
       txFill(el.querySelector('.tx'),it);
@@ -2352,7 +2390,8 @@ cardsEl.addEventListener('focusout',e=>{
   setTimeout(()=>{
     if(el.contains(document.activeElement))return;if(barFor===id)hideBars();
     const it=byId(id);if(!it||attachFor===id)return;
-    if(!it.text.trim()&&!P.links.some(l=>l.a===id||l.b===id))removeItem(id,true);
+    if(!it.text.trim()&&!it.anchor&&!P.links.some(l=>l.a===id||l.b===id))removeItem(id,true);
+    if(it.anchor)el.classList.toggle('lb',!it.text.trim());
   },0);
 });
 
@@ -2444,10 +2483,7 @@ function paintDeskZoom(){desk.style.transform=DZ===1?'':'scale('+DZ+')';const v=
 paintDeskZoom();
 document.querySelector('#deskZoomFab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const d=+b.dataset.z;
   setDeskZoom(d===0?1:DZ+(d>0?(DZ>=1?.15:.1):(DZ>1?-.15:-.1)))});
-document.querySelector('#pdfZoomFab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const v=V();if(!v||!v.doc){toast('Open a PDF first.');return}
-  const d=+b.dataset.z;setZoom(d===0?1:v.zoom+d*.1);paintPdfZoom()});
-function paintPdfZoom(){const v=V(),el=document.querySelector('#pdfZoomFab .zv');if(el)el.textContent=v&&v.doc?Math.round((v.zoom||1)*100)+'%':'100%'}
-for(const id of ['#deskZoomFab','#pdfZoomFab'])document.querySelector(id).addEventListener('pointerdown',e=>e.stopPropagation());
+document.querySelector('#deskZoomFab').addEventListener('pointerdown',e=>e.stopPropagation());
 function deskXY(cx,cy){const db=desk.getBoundingClientRect();return {x:(cx-db.left)/DZ,y:(cy-db.top)/DZ}}
 function newNoteAt(cx,cy){const {x,y}=deskXY(cx,cy);if(pendingAnchor){const a=pendingAnchor;endModes();createText(x,y-settings.fontSize*.7,a)}else createText(x,y-settings.fontSize*.7,null)}
 function cancelHold(){if(!hold)return;clearTimeout(hold.t);if(hold.ring)hold.ring.remove();hold=null}
@@ -2470,7 +2506,7 @@ function tapHint(mouse){clearTimeout(tapHintT);tapHintT=setTimeout(()=>{if(Date.
   toast(mouse?'Double-click on the worksheet to type there.':'Press and hold on the worksheet to type there. A quick tap is ignored.')},380)}
 
 /* ================= problem recorder: a short diary of recent actions, kept on this device only ================= */
-const APPV='2026-12-12a';
+const APPV='2026-12-12b';
 let crumbs=[];try{crumbs=JSON.parse(localStorage.getItem('xdesk:log')||'[]')}catch(e){crumbs=[]}
 function crumb(m){try{crumbs.push([Date.now(),String(m).slice(0,160)]);if(crumbs.length>90)crumbs=crumbs.slice(-90);localStorage.setItem('xdesk:log',JSON.stringify(crumbs))}catch(e){}}
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
@@ -2652,8 +2688,13 @@ function penEnd(x,y){
   return null;
 }
 function takeAnchor(end){if(end.mark)P.marks=P.marks.filter(m=>m!==end.mark);return end.anchor}
-function linkEnds(s,d){
+function linkEnds(s,d,ptype){
   const t=s.type+'|'+d.type,has=k=>s.type===k||d.type===k,get=k=>s.type===k?s:d;
+  /* Dec 2026: with the pen, a swipe between the PDF and empty worksheet only places a link button there
+     (no keyboard): write your point beside it with the pen, or tap ⌨ beside the button to type instead */
+  if(ptype==='pen'&&has('pdf')&&has('desk')){const a=takeAnchor(get('pdf')),q=get('desk');createText(q.x,q.y-settings.fontSize*.7,a,true);
+    if(!settings.lbTip){settings.lbTip=1;try{localStorage.setItem('xdesk:settings',JSON.stringify(settings))}catch(_){}}
+    toast('Link placed to page '+a.page+'. Write your point beside it with the pen — or tap ⌨ next to it to type.');return}
   if(t==='item|item'){if(s.id!==d.id&&connect(s.id,d.id)){drawLinks();touch();toast('Connected')}return}
   if(has('pdf')&&has('desk')){const a=takeAnchor(get('pdf')),q=get('desk');createText(q.x,q.y-settings.fontSize*.7,a);toast('Linked to page '+a.page+'. Type your note.');return}
   if(has('item')&&has('desk')){const i=get('item'),q=get('desk');const it=createText(q.x,q.y-settings.fontSize*.7,null);connect(i.id,it.id);drawLinks();return}
@@ -2674,7 +2715,7 @@ window.addEventListener('pointermove',e=>{if(!pen)return;pen.x=e.clientX;pen.y=e
 function finishPen(e,cancel){
   if(!pen)return;const p=pen;pen=null;drawPen();suppressClick=true;setTimeout(()=>suppressClick=false,0);
   if(cancel||!p.moved){if(!cancel&&p.src.type==='desk')suppressClick=false;if(!cancel&&p.src.type==='item'){const it=byId(p.src.id);if(it&&it.type==='text')refocus(it.id)}return}
-  const dst=penEnd(e.clientX,e.clientY);if(dst)linkEnds(p.src,dst);
+  const dst=penEnd(e.clientX,e.clientY);if(dst)linkEnds(p.src,dst,e.pointerType);
 }
 window.addEventListener('pointerup',e=>finishPen(e,false));
 window.addEventListener('pointercancel',e=>finishPen(e,true));
