@@ -402,7 +402,7 @@ html.paper .bar .gbchip.unset .v{color:#3a3a38}
 /* Dec 2026 (2): each PDF view has its own page ‹ › and zoom − + at its bottom left, in a blue tint;
    the worksheet's zoom is green, at its bottom right with the page box. The same buttons at the top are gone. */
 .dtools .pnav,.dtools .grp.hide-sm:has(#zIn),.dtools .grp:has(#backBtn){display:none!important}
-.vfab .zhist button{min-width:62px}
+.vfab .zhist button{min-width:44px;font-size:17px}
 .vfab{position:absolute;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:7;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
 .vfab[hidden]{display:none}
 .vfab .zrow,.zfab{display:flex;align-items:center;gap:1px;padding:2px;border-radius:999px;
@@ -845,7 +845,7 @@ html.paper .rcvbox{background:rgba(60,60,58,.35)}
 /* Dec 2026: the Link pen button is gone — a pen or mouse swipe between the PDF and the worksheet links by itself,
    and the round handle on a note links note to note. (Shortcut L still works on a keyboard.) */
 #penBtn{display:none!important}
-.app.reading .bar .brand,.app.reading #gbChip,.app.reading #penBtn,.app.reading #drawBtn,.app.reading #typeBtn,.app.reading #sheetDel,.app.reading #sheetUndo,.app.reading #bfAddBtn,.app.reading .bar .tbseg,
+.app.reading .bar .brand,.app.reading #hlBtn,.app.reading #erBtn,.app.reading #gbChip,.app.reading #penBtn,.app.reading #drawBtn,.app.reading #typeBtn,.app.reading #sheetDel,.app.reading #sheetUndo,.app.reading #bfAddBtn,.app.reading .bar .tbseg,
 .app.reading #saveBtn,.app.reading #syncBtn,.app.reading #daybar,.app.reading #bkPill,
 .app.reading #addBtn,.app.reading #ngBtn,.app.reading #xoBtn,.app.reading #cmbBtn,.app.reading #rotBtn,.app.reading #pdelBtn,
 .app.reading #cropBtn,.app.reading #spotBtn,.app.reading #addSheet,.app.reading .desk-tools,.app.reading .dxbtn,.app.reading #moreBtn,.app.reading #tbMore,.app.reading #dirBtn{display:none!important}
@@ -883,6 +883,22 @@ html.paper .rcvbox{background:rgba(60,60,58,.35)}
 @media (prefers-reduced-motion:reduce){.rdpill{transition:none}}
 @media print{.rdpill{display:none!important}}
 .app.reading~.toast{bottom:calc(70px + env(safe-area-inset-bottom,0px))!important}
+
+/* Dec 2026: Highlight and Erase buttons */
+#hlBtn[aria-pressed="true"]{background:#ffe36e!important;border-color:#d9b400!important;color:#3a2f00!important}
+#erBtn[aria-pressed="true"]{background:#ffd9d2!important;border-color:#e0705c!important;color:#7a1f10!important}
+.hlico{display:inline-block;width:12px;height:15px;background:#f5c400;border-radius:2px;color:transparent;vertical-align:-2px}
+html.modern .bar #hlBtn .bt,html.modern .bar #erBtn .bt{display:inline}
+.erbar{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:56;display:flex;align-items:center;gap:4px;padding:5px 6px;border-radius:999px;background:var(--surface);border:1px solid var(--line);box-shadow:0 8px 24px -8px rgba(0,0,0,.3);font:600 13px/1 var(--f-ui)}
+.erbar[hidden]{display:none}
+.erbar .erl{padding:0 4px 0 8px;color:var(--muted)}
+.erbar button{height:32px;border:1px solid var(--line);border-radius:999px;background:transparent;padding:0 12px;font:600 13px/1 var(--f-ui);color:var(--ink);cursor:pointer}
+.erbar button[aria-pressed="true"]{background:#7a1f10;border-color:#7a1f10;color:#fff}
+.erbar .erx{border-color:transparent;color:var(--accent)}
+.app.quick~#inkbar{display:none!important}
+.app.erasing.quick .page,.app.erasing.quick #desk{cursor:cell!important}
+.ngi{color:#6d28d9;font-weight:700;font-size:15px;line-height:1}
+html[data-theme="dark"] .ngi{color:#b79cff}
 
 /* ===================== Modern look (Dec 2026) — html.modern; Classic look = without this class =====================
    One slim top bar, one slim PDF tool line and one slim sheet line, so the PDF and the worksheet get the height. */
@@ -981,6 +997,8 @@ html.modern.paper .bar,html.modern.paper .dtools,html.modern.paper .sheetbar{bac
       <button class="gbchip unset" id="gbChip" type="button" title="Gemini balance"><span class="d" aria-hidden="true"></span><span class="v">Balance</span><span class="f" aria-hidden="true"></span></button>
       <button class="dxbtn" id="dxBtn" title="Dictation (Gemini)" aria-label="Dictation"><span class="dxl" aria-hidden="true"></span><span>🎙</span><span class="dxt" id="dxBtnT">Dictate</span></button>
       <button class="btn tb" id="penBtn" aria-pressed="false" title="Link pen: drag from the PDF to the worksheet (or between notes) to link. Shortcut: L" aria-label="Link pen"><span class="penmark" aria-hidden="true"></span><span class="bt">Link pen</span></button>
+      <button class="btn tb qbtn" id="hlBtn" aria-pressed="false" title="Highlight: pen, finger or mouse highlights in one standard size. Tap again to stop. Shortcut: H" aria-label="Highlight"><span class="ico hlico" aria-hidden="true">▍</span><span class="bt">Highlight</span></button>
+      <button class="btn tb qbtn" id="erBtn" aria-pressed="false" title="Eraser: wipe where the pen moves, or remove the whole stroke/highlight it touches. Tap again to stop. Shortcut: E" aria-label="Erase"><span class="ico" aria-hidden="true">⌫</span><span class="bt">Erase</span></button>
       <button class="btn tb" id="drawBtn" aria-pressed="false" title="Draw: the pen already writes without this. Turn Draw on to write with the mouse or a finger, to erase, or to change the pen colour and size. Shortcut: D" aria-label="Draw"><span class="ico" aria-hidden="true">✎</span><span class="bt">Draw</span></button>
       <button class="btn tb" id="typeBtn" aria-pressed="false" title="Type cursor: one tap or click on the worksheet starts a note right there (no press-and-hold, no double-click). Works with Draw on too. Shortcut: T" aria-label="Type"><span class="ico" aria-hidden="true">I</span><span class="bt">Type</span></button>
       <span class="tbseg"><button class="btn tb" id="undoBtn" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><span class="ico" aria-hidden="true">↶</span><span class="bt">Undo</span></button><button class="btn tb" id="redoBtn" title="Redo (Ctrl+Y)" aria-label="Redo" disabled><span class="ico" aria-hidden="true">↷</span><span class="bt">Redo</span></button></span>
@@ -1010,7 +1028,7 @@ html.modern.paper .bar,html.modern.paper .dtools,html.modern.paper .sheetbar{bac
         <div class="drow">
           <div class="dtabs" id="dtabs" role="tablist" aria-label="PDFs in this matter"></div>
           <button class="btn" id="addBtn" aria-haspopup="menu" title="Add PDF">＋<span class="bt"> Add PDF</span></button>
-          <button class="btn" id="ngBtn" title="Generate notes from this PDF with Gemini or Claude: your default notes, or notes as you instruct">✨<span class="bt"> Notes</span></button>
+          <button class="btn" id="ngBtn" title="Generate notes from this PDF with Gemini or Claude: your default notes, or notes as you instruct"><span class="ngi" aria-hidden="true">✦</span><span class="bt"> Notes</span></button>
           <button class="btn" id="xoBtn" title="For whom you appear, and the orders of this case from Charpe Suite">⚖<span class="bt"> Case</span></button>
           <button class="btn" id="cmbBtn" title="Join this matter's PDFs (OA, reply, rejoinder…) into one PDF, in the order you choose">⧉<span class="bt"> Combine</span></button>
           <input class="sr" type="file" id="pdfIn" multiple accept="application/pdf,.pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
@@ -1076,6 +1094,7 @@ html.modern.paper .bar,html.modern.paper .dtools,html.modern.paper .sheetbar{bac
   <span class="grp" id="selAttachG" hidden><button class="btn primary" id="selAttach">Link this text to the note</button></span>
 </div>
 <div class="menu" id="hlMenu" hidden></div>
+<div class="erbar" id="erbar" role="group" aria-label="Eraser type" hidden><span class="erl">Eraser:</span><button type="button" data-k="part" aria-pressed="true" title="Wipes only where the pen moves; the rest of the stroke stays">Where the pen moves</button><button type="button" data-k="whole" aria-pressed="false" title="Removes the whole stroke or highlight it touches">Whole object</button><button type="button" class="erx" title="Stop erasing">Done</button></div>
 <div class="inkbar" id="inkbar" role="toolbar" aria-label="Drawing" hidden>
   <span class="seg" id="inkTools"><button data-t="pen" title="Pen: write or draw">✎ Pen</button><button data-t="hl" title="Highlighter: see-through colour; nearly straight strokes snap straight">▍ Highlighter</button><button data-t="erase" title="Eraser: touch a stroke to remove it">⌫ Eraser</button></span>
   <span class="grp" id="inkColors"></span>
@@ -1388,7 +1407,7 @@ html.modern.paper .bar,html.modern.paper .dtools,html.modern.paper .sheetbar{bac
   <div class="field"><label for="sKey">Sync key</label><input type="text" id="sKey" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
   <div class="row"><button class="btn" id="sTest">Test connection</button><button class="btn primary" id="sSync">Sync now</button><span id="sInfo" style="color:var(--muted);font-size:13px"></span></div>
   <h3>Notes by Gemini or Claude</h3>
-  <p>✨ on a PDF's tab prepares notes from it. Gemini uses the Gemini key in the Dictation settings. For Claude, paste a key from console.anthropic.com (kept only on this device).</p>
+  <p>✦ on a PDF's tab prepares notes from it. Gemini uses the Gemini key in the Dictation settings. For Claude, paste a key from console.anthropic.com (kept only on this device).</p>
   <div class="field"><label for="ngClaudeKey">Claude API key</label><input type="text" id="ngClaudeKey" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="sk-ant-…" style="-webkit-text-security:disc"></div>
   <div class="field"><label for="ngClaudeModel">Claude model</label><input type="text" id="ngClaudeModel" placeholder="claude-sonnet-5-5" autocomplete="off" spellcheck="false"></div>
   <div class="field"><label for="ngGemModel">Gemini model for notes (blank = the dictation model)</label><input type="text" id="ngGemModel" placeholder="e.g. gemini-3.1-pro-preview" autocomplete="off" spellcheck="false"></div>
@@ -1923,7 +1942,7 @@ function makeView(){
     '<div class="pgfloat" hidden><div class="pgf-set" hidden>Page 1 is PDF page <input class="pf-p1" inputmode="numeric" aria-label="PDF page that counts as page 1"><button class="pf-ok">Set</button></div>'+
     '<div class="pf-part" hidden></div><div class="pgf-row"><input class="pf-in" inputmode="numeric" aria-label="Page number" title="Type a page number and press Go (or Enter). f2 = 2nd front page, p7 = PDF page 7"><button class="go pf-go" title="Go to this page">Go</button><span class="pdfp"></span><button class="gear pf-gear" title="Set which PDF page counts as page 1">⚙</button></div>'+
     '<div class="pgf-arrows"><button class="pf-prev" title="Previous page" aria-label="Previous page">‹</button><button class="pf-next" title="Next page" aria-label="Next page">›</button></div></div>'+
-    '<div class="vfab" role="group" aria-label="Page and zoom for this PDF view"><div class="zrow zhist"><button type="button" class="zv" data-a="back" title="Back to the page you were on before" aria-label="Previous view">◂ Back</button><button type="button" class="zv" data-a="fwd" title="Forward again" aria-label="Next view">Fwd ▸</button></div><div class="zrow"><button type="button" data-a="prev" title="Previous page" aria-label="Previous page">‹</button><span class="zpg"></span><button type="button" data-a="next" title="Next page" aria-label="Next page">›</button></div>'+
+    '<div class="vfab" role="group" aria-label="Page and zoom for this PDF view"><div class="zrow zhist"><button type="button" data-a="back" title="Previous view: back to the page you were on before" aria-label="Previous view">◂</button><button type="button" data-a="fwd" title="Next view: forward again" aria-label="Next view">▸</button></div><div class="zrow"><button type="button" data-a="prev" title="Previous page" aria-label="Previous page">‹</button><span class="zpg"></span><button type="button" data-a="next" title="Next page" aria-label="Next page">›</button></div>'+
     '<div class="zrow"><button type="button" data-a="out" title="Zoom out this PDF" aria-label="Zoom out">−</button><button type="button" class="zv" data-a="fit" title="Back to 100%">100%</button><button type="button" data-a="in" title="Zoom in this PDF" aria-label="Zoom in">+</button></div></div>';
   const v={el,scroller:el.querySelector('.vscroll'),pagesEl:el.querySelector('.pages'),doc:null,pages:[],cache:{},zoom:1,cur:1,back:[],fwd:[],io:null,tok:0};
   v.pf=el.querySelector('.pgfloat');v.pfHome=v.pf.parentNode;
@@ -2110,7 +2129,7 @@ function renderTabs(){
   const box=$('#dtabs');box.innerHTML='';if(!P)return;
   const curId=(V()&&V().doc)||active,d=docById(curId)||P.docs[0];
   if(d){const b=document.createElement('div');b.className='dtab';b.setAttribute('role','tab');b.tabIndex=0;b.dataset.id=d.id;b.setAttribute('aria-selected','true');b.title=d.file+'  (tap for this matter\'s other PDFs)';b.setAttribute('aria-haspopup','menu');
-    b.innerHTML='<span class="t"></span><span class="dv" aria-hidden="true">▾'+(P.docs.length>1?'<span class="n">'+P.docs.length+'</span>':'')+'</span>'+(isWordDoc(d)?'':'<span class="g" role="button" aria-label="Generate notes from this file" title="Generate notes from this file">✨</span>')+'<span class="x" role="button" aria-label="Close or delete this PDF" title="Close or delete this PDF">×</span>';b.querySelector('.t').textContent=(isWordDoc(d)?'W · ':'')+d.title;if(isWordDoc(d))b.classList.add('wordtab');box.append(b)}
+    b.innerHTML='<span class="t"></span><span class="dv" aria-hidden="true">▾'+(P.docs.length>1?'<span class="n">'+P.docs.length+'</span>':'')+'</span>'+(isWordDoc(d)?'':'<span class="g" role="button" aria-label="Generate notes from this file" title="Generate notes from this file"><span class="ngi">✦</span></span>')+'<span class="x" role="button" aria-label="Close or delete this PDF" title="Close or delete this PDF">×</span>';b.querySelector('.t').textContent=(isWordDoc(d)?'W · ':'')+d.title;if(isWordDoc(d))b.classList.add('wordtab');box.append(b)}
   if(!P.docs.length){const s=document.createElement('span');s.style.color='var(--muted)';s.style.fontSize='12px';s.textContent='No PDFs yet';box.append(s)}
 }
 function docMenu(btn){
@@ -2632,7 +2651,7 @@ function tapHint(mouse){clearTimeout(tapHintT);tapHintT=setTimeout(()=>{if(Date.
   toast(mouse?'Double-click on the worksheet to type there.':'Press and hold on the worksheet to type there. A quick tap is ignored.')},380)}
 
 /* ================= problem recorder: a short diary of recent actions, kept on this device only ================= */
-const APPV='2026-12-12f';
+const APPV='2026-12-12g';
 let crumbs=[];try{crumbs=JSON.parse(localStorage.getItem('xdesk:log')||'[]')}catch(e){crumbs=[]}
 function crumb(m){try{crumbs.push([Date.now(),String(m).slice(0,160)]);if(crumbs.length>90)crumbs=crumbs.slice(-90);localStorage.setItem('xdesk:log',JSON.stringify(crumbs))}catch(e){}}
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
@@ -2980,15 +2999,31 @@ $('#inkPencil').addEventListener('change',e=>{settings.pencilOnly=e.target.check
 $('#inkPenAlways').addEventListener('change',e=>{settings.penAlways=e.target.checked;applySettings();inkSync();toast(settings.penAlways?'The pen now writes without Draw.':'The pen writes only when Draw is on.')});
 $('#inkDone').onclick=()=>setDraw(false);
 inkbar.addEventListener('pointerdown',e=>{if(e.target.tagName!=='INPUT'&&e.target.tagName!=='LABEL')e.preventDefault()});
-function setDraw(on){
-  if(drawMode===on)return;drawMode=on;app.classList.toggle('drawing',on);$('#drawBtn').setAttribute('aria-pressed',on);inkbar.hidden=!on;
+function setDraw(on,quiet){
+  if(drawMode===on)return;drawMode=on;app.classList.toggle('drawing',on);$('#drawBtn').setAttribute('aria-pressed',on);inkbar.hidden=!on||!!quiet;
+  if(!on&&quickTool){quickTool=null;try{paintQuick()}catch(e){}}
   crumb('draw '+(on?'on':'off'));
   if(on){setPen(false);endModes();clearSel();hideBars();hlMenu.hidden=true;
-    toast(touchDevice&&settings.pencilOnly?'Draw with your pen. You can still type and link: tap a note to type, press and hold the worksheet for a new note, and drag a pen line from the PDF onto the worksheet to link. Your finger still scrolls.':'Draw on the PDF or the worksheet. You can still type and link: click a note to type, double-click the worksheet for a new note, and drag from the PDF onto the worksheet to link. Done or Esc to finish.')}
+    if(!quiet)toast(touchDevice&&settings.pencilOnly?'Draw with your pen. You can still type and link: tap a note to type, press and hold the worksheet for a new note, and drag a pen line from the PDF onto the worksheet to link. Your finger still scrolls.':'Draw on the PDF or the worksheet. You can still type and link: click a note to type, double-click the worksheet for a new note, and drag from the PDF onto the worksheet to link. Done or Esc to finish.')}
   else if(stroke){stroke.tmp&&stroke.tmp.remove();stroke=null}
   inkSync();
 }
-$('#drawBtn').onclick=()=>setDraw(!drawMode);
+/* Dec 2026: Highlight and Erase — one tap each, no tool bar; Draw keeps its full bar (colours, sizes) */
+let quickTool=null;
+function paintQuick(){$('#hlBtn').setAttribute('aria-pressed',quickTool==='hl');$('#erBtn').setAttribute('aria-pressed',quickTool==='erase');
+  app.classList.toggle('quick',!!quickTool);app.classList.toggle('erasing',drawMode&&(quickTool?quickTool==='erase':settings.inkTool==='erase'));
+  $('#drawBtn').setAttribute('aria-pressed',drawMode&&!quickTool);const eb=$('#erbar');eb.hidden=quickTool!=='erase';
+  eb.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',(settings.eraseKind||'part')===b.dataset.k));if(quickTool)inkbar.hidden=true}
+function setQuick(t){
+  if(quickTool===t)t=null;
+  if(!t){quickTool=null;if(drawMode)setDraw(false);paintQuick();return}
+  quickTool=t;if(!drawMode)setDraw(true,true);paintQuick();
+  toast(t==='hl'?'Highlight on: move the pen, finger or mouse over the text. Tap Highlight again to stop.':(settings.eraseKind==='whole'?'Eraser on — removes the whole stroke or highlight it touches.':'Eraser on — wipes only where the pen moves.')+' Choose the eraser type at the bottom.')}
+$('#hlBtn').onclick=()=>setQuick('hl');$('#erBtn').onclick=()=>setQuick('erase');
+$('#erbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();
+  if(b.classList.contains('erx')){setQuick(null);return}settings.eraseKind=b.dataset.k;applySettings();paintQuick()});
+$('#erbar').addEventListener('pointerdown',e=>e.stopPropagation());
+$('#drawBtn').onclick=()=>{if(quickTool){quickTool=null;inkbar.hidden=false;paintQuick();inkSync();return}setDraw(!drawMode)};
 
 /* where a pointer is: a PDF page or the worksheet */
 function pgOf(pageEl){for(const v of views){if(!v.el.contains(pageEl))continue;const pg=v.pages[+pageEl.dataset.page-1];if(pg&&pg.el===pageEl)return pg}return null}
@@ -3000,11 +3035,28 @@ function inkTarget(e){
 }
 function localXY(tg,cx,cy){const r=(tg.kind==='pdf'?tg.pg.el:desk).getBoundingClientRect(),z=tg.kind==='pdf'?1:DZ;return [(cx-r.left)/z,(cy-r.top)/z]}
 function segDist(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)}
-function eraseAt(tg,pt){
+/* Dec 2026: two erasers — 'part' wipes only where the pen moves (the stroke is cut there),
+   'whole' removes the whole stroke it touches, and on the PDF also a text highlight */
+function eraseAt(tg,pt,cx,cy){
+  const whole=quickTool==='erase'?settings.eraseKind==='whole':true;
   const list=(P.ink||[]).filter(k=>tg.kind==='desk'?(k.doc==null&&k.sheet===curSheet):(k.doc===tg.pg.doc&&k.page===tg.pg.n));let gone=0;
   for(const k of list){const xy=tg.kind==='desk'?pairs(k.p):pageXY(tg.pg,k);const w=tg.kind==='desk'?k.w:k.w*tg.pg.scale,lim=Math.max(9,w/2+5);
     let hit=xy.length===1?Math.hypot(pt[0]-xy[0][0],pt[1]-xy[0][1])<lim:false;for(let i=1;i<xy.length&&!hit;i++)if(segDist(pt,xy[i-1],xy[i])<lim)hit=true;
-    if(hit){P.ink=P.ink.filter(x=>x!==k);gone++}}
+    if(!hit)continue;
+    if(whole||xy.length<2){P.ink=P.ink.filter(x=>x!==k);gone++;continue}
+    /* cut: add points along long straight parts, then drop the points under the eraser and keep the pieces either side */
+    const sp=pairs(k.p),dxy=[],dsp=[];
+    for(let i=0;i<xy.length;i++){if(i){const L=Math.hypot(xy[i][0]-xy[i-1][0],xy[i][1]-xy[i-1][1]),m=Math.floor(L/4);
+        for(let t=1;t<m;t++){const f=t/m;dxy.push([xy[i-1][0]+(xy[i][0]-xy[i-1][0])*f,xy[i-1][1]+(xy[i][1]-xy[i-1][1])*f]);dsp.push([sp[i-1][0]+(sp[i][0]-sp[i-1][0])*f,sp[i-1][1]+(sp[i][1]-sp[i-1][1])*f])}}
+      dxy.push(xy[i]);dsp.push(sp[i])}
+    const r=Math.max(10,w/2+6),runs=[];let cur=[];
+    dxy.forEach((q,i)=>{if(Math.hypot(pt[0]-q[0],pt[1]-q[1])<r){if(cur.length)runs.push(cur);cur=[]}else cur.push(dsp[i])});if(cur.length)runs.push(cur);
+    const at=P.ink.indexOf(k);if(at<0)continue;
+    const keep=runs.filter(r2=>r2.length>=2).map(r2=>{const n=Object.assign({},k);delete n.id;n.p=r2.flatMap(([a,b])=>tg.kind==='desk'?[Math.round(a*10)/10,Math.round(b*10)/10]:[+a.toFixed(4),+b.toFixed(4)]);return n});
+    P.ink.splice(at,1,...keep);gone++}
+  /* whole-object eraser on the PDF also takes away a text highlight (not one that belongs to a note or excerpt) */
+  if(whole&&quickTool==='erase'&&tg.kind==='pdf'&&cx!=null){try{const {doc,n,x,y}=pagePoint(tg.pg.el,cx,cy);const h=hitAt(doc,n,x,y);
+    if(h&&h.mark&&!h.item){P.marks=P.marks.filter(m=>m!==h.mark);drawMarks();gone++}}catch(e){}}
   if(gone){if(tg.kind==='desk')drawInkDesk();else views.forEach(v=>v.pages.forEach(pg=>{if(pg.doc===tg.pg.doc&&pg.n===tg.pg.n)drawInkPage(pg)}))}
   return gone;
 }
@@ -3013,7 +3065,7 @@ document.addEventListener('pointerdown',e=>{
   const viaPen=!drawMode&&penInk(e);if(!drawMode&&!viaPen)return;
   if(e.pointerType==='touch'&&settings.pencilOnly)return; /* a finger scrolls; Apple Pencil draws */
   const tg=inkTarget(e);if(!tg)return;
-  const tool=viaPen&&settings.inkTool==='erase'?'pen':settings.inkTool;
+  const tool=quickTool?(quickTool==='hl'?'hl':'erase'):viaPen&&settings.inkTool==='erase'?'pen':settings.inkTool;
   /* a press on a note card is for typing in it, not for ink (eraser still erases); without Draw the pen also
      leaves pins, links and buttons to work as they normally do */
   if(tool!=='erase'&&e.target.closest&&(e.target.closest('.item')||e.target.isContentEditable))return;
@@ -3022,8 +3074,8 @@ document.addEventListener('pointerdown',e=>{
   if(tg.kind==='desk'&&document.activeElement&&document.activeElement.isContentEditable)document.activeElement.blur();
   if(tg.kind==='pdf'){const vi=views.findIndex(v=>v.el.contains(tg.pg.el));if(vi>=0&&vi!==av)setActiveView(vi)}
   const pt=localXY(tg,e.clientX,e.clientY);
-  if(tool==='erase'){stroke={erase:true,tg,id:e.pointerId,gone:eraseAt(tg,pt)};return}
-  const hl=tool==='hl',sz=Math.max(1,Math.min(3,+settings.inkSize||2))-1,where=tg.kind==='desk'?'desk':'pdf';
+  if(tool==='erase'){stroke={erase:true,tg,id:e.pointerId,gone:eraseAt(tg,pt,e.clientX,e.clientY)};return}
+  const hl=tool==='hl',sz=quickTool==='hl'?1:Math.max(1,Math.min(3,+settings.inkSize||2))-1,where=tg.kind==='desk'?'desk':'pdf';
   const k={t:hl?'hl':'pen',c:hl?settings.inkHl:settings.inkPen,w:(hl?HL_W:PEN_W)[where][sz]};
   const disp=tg.kind==='desk'?k.w:k.w*tg.pg.scale;const svg=tg.kind==='desk'?$('#inkDesk'):tg.pg.inkLayer;
   const s=stroke={tg,k,pts:[pt],disp,svg,id:e.pointerId,tmp:null,cx0:e.clientX,cy0:e.clientY,t0:Date.now(),far:0,ptype:e.pointerType,viaPen};stroke.tmp=inkEl(stroke.pts,k,disp,tg.kind==='desk');svg.append(stroke.tmp);
@@ -3038,7 +3090,7 @@ window.addEventListener('pointermove',e=>{
   if(stroke.sel){const f=caretAt(e.clientX,e.clientY);if(f)try{getSelection().setBaseAndExtent(stroke.sel[0],stroke.sel[1],f[0],f[1])}catch(_){}return}
   const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];const list=evs&&evs.length?evs:[e];
   for(const ev of list){const pt=localXY(stroke.tg,ev.clientX,ev.clientY);
-    if(stroke.erase){stroke.gone+=eraseAt(stroke.tg,pt);continue}
+    if(stroke.erase){stroke.gone+=eraseAt(stroke.tg,pt,ev.clientX,ev.clientY);continue}
     const l=stroke.pts[stroke.pts.length-1];if(Math.hypot(pt[0]-l[0],pt[1]-l[1])>=.8)stroke.pts.push(pt)}
   if(!stroke.erase)stroke.tmp.setAttribute('d',pathD(stroke.pts));
 },{passive:false});
@@ -4845,10 +4897,12 @@ document.addEventListener('keydown',e=>{
   if(typing||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('.panel:not([hidden])'))return;
   if(e.key==='r'||e.key==='R'){e.preventDefault();setReading(!readingOn());return}
   if(readingOn()&&e.key==='Escape'){e.preventDefault();setReading(false);return}
-  if(readingOn()&&/^[ldtLDT]$/.test(e.key))return;
+  if(readingOn()&&/^[ldtheLDTHE]$/.test(e.key))return;
   if(e.key==='l'||e.key==='L'){e.preventDefault();setPen(!penMode)}
   else if(e.key==='d'||e.key==='D'){e.preventDefault();setDraw(!drawMode)}
   else if(e.key==='t'||e.key==='T'){e.preventDefault();setType(!typeMode)}
+  else if(e.key==='h'||e.key==='H'){e.preventDefault();setQuick('hl')}
+  else if(e.key==='e'||e.key==='E'){e.preventDefault();setQuick('erase')}
   else if(e.key==='PageDown'&&active){e.preventDefault();goPage(V().cur+1,false)}
   else if(e.key==='PageUp'&&active){e.preventDefault();goPage(V().cur-1,false)}
 });
@@ -5839,7 +5893,7 @@ let NG={job:null,res:null,mode:'default',doc:null};
 function ngOpen(docId,mode){
   if(!P){toast('Open a matter first.');return}
   const d=docById(docId)||docById(active);if(!d){toast('Open a PDF first.');return}
-  if(isWordDoc(d)){toast('Notes are made from PDFs. Open a PDF of this matter and press ✨ on its tab.');return}
+  if(isWordDoc(d)){toast('Notes are made from PDFs. Open a PDF of this matter and press ✦ on its tab.');return}
   NG.doc=d.id;NG.mode=mode;
   const pdfs=P.docs.filter(x=>!isWordDoc(x));
   $('#ngTitle').textContent=(mode==='draft'?'Drafting notes — draft a pleading':mode==='custom'?'Custom notes':mode==='detailed'?'Detailed notes (8 sheets)':'Default notes')+' · '+d.title;
