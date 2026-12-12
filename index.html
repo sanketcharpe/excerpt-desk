@@ -2663,7 +2663,7 @@ function tapHint(mouse){clearTimeout(tapHintT);tapHintT=setTimeout(()=>{if(Date.
   toast(mouse?'Double-click on the worksheet to type there.':'Press and hold on the worksheet to type there. A quick tap is ignored.')},380)}
 
 /* ================= problem recorder: a short diary of recent actions, kept on this device only ================= */
-const APPV='2026-12-12h';
+const APPV='2026-12-12i';
 let crumbs=[];try{crumbs=JSON.parse(localStorage.getItem('xdesk:log')||'[]')}catch(e){crumbs=[]}
 function crumb(m){try{crumbs.push([Date.now(),String(m).slice(0,160)]);if(crumbs.length>90)crumbs=crumbs.slice(-90);localStorage.setItem('xdesk:log',JSON.stringify(crumbs))}catch(e){}}
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
@@ -4989,11 +4989,18 @@ function npShow(inp){
 document.addEventListener('pointerdown',e=>{
   if(npEl&&!npEl.contains(e.target)&&e.target!==npInp)npClose();
   const inp=e.target.closest&&e.target.closest('.pf-in,.pf-p1');
-  if(inp&&e.pointerType&&e.pointerType!=='mouse'){e.preventDefault();e.stopPropagation();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();npShow(inp)}
+  if(inp&&(NP_TOUCH||(e.pointerType&&e.pointerType!=='mouse'))){e.preventDefault();e.stopPropagation();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();npShow(inp)}
 },true);
 window.addEventListener('resize',npClose);
-/* on touch screens these boxes never call up the keyboard */
-if(window.matchMedia&&matchMedia('(pointer:coarse)').matches)new MutationObserver(()=>document.querySelectorAll('.pf-in,.pf-p1').forEach(i=>{if(i.getAttribute('inputmode')!=='none')i.setAttribute('inputmode','none')})).observe(document.body,{childList:true,subtree:true});
+/* Dec 2026: on the iPad (any touch screen, even with a keyboard or trackpad attached) these boxes never call up the
+   keyboard: they are read-only there (the pad fills them in), and the tap that would focus them is stopped too.
+   Before, only screens reporting a "coarse" pointer were covered, and Safari still focused the box on the lift of the
+   finger, so the keyboard came up behind the pad. */
+const NP_TOUCH=navigator.maxTouchPoints>0||(window.matchMedia&&matchMedia('(any-pointer:coarse)').matches);
+function npLock(){document.querySelectorAll('.pf-in,.pf-p1').forEach(i=>{if(i.getAttribute('inputmode')!=='none')i.setAttribute('inputmode','none');if(!i.readOnly)i.readOnly=true})}
+if(NP_TOUCH){npLock();new MutationObserver(npLock).observe(document.body,{childList:true,subtree:true});
+  ['touchend','mousedown','click','focusin'].forEach(t=>document.addEventListener(t,e=>{const i=e.target.closest&&e.target.closest('.pf-in,.pf-p1');if(!i)return;
+    if(t==='focusin'){i.blur();return}if(e.cancelable)e.preventDefault()},true))}
 
 /* ================= Search the PDFs (Ctrl+F) and OCR for scanned PDFs (Oct 2026) =================
    Searches the text inside every PDF of the matter (and the worksheet notes). A scanned PDF has
