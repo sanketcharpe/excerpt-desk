@@ -394,6 +394,9 @@ button,label.btn,input,select,textarea{font:inherit;color:inherit}
 #projStatus,.bar .sub,.dtools .muted{color:color-mix(in srgb,var(--ink) 72%,var(--muted))}
 .dtabs .dtab{font-weight:600}
 html.paper .bar,html.paper .dtools,html.paper .sheetbar{--ink:#1c1c1c;--muted:#4b4b48;--line:#a8a8a3}
+html.paper .bar{--surface:#ececea;background:#ececea}
+html.paper .bar .gbchip,html.paper .bar .dxbtn{color:#1c1c1c;border-color:#a8a8a3}
+html.paper .bar .gbchip.unset .v{color:#3a3a38}
 /* Dec 2026 (2): each PDF view has its own page ‹ › and zoom − + at its bottom left, in a blue tint;
    the worksheet's zoom is green, at its bottom right with the page box. The same buttons at the top are gone. */
 .dtools .pnav,.dtools .grp.hide-sm:has(#zIn){display:none!important}
@@ -738,7 +741,8 @@ main.split.w3{grid-template-columns:minmax(0,var(--pdfw,33%)) 12px minmax(0,1fr)
 
 
 /* Screen tone (Nov 2026): colour, warmth and brightness of the whole screen, set with the 🎨 button */
-html.tone{filter:saturate(var(--t-sat,1)) sepia(var(--t-warm,0)) brightness(var(--t-bri,1))}
+/* applied to the reading and writing area only, not to <html>: a filter on the whole page makes iPad Safari draw the top bar soft */
+html.tone main.split,html.tone .bfdock,html.tone .dxed{filter:saturate(var(--t-sat,1)) sepia(var(--t-warm,0)) brightness(var(--t-bri,1))}
 .tonepop{position:fixed;z-index:2000;width:290px;max-width:calc(100vw - 24px);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px -10px rgba(0,0,0,.35);padding:12px 14px;display:flex;flex-direction:column;gap:10px;font:13px/1.35 var(--f-ui)}
 .tonepop label{display:flex;flex-direction:column;gap:4px}
 .tonepop label span{display:flex;justify-content:space-between}
@@ -756,8 +760,13 @@ html.paper .page{background:#dfdfdb;box-shadow:0 1px 2px rgba(0,0,0,.08),0 8px 2
 html.paper .page canvas{filter:grayscale(1) brightness(.875) contrast(.86)}
 html.paper .dxpage{background:#e0e0dc;color:#303030}
 html.paper img{filter:grayscale(.6) brightness(.92)}
-html.paper body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:900;opacity:.05;mix-blend-mode:multiply;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .3 0 0 0 0 .3 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* Dec 2026: the paper grain used to be a full-screen layer blended over everything (mix-blend-mode).
+   On the iPad, Safari then drew the top bar as a separate soft picture, so it looked blurred and faint.
+   The grain is now part of the backgrounds themselves, with no layer on top. */
+html.paper body::after{content:none;display:none}
+html.paper{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .3 0 0 0 0 .3 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+html.paper .scroller{background-image:var(--grain);background-size:180px 180px}
+html.paper #desk{background-image:radial-gradient(var(--dot) 1.1px,transparent 1.3px),var(--grain);background-size:22px 22px,180px 180px}
 html.paper ::selection{background:rgba(60,60,60,.2)}
 html.paper .rcvc,html.paper .dxtb,html.paper .dxtb select,html.paper .pdgrid .pt,html.paper .card .shot img{background:var(--surface)!important;color:var(--ink)}
 html.paper .rcvbox{background:rgba(60,60,58,.35)}
@@ -2506,7 +2515,7 @@ function tapHint(mouse){clearTimeout(tapHintT);tapHintT=setTimeout(()=>{if(Date.
   toast(mouse?'Double-click on the worksheet to type there.':'Press and hold on the worksheet to type there. A quick tap is ignored.')},380)}
 
 /* ================= problem recorder: a short diary of recent actions, kept on this device only ================= */
-const APPV='2026-12-12b';
+const APPV='2026-12-12c';
 let crumbs=[];try{crumbs=JSON.parse(localStorage.getItem('xdesk:log')||'[]')}catch(e){crumbs=[]}
 function crumb(m){try{crumbs.push([Date.now(),String(m).slice(0,160)]);if(crumbs.length>90)crumbs=crumbs.slice(-90);localStorage.setItem('xdesk:log',JSON.stringify(crumbs))}catch(e){}}
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
