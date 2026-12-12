@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Excerpt Desk</title>
-<meta name="theme-color" content="#2c49c9">
+<meta name="theme-color" id="themeColor" content="#ffffff">
 <script>/* Dec 2026: Modern look by default; Classic look kept as an option (More › Classic look) */
 try{if(localStorage.getItem('xd_look')!=='classic')document.documentElement.classList.add('modern')}catch(e){document.documentElement.classList.add('modern')}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -35,7 +35,7 @@ try{if(localStorage.getItem('xd_look')!=='classic')document.documentElement.clas
   --shadow:rgba(0,0,0,.45); color-scheme:dark }
 
 [hidden]{display:none!important}
-html{box-sizing:border-box;height:100%}
+html{box-sizing:border-box;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--surface)}
 *,*::before,*::after{box-sizing:inherit}
 body{height:100%;margin:0;background:var(--desk);color:var(--ink);font-family:var(--f-ui);font-size:14px;overflow:hidden}
 button,label.btn,input,select,textarea{font:inherit;color:inherit}
@@ -401,7 +401,8 @@ html.paper .bar .gbchip,html.paper .bar .dxbtn{color:#1c1c1c;border-color:#a8a8a
 html.paper .bar .gbchip.unset .v{color:#3a3a38}
 /* Dec 2026 (2): each PDF view has its own page ‹ › and zoom − + at its bottom left, in a blue tint;
    the worksheet's zoom is green, at its bottom right with the page box. The same buttons at the top are gone. */
-.dtools .pnav,.dtools .grp.hide-sm:has(#zIn){display:none!important}
+.dtools .pnav,.dtools .grp.hide-sm:has(#zIn),.dtools .grp:has(#backBtn){display:none!important}
+.vfab .zhist button{min-width:62px}
 .vfab{position:absolute;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:7;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
 .vfab[hidden]{display:none}
 .vfab .zrow,.zfab{display:flex;align-items:center;gap:1px;padding:2px;border-radius:999px;
@@ -452,6 +453,10 @@ html[data-theme="dark"] #deskZoomFab button{color:#7fd69c}
 
 /* link pen */
 #penSvg{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:60;overflow:visible}
+/* Dec 2026: this full-screen see-through layer used to be present all the time. iPadOS treats a fixed layer touching the top
+   edge as a header and lays its frosted "glass" edge over the top of the app — the blurred, faint top bar. It now exists
+   only while a link line is being drawn. */
+#penSvg:empty{display:none}
 #penSvg .pl{stroke:var(--accent);stroke-width:3;fill:none;stroke-linecap:round}
 #penSvg .pd{fill:var(--accent)}
 #penSvg .pe{fill:var(--surface);stroke:var(--accent);stroke-width:3}
@@ -1819,7 +1824,8 @@ async function closeMatter(){
   try{sessionStorage.removeItem('xdesk:open')}catch(e){}crumb('closed matter');await openUntitled('blank');
   if(!wasScratch)toast('Closed “'+nm+'”. Its PDFs and notes are saved — open it again from the Library.',{label:'Library',run:openLibrary})}
 $('#mClose').onclick=e=>{e.stopPropagation();closeMatter()};
-function setLook(modern,say){document.documentElement.classList.toggle('modern',modern);try{localStorage.setItem('xd_look',modern?'modern':'classic')}catch(e){}
+function syncTop(){try{const c=getComputedStyle($('.bar')).backgroundColor;const m=$('#themeColor');if(m&&c)m.setAttribute('content',c);document.documentElement.style.backgroundColor=c}catch(e){}}
+function setLook(modern,say){setTimeout(syncTop,0);document.documentElement.classList.toggle('modern',modern);try{localStorage.setItem('xd_look',modern?'modern':'classic')}catch(e){}
   const t=$('#lookT');if(t)t.textContent=modern?'Classic look':'Modern look';try{window.fitBar&&window.fitBar()}catch(e){}
   setTimeout(()=>{try{views.forEach(relayoutIfNeeded);drawLinks()}catch(e){}},80);if(say)toast(modern?'Modern look on.':'Classic look on. More › Modern look brings the new look back.')}
 setLook(document.documentElement.classList.contains('modern'),false);
@@ -1883,7 +1889,8 @@ function parsePage(doc,t){t=String(t||'').trim();let m;
   return 0}
 function paintVfab(v){const f=v.vf;if(!f)return;const n=v.pages.length;f.hidden=!n;if(!n)return;
   f.querySelector('.zv').textContent=Math.round((v.zoom||1)*100)+'%';f.querySelector('.zpg').textContent=v.cur+' / '+n;
-  f.querySelector('[data-a=prev]').disabled=v.cur<=1;f.querySelector('[data-a=next]').disabled=v.cur>=n}
+  f.querySelector('[data-a=prev]').disabled=v.cur<=1;f.querySelector('[data-a=next]').disabled=v.cur>=n;
+  const hb=f.querySelector('[data-a=back]'),hf=f.querySelector('[data-a=fwd]');if(hb){hb.disabled=!(v.back&&v.back.length);hf.disabled=!(v.fwd&&v.fwd.length)}}
 function updateFloat(v){
   paintVfab(v);const f=v.pf;if(!f)return;const doc=docById(v.doc),n=v.pages.length;f.hidden=!n;if(!n)return;
   const inp=f.querySelector('.pf-in'),s=p1Of(doc);if(document.activeElement!==inp)inp.value=pageLabel(doc,v.cur);
@@ -1916,7 +1923,7 @@ function makeView(){
     '<div class="pgfloat" hidden><div class="pgf-set" hidden>Page 1 is PDF page <input class="pf-p1" inputmode="numeric" aria-label="PDF page that counts as page 1"><button class="pf-ok">Set</button></div>'+
     '<div class="pf-part" hidden></div><div class="pgf-row"><input class="pf-in" inputmode="numeric" aria-label="Page number" title="Type a page number and press Go (or Enter). f2 = 2nd front page, p7 = PDF page 7"><button class="go pf-go" title="Go to this page">Go</button><span class="pdfp"></span><button class="gear pf-gear" title="Set which PDF page counts as page 1">⚙</button></div>'+
     '<div class="pgf-arrows"><button class="pf-prev" title="Previous page" aria-label="Previous page">‹</button><button class="pf-next" title="Next page" aria-label="Next page">›</button></div></div>'+
-    '<div class="vfab" role="group" aria-label="Page and zoom for this PDF view"><div class="zrow"><button type="button" data-a="prev" title="Previous page" aria-label="Previous page">‹</button><span class="zpg"></span><button type="button" data-a="next" title="Next page" aria-label="Next page">›</button></div>'+
+    '<div class="vfab" role="group" aria-label="Page and zoom for this PDF view"><div class="zrow zhist"><button type="button" class="zv" data-a="back" title="Back to the page you were on before" aria-label="Previous view">◂ Back</button><button type="button" class="zv" data-a="fwd" title="Forward again" aria-label="Next view">Fwd ▸</button></div><div class="zrow"><button type="button" data-a="prev" title="Previous page" aria-label="Previous page">‹</button><span class="zpg"></span><button type="button" data-a="next" title="Next page" aria-label="Next page">›</button></div>'+
     '<div class="zrow"><button type="button" data-a="out" title="Zoom out this PDF" aria-label="Zoom out">−</button><button type="button" class="zv" data-a="fit" title="Back to 100%">100%</button><button type="button" data-a="in" title="Zoom in this PDF" aria-label="Zoom in">+</button></div></div>';
   const v={el,scroller:el.querySelector('.vscroll'),pagesEl:el.querySelector('.pages'),doc:null,pages:[],cache:{},zoom:1,cur:1,back:[],fwd:[],io:null,tok:0};
   v.pf=el.querySelector('.pgfloat');v.pfHome=v.pf.parentNode;
@@ -1924,6 +1931,7 @@ function makeView(){
   const vf=el.querySelector('.vfab');v.vf=vf;
   vf.addEventListener('pointerdown',e=>{e.stopPropagation();const i=views.indexOf(v);if(i!==av)setActiveView(i)});
   vf.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();if(!v.doc||!v.pages.length)return;const a=b.dataset.a;
+    if(a==='back'||a==='fwd'){const i=views.indexOf(v);if(i!==av)setActiveView(i);histMove(a==='back'?-1:1).then(()=>views.forEach(paintVfab));return}
     if(a==='prev')goPageView(v,v.cur-1,{record:false});else if(a==='next')goPageView(v,v.cur+1,{record:false});
     else{const z=a==='fit'?1:(v.zoom||1)+(a==='in'?.1:-.1);v.zoom=Math.max(.5,Math.min(2.5,Math.round(z*10)/10));const n=v.cur;layoutView(v);goPageView(v,n,{record:false})}
     paintVfab(v)});
@@ -2051,7 +2059,7 @@ function updateNav(){
   const dd=docById(v.doc);$('#pgTot').textContent=(dd&&p1Of(dd)>1?'(PDF '+v.cur+') ':'')+'/ '+n;if(document.activeElement!==$('#pgIn'))$('#pgIn').value=n?pageLabel(dd,v.cur):'';
   $('#prevBtn').disabled=!n||v.cur<=1;$('#nextBtn').disabled=!n||v.cur>=n;
   const lbl=l=>{const d=docById(l.doc);return (d?d.title+', ':'')+'page '+l.page};
-  $('#backBtn').disabled=!v.back.length;$('#fwdBtn').disabled=!v.fwd.length;
+  $('#backBtn').disabled=!v.back.length;$('#fwdBtn').disabled=!v.fwd.length;try{paintVfab(v)}catch(e){}
   $('#backBtn').title=v.back.length?'Back to '+lbl(v.back[v.back.length-1])+' ('+v.back.length+' earlier)':'No earlier page yet';
   $('#fwdBtn').title=v.fwd.length?'Forward to '+lbl(v.fwd[v.fwd.length-1]):'Nothing to go forward to';
   $('#zVal').textContent=Math.round(v.zoom*100)+'%';
@@ -2624,7 +2632,7 @@ function tapHint(mouse){clearTimeout(tapHintT);tapHintT=setTimeout(()=>{if(Date.
   toast(mouse?'Double-click on the worksheet to type there.':'Press and hold on the worksheet to type there. A quick tap is ignored.')},380)}
 
 /* ================= problem recorder: a short diary of recent actions, kept on this device only ================= */
-const APPV='2026-12-12e';
+const APPV='2026-12-12f';
 let crumbs=[];try{crumbs=JSON.parse(localStorage.getItem('xdesk:log')||'[]')}catch(e){crumbs=[]}
 function crumb(m){try{crumbs.push([Date.now(),String(m).slice(0,160)]);if(crumbs.length>90)crumbs=crumbs.slice(-90);localStorage.setItem('xdesk:log',JSON.stringify(crumbs))}catch(e){}}
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
@@ -2681,6 +2689,8 @@ async function problemReport(){
   const L=[];const d=new Date();
   L.push('Excerpt Desk problem report · app '+APPV+' · '+d.toLocaleString('en-IN'));
   L.push('Device: '+navigator.userAgent);
+  try{const fx=[...document.querySelectorAll('body *')].filter(el=>{const cs=getComputedStyle(el);if(cs.position!=='fixed'||cs.display==='none'||cs.visibility==='hidden')return false;const r=el.getBoundingClientRect();return r.top<=1&&r.width>innerWidth*.5&&r.height>0}).map(el=>el.id||el.className||el.tagName).slice(0,8);
+    L.push('Top edge: fixed layers '+(fx.join(', ')||'none')+' · page scroll '+(document.scrollingElement?document.scrollingElement.scrollTop+'/'+document.scrollingElement.scrollHeight:'?')+' · standalone '+(navigator.standalone?'yes':'no'))}catch(e){}
   L.push('Screen: '+innerWidth+'×'+innerHeight+' @'+(devicePixelRatio||1)+'x · touch '+(navigator.maxTouchPoints||0)+(navigator.deviceMemory?' · memory '+navigator.deviceMemory+' GB':''));
   try{const e=await navigator.storage.estimate();L.push('Storage used: '+Math.round(e.usage/1048576)+' MB of '+Math.round(e.quota/1048576)+' MB')}catch(e){}
   L.push('Unexpected reloads recorded: '+(+ls('xdesk:reloads')||0));
@@ -3207,7 +3217,7 @@ async function czCompress(f,prog){
 }
 
 /* Paper mode: switched on the first screen, remembered on this device */
-function setPaper(on){document.documentElement.classList.toggle('paper',on);const b=$('#paperBtn');if(b){b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}
+function setPaper(on){document.documentElement.classList.toggle('paper',on);setTimeout(()=>{try{syncTop()}catch(e){}},0);const b=$('#paperBtn');if(b){b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}
   try{localStorage.setItem('xd_paper',on?'1':'')}catch(e){}}
 try{setPaper(localStorage.getItem('xd_paper')==='1')}catch(e){}
 $('#paperBtn').onclick=()=>{const on=!document.documentElement.classList.contains('paper');setPaper(on);toast(on?'Paper mode on.':'Paper mode off.')};
