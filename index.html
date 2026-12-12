@@ -102,6 +102,10 @@ button,label.btn,input,select,textarea{font:inherit;color:inherit}
 .dmore .n{font-size:11px;color:var(--muted);font-weight:600}
 .dtab[aria-selected="true"]{background:var(--surface);border-color:var(--line);color:var(--ink)}
 .dtab.inview::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--link)}
+.dtab .dv{display:inline-flex;align-items:center;gap:3px;font-size:12px;color:var(--muted);font-weight:600}
+.dtab .dv .n{font-size:11px}
+.dtab[aria-selected="true"]:hover{border-color:var(--accent)}
+.dtab[aria-selected="true"]:hover .dv{color:var(--accent)}
 .dtab .g{width:20px;height:20px;border-radius:4px;display:grid;place-items:center;font-size:12px;opacity:.75;cursor:pointer}
 .dtab .g:hover{background:color-mix(in srgb,var(--accent) 16%,transparent);opacity:1}
 .ngprev details{border:1px solid var(--line);border-radius:7px;padding:6px 10px;margin-top:6px}
@@ -381,6 +385,26 @@ button,label.btn,input,select,textarea{font:inherit;color:inherit}
 .app.drawing .item{cursor:auto}
 .app.drawing .desk-tools{display:none}
 .app.drawing.allink .page,.app.drawing.allink #desk{touch-action:none}
+
+/* Dec 2026: the top of the screen was looking faint — toolbars now in full ink with firmer outlines */
+.bar,.dtools,.sheetbar{color:var(--ink)}
+.dtools{background:var(--surface)}
+.bar .btn,.dtools .btn,.sheetbar .add,.sheetbar .stab,#stabs>*{color:var(--ink);font-weight:600;border-color:color-mix(in srgb,var(--ink) 24%,var(--line))}
+.bar .btn:disabled,.dtools .btn:disabled,.sheetbar .sbtn:disabled{opacity:.62}
+#projStatus,.bar .sub,.dtools .muted{color:color-mix(in srgb,var(--ink) 72%,var(--muted))}
+.dtabs .dtab{font-weight:600}
+html.paper .bar,html.paper .dtools,html.paper .sheetbar{--ink:#1c1c1c;--muted:#4b4b48;--line:#a8a8a3}
+/* Dec 2026: see-through zoom buttons in the bottom-left corner of the PDF and of the worksheet */
+.zfab{position:absolute;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;
+  background:color-mix(in srgb,var(--surface) 38%,transparent);border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:.72;transition:opacity .15s}
+.zfab:hover,.zfab:focus-within{opacity:1}
+.zfab button{min-width:34px;height:34px;border:0;border-radius:999px;background:transparent;color:var(--ink);font:600 18px/1 var(--f-ui,system-ui);cursor:pointer;touch-action:manipulation}
+.zfab button.zv{min-width:48px;font-size:12px;color:var(--muted)}
+.zfab button:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.zfab button:active{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.app.drawing .zfab,.app.pen .zfab{opacity:.9}
+#desk{transform-origin:0 0}
 
 /* link pen */
 #penSvg{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:60;overflow:visible}
@@ -834,7 +858,7 @@ html.paper .rcvbox{background:rgba(60,60,58,.35)}
       <button class="gbchip unset" id="gbChip" type="button" title="Gemini balance"><span class="d" aria-hidden="true"></span><span class="v">Balance</span><span class="f" aria-hidden="true"></span></button>
       <button class="dxbtn" id="dxBtn" title="Dictation (Gemini)" aria-label="Dictation"><span class="dxl" aria-hidden="true"></span><span>🎙</span><span class="dxt" id="dxBtnT">Dictate</span></button>
       <button class="btn tb" id="penBtn" aria-pressed="false" title="Link pen: drag from the PDF to the worksheet (or between notes) to link. Shortcut: L" aria-label="Link pen"><span class="penmark" aria-hidden="true"></span><span class="bt">Link pen</span></button>
-      <button class="btn tb" id="drawBtn" aria-pressed="false" title="Draw: write, draw or highlight by hand with Apple Pencil (or the mouse) on the PDF or the worksheet. Shortcut: D" aria-label="Draw"><span class="ico" aria-hidden="true">✎</span><span class="bt">Draw</span></button>
+      <button class="btn tb" id="drawBtn" aria-pressed="false" title="Draw: the pen already writes without this. Turn Draw on to write with the mouse or a finger, to erase, or to change the pen colour and size. Shortcut: D" aria-label="Draw"><span class="ico" aria-hidden="true">✎</span><span class="bt">Draw</span></button>
       <button class="btn tb" id="typeBtn" aria-pressed="false" title="Type cursor: one tap or click on the worksheet starts a note right there (no press-and-hold, no double-click). Works with Draw on too. Shortcut: T" aria-label="Type"><span class="ico" aria-hidden="true">I</span><span class="bt">Type</span></button>
       <span class="tbseg"><button class="btn tb" id="undoBtn" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><span class="ico" aria-hidden="true">↶</span><span class="bt">Undo</span></button><button class="btn tb" id="redoBtn" title="Redo (Ctrl+Y)" aria-label="Redo" disabled><span class="ico" aria-hidden="true">↷</span><span class="bt">Redo</span></button></span>
       <button class="btn tb" id="saveBtn" title="Save now (Ctrl+S)" aria-label="Save"><span class="ico" aria-hidden="true">✓</span><span class="bt">Save</span></button>
@@ -898,6 +922,7 @@ html.paper .rcvbox{background:rgba(60,60,58,.35)}
           <div id="srchOcr" class="socr" hidden></div>
           <div id="srchList" class="slist"></div>
         </div>
+        <div class="zfab" id="pdfZoomFab" role="group" aria-label="Zoom the PDF"><button type="button" data-z="-1" title="Zoom out the PDF" aria-label="Zoom out the PDF">−</button><button type="button" class="zv" data-z="0" title="PDF at 100% (tap to reset)">100%</button><button type="button" data-z="1" title="Zoom in the PDF" aria-label="Zoom in the PDF">+</button></div>
         <div class="drophint" id="dropHint" hidden>Drop PDFs to add them to this matter</div>
         <div class="banner" id="docBanner" hidden><span id="docBannerText"></span><span class="grow"></span><button class="btn" data-cancel>Cancel</button></div>
       </div>
@@ -909,6 +934,7 @@ html.paper .rcvbox{background:rgba(60,60,58,.35)}
       <div class="scroller" id="deskPane">
         <div id="desk"><svg id="links" xmlns="http://www.w3.org/2000/svg"></svg><div id="cards"></div><svg id="inkDesk" xmlns="http://www.w3.org/2000/svg"></svg></div>
       </div>
+      <div class="zfab" id="deskZoomFab" role="group" aria-label="Zoom the worksheet"><button type="button" data-z="-1" title="Zoom out the worksheet" aria-label="Zoom out the worksheet">−</button><button type="button" class="zv" data-z="0" title="Worksheet at 100% (tap to reset)">100%</button><button type="button" data-z="1" title="Zoom in the worksheet" aria-label="Zoom in the worksheet">+</button></div>
       <div class="banner" id="deskBanner" hidden><span>Click on the worksheet where you want to type the linked note.</span><span class="grow"></span><button class="btn" data-cancel>Cancel</button></div>
       <div class="pghost" id="pgHost"></div>
       <div class="desk-tools">
@@ -930,6 +956,7 @@ html.paper .rcvbox{background:rgba(60,60,58,.35)}
   <span class="seg" id="inkTools"><button data-t="pen" title="Pen: write or draw">✎ Pen</button><button data-t="hl" title="Highlighter: see-through colour; nearly straight strokes snap straight">▍ Highlighter</button><button data-t="erase" title="Eraser: touch a stroke to remove it">⌫ Eraser</button></span>
   <span class="grp" id="inkColors"></span>
   <span class="seg" id="inkSizes" aria-label="Thickness"><button data-s="1" title="Fine">Fine</button><button data-s="2" title="Medium">Medium</button><button data-s="3" title="Bold">Bold</button></span>
+  <label class="chk" id="inkPenAlwaysL" title="When ticked, the pen writes on the PDF and the worksheet without pressing Draw. A pen tap still opens links and highlights; hold the pen still on words to select them."><input type="checkbox" id="inkPenAlways"> Pen always writes</label>
   <label class="chk" id="inkPencilL" hidden title="When ticked, only Apple Pencil draws and your finger still scrolls"><input type="checkbox" id="inkPencil"> Pencil only</label>
   <button class="btn primary" id="inkDone">Done</button>
 </div>
@@ -1192,6 +1219,7 @@ html.paper .rcvbox{background:rgba(60,60,58,.35)}
     <button class="ic" id="bfMin" type="button" title="Make small / bring back" aria-label="Minimise">—</button><button class="ic" id="bfX" type="button" title="Close (your points are kept)" aria-label="Close">×</button></div>
   <div class="bfwrap">
   <div class="bfopts"><label>Read <select id="bfScope"><option value="all">all PDFs of this matter</option><option value="this">the open PDF only</option></select></label>
+    <label title="Saved research: each next point is answered from the page digest and notes already made; the AI rereads only the pages it needs. Saves your API limits.">Answer from <select id="bfRead"><option value="saved">saved research first — reread only if needed</option><option value="full">the papers in full every time</option></select></label>
     <label>Submit to <select id="bfSheet"></select></label></div>
   <div class="bfbody" id="bfBody"></div>
   <div class="bfask">
@@ -1511,6 +1539,8 @@ function applySettings(){
   try{localStorage.setItem('xdesk:settings',JSON.stringify(settings))}catch(e){}
 }
 applySettings();
+/* worksheet zoom (Dec 2026): the whole sheet is scaled; pointer positions are divided back by DZ */
+let DZ=Math.max(.4,Math.min(2,+settings.deskZoom||1));
 
 /* ================= toast + menus ================= */
 let toastT;
@@ -1520,12 +1550,12 @@ function toast(msg,action){const t=$('#toast');t.innerHTML='';const s=document.c
 function placeUnder(el,btn){const r=btn.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;
   el.style.left=Math.max(8,Math.min(window.innerWidth-w-8,r.left))+'px';el.style.top=(r.bottom+6+h>window.innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px'}
 function popMenu(btn,items){
-  popMenuEl.innerHTML='';
+  popMenuEl.innerHTML='';popMenuEl.dataset.for='';
   items.forEach(it=>{const b=document.createElement('button');b.setAttribute('role','menuitem');b.innerHTML=esc(it.label)+(it.hint?'<small>'+esc(it.hint)+'</small>':'');b.onclick=()=>{popMenuEl.hidden=true;it.run()};popMenuEl.append(b)});
   popMenuEl.hidden=false;placeUnder(popMenuEl,btn);popMenuEl.querySelector('button').focus();
 }
 document.addEventListener('pointerdown',e=>{
-  if(!popMenuEl.hidden&&!popMenuEl.contains(e.target))popMenuEl.hidden=true;
+  if(!popMenuEl.hidden&&!popMenuEl.contains(e.target)&&!(popMenuEl.dataset.for==='docs'&&e.target.closest&&e.target.closest('#dtabs .dtab')))popMenuEl.hidden=true;
   if(!rotMenu.hidden&&!rotMenu.contains(e.target)&&!e.target.closest('#rotBtn'))rotMenu.hidden=true;
 });
 
@@ -1875,7 +1905,7 @@ function updateNav(){
   $('#backBtn').disabled=!v.back.length;$('#fwdBtn').disabled=!v.fwd.length;
   $('#backBtn').title=v.back.length?'Back to '+lbl(v.back[v.back.length-1])+' ('+v.back.length+' earlier)':'No earlier page yet';
   $('#fwdBtn').title=v.fwd.length?'Forward to '+lbl(v.fwd[v.fwd.length-1]):'Nothing to go forward to';
-  $('#zVal').textContent=Math.round(v.zoom*100)+'%';
+  $('#zVal').textContent=Math.round(v.zoom*100)+'%';{const zf=document.querySelector('#pdfZoomFab .zv');if(zf)zf.textContent=Math.round(v.zoom*100)+'%'}
 }
 function goPageView(v,n,o={}){
   if(!v.pages.length)return;n=Math.max(1,Math.min(v.pages.length,n|0));
@@ -1922,17 +1952,16 @@ function renderTabs(){
   /* Dec 2026: the open PDF's name only, with a ▾ beside it that lists the other PDFs of this matter */
   const box=$('#dtabs');box.innerHTML='';if(!P)return;
   const curId=(V()&&V().doc)||active,d=docById(curId)||P.docs[0];
-  if(d){const b=document.createElement('div');b.className='dtab';b.setAttribute('role','tab');b.tabIndex=0;b.dataset.id=d.id;b.setAttribute('aria-selected','true');b.title=d.file+'  (double-click to rename)';
-    b.innerHTML='<span class="t"></span>'+(isWordDoc(d)?'':'<span class="g" role="button" aria-label="Generate notes from this file" title="Generate notes from this file">✨</span>')+'<span class="x" role="button" aria-label="Close or delete this PDF" title="Close or delete this PDF">×</span>';b.querySelector('.t').textContent=(isWordDoc(d)?'W · ':'')+d.title;if(isWordDoc(d))b.classList.add('wordtab');box.append(b)}
-  if(P.docs.length){const m=document.createElement('button');m.type='button';m.className='dmore';m.title='Other PDFs in this matter';m.setAttribute('aria-haspopup','menu');
-    m.innerHTML='▾'+(P.docs.length>1?'<span class="n">'+P.docs.length+'</span>':'');box.append(m)}
+  if(d){const b=document.createElement('div');b.className='dtab';b.setAttribute('role','tab');b.tabIndex=0;b.dataset.id=d.id;b.setAttribute('aria-selected','true');b.title=d.file+'  (tap for this matter\'s other PDFs)';b.setAttribute('aria-haspopup','menu');
+    b.innerHTML='<span class="t"></span><span class="dv" aria-hidden="true">▾'+(P.docs.length>1?'<span class="n">'+P.docs.length+'</span>':'')+'</span>'+(isWordDoc(d)?'':'<span class="g" role="button" aria-label="Generate notes from this file" title="Generate notes from this file">✨</span>')+'<span class="x" role="button" aria-label="Close or delete this PDF" title="Close or delete this PDF">×</span>';b.querySelector('.t').textContent=(isWordDoc(d)?'W · ':'')+d.title;if(isWordDoc(d))b.classList.add('wordtab');box.append(b)}
   if(!P.docs.length){const s=document.createElement('span');s.style.color='var(--muted)';s.style.fontSize='12px';s.textContent='No PDFs yet';box.append(s)}
 }
 function docMenu(btn){
-  if(!P||!P.docs.length)return;const curId=(V()&&V().doc)||active;const shown=new Set(views.map(v=>v.doc));
+  if(!P||!P.docs.length)return;if(!popMenuEl.hidden&&popMenuEl.dataset.for==='docs'){popMenuEl.hidden=true;return}const curId=(V()&&V().doc)||active;const shown=new Set(views.map(v=>v.doc));
   const items=P.docs.map((d,i)=>({label:(d.id===curId?'● ':(views.length>1&&shown.has(d.id)?'◦ ':''))+(i+1)+'. '+(isWordDoc(d)?'W · ':'')+d.title,hint:d.id===curId?'Open now':(views.length>1&&shown.has(d.id)?'Open in another view':''),run:()=>{if(d.id!==V().doc)viewShow(V(),d.id)}}));
   items.push({label:'＋ Add PDF…',hint:'Add another PDF to this matter',run:()=>$('#addBtn').click()});
-  popMenu(btn,items);
+  const tab=btn.closest&&btn.closest('.dtab');if(tab)items.push({label:'✎ Rename this PDF…',hint:'Change the name shown here',run:()=>renameTab(tab)});
+  popMenu(btn,items);popMenuEl.dataset.for='docs';
 }
 $('#dtabs').addEventListener('click',e=>{
   const dm=e.target.closest('.dmore');if(dm){e.stopPropagation();docMenu(dm);return}
@@ -1940,15 +1969,16 @@ $('#dtabs').addEventListener('click',e=>{
   const gb=e.target.closest('.g');if(gb){e.stopPropagation();if(window.ngMenu)window.ngMenu(gb,id);return}
   if(x){const d=docById(id);popMenu(x,[{label:'Close this PDF',hint:'Takes it off this matter\'s tabs. The file is kept (Undo brings it back).',run:()=>removeDoc(id)},
     {label:'Delete this PDF…',hint:'Deletes the file itself. You will be asked twice.',run:()=>deletePdf(id)}]);return}
-  if(id!==V().doc)viewShow(V(),id);
+  /* Dec 2026: the name line itself is the list — tapping it drops this matter's PDFs down below it */
+  e.stopPropagation();docMenu(tab);
 });
-$('#dtabs').addEventListener('keydown',e=>{const tab=e.target.closest('.dtab');if(tab&&(e.key==='Enter'||e.key===' ')&&e.target===tab){e.preventDefault();viewShow(V(),tab.dataset.id)}});
-$('#dtabs').addEventListener('dblclick',e=>{
-  const tab=e.target.closest('.dtab');if(!tab||e.target.closest('.x'))return;const d=docById(tab.dataset.id);
+$('#dtabs').addEventListener('keydown',e=>{const tab=e.target.closest('.dtab');if(tab&&(e.key==='Enter'||e.key===' '||e.key==='ArrowDown')&&e.target===tab){e.preventDefault();docMenu(tab)}});
+function renameTab(tab){
+  const d=docById(tab.dataset.id);if(!d)return;
   const t=tab.querySelector('.t');const inp=document.createElement('input');inp.value=d.title;inp.setAttribute('aria-label','PDF name');t.replaceWith(inp);inp.focus();inp.select();
   let done=false;const fin=ok=>{if(done)return;done=true;if(ok&&inp.value.trim()){d.title=inp.value.trim().slice(0,100);touch();views.forEach(setHead)}renderTabs()};
-  inp.addEventListener('keydown',ev=>{if(ev.key==='Enter')fin(true);if(ev.key==='Escape')fin(false)});inp.addEventListener('blur',()=>fin(true));
-});
+  inp.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter')fin(true);if(ev.key==='Escape')fin(false)});inp.addEventListener('blur',()=>fin(true));inp.addEventListener('click',ev=>ev.stopPropagation());
+}
 function removeDoc(id,deleting){
   const d=docById(id);if(!d)return;
   P.docs=P.docs.filter(x=>x!==d);if(!deleting)(P.hiddenFiles=P.hiddenFiles||[]).push(d.file);
@@ -2173,7 +2203,7 @@ $('#selAttach').onclick=()=>{const i=takeSel();if(i&&attachFor)attach(attachFor,
 let suppressClick=false;
 docArea.addEventListener('click',e=>{
   const pageEl=e.target.closest('.page');if(!pageEl)return;
-  if(suppressClick||drawMode){e.stopPropagation();return}
+  if(!e.__xd&&(suppressClick||drawMode)){e.stopPropagation();return}
   const sel=getSelection();const hasSel=sel&&!sel.isCollapsed;const {doc,n,x:px,y:py}=pagePoint(pageEl,e.clientX,e.clientY);
   if(spotMode){e.stopPropagation();e.preventDefault();beginPlace({doc,page:n,x:px,y:py,color:cur});return}
   if(attachFor&&!hasSel){e.stopPropagation();attach(attachFor,{doc,page:n,x:px,y:py,color:cur});return}
@@ -2208,7 +2238,7 @@ function estH(it){if(it.type==='excerpt'&&it.img){const w=Math.min(424,it.iw||30
 function itemH(it){const el=cardsEl.querySelector(`[data-id="${it.id}"]`);return el?el.offsetHeight:estH(it)}
 function itemW(it){const el=cardsEl.querySelector(`[data-id="${it.id}"]`);return el?el.offsetWidth:(it.type==='excerpt'?276:200)}
 function nextPos(){
-  const vx=deskPane.scrollLeft,vy=deskPane.scrollTop,vw=Math.max(320,deskPane.clientWidth||400),cols=Math.max(1,Math.floor((vw-24)/300));
+  const vx=deskPane.scrollLeft/DZ,vy=deskPane.scrollTop/DZ,vw=Math.max(320,(deskPane.clientWidth||400)/DZ),cols=Math.max(1,Math.floor((vw-24)/300));
   for(let y=vy+24;y<vy+2000;y+=24)for(let i=0;i<cols;i++){const x=vx+24+i*300;
     if(!P.items.some(c=>c.sheet===curSheet&&x<c.x+itemW(c)+14&&x+290>c.x&&y<c.y+itemH(c)+14&&y+160>c.y))return {x,y}}
   return {x:vx+24,y:vy+24};
@@ -2293,8 +2323,9 @@ function flashItem(id,noSwitch){
   const fi=byId(id);if(fi&&fi.sheet!==curSheet)switchSheet(fi.sheet);
   if(!noSwitch)showPane('desk');
   requestAnimationFrame(()=>{const el=cardsEl.querySelector(`[data-id="${id}"]`);const it=byId(id);if(!el||!it)return;
-    const vis=it.x>=deskPane.scrollLeft&&it.x+el.offsetWidth<=deskPane.scrollLeft+deskPane.clientWidth&&it.y>=deskPane.scrollTop&&it.y+el.offsetHeight<=deskPane.scrollTop+deskPane.clientHeight-60;
-    if(!vis)deskPane.scrollTo({left:Math.max(0,it.x-deskPane.clientWidth/2+el.offsetWidth/2),top:Math.max(0,it.y-deskPane.clientHeight/2+60),behavior:'smooth'});
+    const X=it.x*DZ,Y=it.y*DZ,W=el.offsetWidth*DZ,H=el.offsetHeight*DZ;
+    const vis=X>=deskPane.scrollLeft&&X+W<=deskPane.scrollLeft+deskPane.clientWidth&&Y>=deskPane.scrollTop&&Y+H<=deskPane.scrollTop+deskPane.clientHeight-60;
+    if(!vis)deskPane.scrollTo({left:Math.max(0,X-deskPane.clientWidth/2+W/2),top:Math.max(0,Y-deskPane.clientHeight/2+60),behavior:'smooth'});
     el.style.zIndex=++topZ;el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')});
 }
 desk.addEventListener('click',e=>{
@@ -2401,12 +2432,29 @@ $('#typeBtn').onclick=()=>setType(!typeMode);
 if(settings.typeTool)setTimeout(()=>setType(true,1),0);
 
 let hold=null,tapHintT=null,tapHintAt=0;
-function deskXY(cx,cy){const db=desk.getBoundingClientRect();return {x:cx-db.left,y:cy-db.top}}
+function setDeskZoom(z){
+  const old=DZ;z=Math.max(.4,Math.min(2,Math.round(z*100)/100));if(z===old&&desk.style.transform!=='')return paintDeskZoom();
+  /* keep the middle of what you are looking at in the middle */
+  const cx=(deskPane.scrollLeft+deskPane.clientWidth/2)/old,cy=(deskPane.scrollTop+deskPane.clientHeight/2)/old;
+  DZ=z;settings.deskZoom=z;try{localStorage.setItem('xdesk:settings',JSON.stringify(settings))}catch(_){}paintDeskZoom();
+  deskPane.scrollLeft=Math.max(0,cx*z-deskPane.clientWidth/2);deskPane.scrollTop=Math.max(0,cy*z-deskPane.clientHeight/2);
+  try{hideBars()}catch(_){}
+}
+function paintDeskZoom(){desk.style.transform=DZ===1?'':'scale('+DZ+')';const v=document.querySelector('#deskZoomFab .zv');if(v)v.textContent=Math.round(DZ*100)+'%'}
+paintDeskZoom();
+document.querySelector('#deskZoomFab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const d=+b.dataset.z;
+  setDeskZoom(d===0?1:DZ+(d>0?(DZ>=1?.15:.1):(DZ>1?-.15:-.1)))});
+document.querySelector('#pdfZoomFab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const v=V();if(!v||!v.doc){toast('Open a PDF first.');return}
+  const d=+b.dataset.z;setZoom(d===0?1:v.zoom+d*.1);paintPdfZoom()});
+function paintPdfZoom(){const v=V(),el=document.querySelector('#pdfZoomFab .zv');if(el)el.textContent=v&&v.doc?Math.round((v.zoom||1)*100)+'%':'100%'}
+for(const id of ['#deskZoomFab','#pdfZoomFab'])document.querySelector(id).addEventListener('pointerdown',e=>e.stopPropagation());
+function deskXY(cx,cy){const db=desk.getBoundingClientRect();return {x:(cx-db.left)/DZ,y:(cy-db.top)/DZ}}
 function newNoteAt(cx,cy){const {x,y}=deskXY(cx,cy);if(pendingAnchor){const a=pendingAnchor;endModes();createText(x,y-settings.fontSize*.7,a)}else createText(x,y-settings.fontSize*.7,null)}
 function cancelHold(){if(!hold)return;clearTimeout(hold.t);if(hold.ring)hold.ring.remove();hold=null}
 desk.addEventListener('pointerdown',e=>{
   if(e.target!==desk||!P||penMode||e.button>0||tapOne()||e.pointerType==='mouse')return;
   if(drawMode&&!(e.pointerType==='touch'&&settings.pencilOnly))return; /* in Draw the pen/mouse press is handled by the ink code */
+  if(penInk(e))return; /* the pen always writes; its press-and-hold is handled by the ink code */
   cancelHold();const h=hold={id:e.pointerId,x:e.clientX,y:e.clientY,ready:false};
   h.t=setTimeout(()=>{if(hold!==h)return;h.ready=true;const p=deskXY(h.x,h.y);const r=document.createElement('div');r.className='holdring';r.style.left=p.x+'px';r.style.top=p.y+'px';desk.append(r);h.ring=r;
     try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}},420);
@@ -2422,7 +2470,7 @@ function tapHint(mouse){clearTimeout(tapHintT);tapHintT=setTimeout(()=>{if(Date.
   toast(mouse?'Double-click on the worksheet to type there.':'Press and hold on the worksheet to type there. A quick tap is ignored.')},380)}
 
 /* ================= problem recorder: a short diary of recent actions, kept on this device only ================= */
-const APPV='2026-12-10i';
+const APPV='2026-12-12a';
 let crumbs=[];try{crumbs=JSON.parse(localStorage.getItem('xdesk:log')||'[]')}catch(e){crumbs=[]}
 function crumb(m){try{crumbs.push([Date.now(),String(m).slice(0,160)]);if(crumbs.length>90)crumbs=crumbs.slice(-90);localStorage.setItem('xdesk:log',JSON.stringify(crumbs))}catch(e){}}
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
@@ -2547,10 +2595,10 @@ cardsEl.addEventListener('pointerdown',e=>{
   const handle=e.target.closest('.grip')||(e.target.closest('.card-head')&&!e.target.closest('button'));if(!handle)return;
   drag={it,el,sx:e.clientX,sy:e.clientY,ox:it.x,oy:it.y,moved:false};e.target.setPointerCapture(e.pointerId);el.classList.add('dragging');e.preventDefault();
 });
-function moveLink(e){const db=desk.getBoundingClientRect();linking.x=e.clientX-db.left;linking.y=e.clientY-db.top;drawLinks()}
+function moveLink(e){const db=desk.getBoundingClientRect();linking.x=(e.clientX-db.left)/DZ;linking.y=(e.clientY-db.top)/DZ;drawLinks()}
 cardsEl.addEventListener('pointermove',e=>{
   if(linking){moveLink(e);return}if(!drag)return;const it=drag.it;
-  it.x=Math.max(0,Math.min(3200-60,drag.ox+e.clientX-drag.sx));it.y=Math.max(0,Math.min(2560,drag.oy+e.clientY-drag.sy));drag.moved=true;
+  it.x=Math.max(0,Math.min(3200-60,drag.ox+(e.clientX-drag.sx)/DZ));it.y=Math.max(0,Math.min(2560,drag.oy+(e.clientY-drag.sy)/DZ));drag.moved=true;
   drag.el.style.left=it.x+'px';drag.el.style.top=it.y+'px';drawLinks();posBar();
 });
 function endPointer(e){
@@ -2579,7 +2627,7 @@ docArea.addEventListener('dragstart',e=>{dragSel=selInfo();if(dragSel&&e.dataTra
 docArea.addEventListener('dragend',()=>setTimeout(()=>dragSel=null,50));
 deskPane.addEventListener('dragover',e=>{if(dragSel){e.preventDefault();e.dataTransfer.dropEffect='copy'}});
 deskPane.addEventListener('drop',e=>{if(!dragSel)return;e.preventDefault();const db=desk.getBoundingClientRect();dragSel.anchor.color=cur;
-  addExcerpt(dragSel.anchor,{x:Math.max(0,e.clientX-db.left-40),y:Math.max(0,e.clientY-db.top-20)});dragSel=null});
+  addExcerpt(dragSel.anchor,{x:Math.max(0,(e.clientX-db.left)/DZ-40),y:Math.max(0,(e.clientY-db.top)/DZ-20)});dragSel=null});
 
 /* ================= Link pen ================= */
 let penMode=false,pen=null;const penSvg=$('#penSvg');
@@ -2600,7 +2648,7 @@ function penEnd(x,y){
     if(hit&&hit.mark)return {type:'pdf',anchor:hit.a,mark:hit.mark};
     return {type:'pdf',anchor:{doc,page:n,x:px,y:py,color:cur}};
   }
-  if(el===desk||el===linksSvg||el.closest('#desk')){const db=desk.getBoundingClientRect();return {type:'desk',x:x-db.left,y:y-db.top}}
+  if(el===desk||el===linksSvg||el.closest('#desk')){const db=desk.getBoundingClientRect();return {type:'desk',x:(x-db.left)/DZ,y:(y-db.top)/DZ}}
   return null;
 }
 function takeAnchor(end){if(end.mark)P.marks=P.marks.filter(m=>m!==end.mark);return end.anchor}
@@ -2665,7 +2713,7 @@ function autoPenCross(x,y){
   if(!settings.autoPenTip2){settings.autoPenTip2=1;try{localStorage.setItem('xdesk:settings',JSON.stringify(settings))}catch(_){}toast('Lift the pen where the link should go — no Link pen or Draw needed, either direction.')}
   return true;
 }
-window.addEventListener('pointermove',e=>{if(autoPen&&!pen&&!(stroke&&drawMode))autoPenCross(e.clientX,e.clientY)});
+window.addEventListener('pointermove',e=>{if(autoPen&&!pen&&!stroke)autoPenCross(e.clientX,e.clientY)});
 /* iPad: Apple Pencil normally scrolls the page, which would cut the stroke short. While a pencil stroke is
    live, the page is not allowed to scroll by itself; the stroke scrolls its own side by hand instead, until it
    crosses over and turns into a link. A finger is never held back. */
@@ -2701,6 +2749,24 @@ const PNAMES={black:'Black',blue:'Blue',red:'Red',green:'Green',purple:'Purple'}
 const PEN_W={desk:[1.6,2.8,4.6],pdf:[.9,1.6,2.8]},HL_W={desk:[12,18,26],pdf:[8,12,17]};
 const touchDevice=navigator.maxTouchPoints>0;
 if(settings.pencilOnly==null)settings.pencilOnly=touchDevice;
+/* Dec 2026: the pen (Apple Pencil, or a stylus on Windows/Android) always writes, on the PDF and on the
+   worksheet, without pressing Draw. Draw is only needed to write with the mouse or a finger, or to erase. */
+if(settings.penAlways==null)settings.penAlways=true;
+const penInk=e=>!!(settings.penAlways&&e.pointerType==='pen'&&!penMode);
+const PEN_LIVE='.item,.pin,a,button,input,textarea,select,label,[contenteditable="true"]';
+let lastInk=null,penSwallow=0;
+/* a pen tap is a tap: it opens a highlight, a pin, a note or a link exactly as a finger or mouse click would */
+window.addEventListener('click',e=>{if(!e.__xd&&Date.now()<penSwallow){e.stopPropagation();e.preventDefault()}},true);
+function penClick(x,y){
+  const el=document.elementFromPoint(x,y);if(!el)return;penSwallow=Date.now()+450;
+  const ev=new MouseEvent('click',{bubbles:true,cancelable:true,clientX:x,clientY:y,view:window});ev.__xd=1;el.dispatchEvent(ev);
+}
+function caretAt(x,y){
+  let n=null,o=0;
+  if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(x,y);if(r){n=r.startContainer;o=r.startOffset}}
+  else if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(x,y);if(p){n=p.offsetNode;o=p.offset}}
+  if(!n)return null;const el=n.nodeType===1?n:n.parentElement;return el&&el.closest&&el.closest('.textLayer')?[n,o]:null;
+}
 let drawMode=false,stroke=null;
 function inkHex(k,onDesk){if(k.t==='hl')return COLORS[k.c]||COLORS.yellow;if(onDesk&&k.c==='black')return null;return PENC[k.c]||PENC.black}
 function pathD(xy){
@@ -2737,11 +2803,12 @@ function inkSync(){
   if(t!=='erase'){const hl=t==='hl',set=hl?COLORS:PENC,names=hl?CNAMES:PNAMES,curc=hl?settings.inkHl:settings.inkPen;
     Object.keys(set).forEach(c=>{const b=document.createElement('button');b.className='sw';b.style.setProperty('--sc',set[c]);b.title=names[c];b.setAttribute('aria-label',names[c]);b.setAttribute('aria-pressed',c===curc);
       b.onclick=()=>{if(hl)settings.inkHl=c;else settings.inkPen=c;applySettings();inkSync()};box.append(b)})}
-  $('#inkPencilL').hidden=!touchDevice;$('#inkPencil').checked=!!settings.pencilOnly;
+  $('#inkPencilL').hidden=!touchDevice;$('#inkPenAlways').checked=!!settings.penAlways;$('#inkPencil').checked=!!settings.pencilOnly;
 }
 inkbar.querySelectorAll('#inkTools button').forEach(b=>b.onclick=()=>{settings.inkTool=b.dataset.t;applySettings();inkSync()});
 inkbar.querySelectorAll('#inkSizes button').forEach(b=>b.onclick=()=>{settings.inkSize=+b.dataset.s;applySettings();inkSync()});
 $('#inkPencil').addEventListener('change',e=>{settings.pencilOnly=e.target.checked;applySettings();inkSync()});
+$('#inkPenAlways').addEventListener('change',e=>{settings.penAlways=e.target.checked;applySettings();inkSync();toast(settings.penAlways?'The pen now writes without Draw.':'The pen writes only when Draw is on.')});
 $('#inkDone').onclick=()=>setDraw(false);
 inkbar.addEventListener('pointerdown',e=>{if(e.target.tagName!=='INPUT'&&e.target.tagName!=='LABEL')e.preventDefault()});
 function setDraw(on){
@@ -2762,7 +2829,7 @@ function inkTarget(e){
   const pageEl=t.closest('.page');if(pageEl&&docArea.contains(pageEl)){const pg=pgOf(pageEl);return pg&&pg.scale?{kind:'pdf',pg}:null}
   if(t===desk||t.closest('#desk'))return {kind:'desk'};return null;
 }
-function localXY(tg,cx,cy){const r=(tg.kind==='pdf'?tg.pg.el:desk).getBoundingClientRect();return [cx-r.left,cy-r.top]}
+function localXY(tg,cx,cy){const r=(tg.kind==='pdf'?tg.pg.el:desk).getBoundingClientRect(),z=tg.kind==='pdf'?1:DZ;return [(cx-r.left)/z,(cy-r.top)/z]}
 function segDist(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)}
 function eraseAt(tg,pt){
   const list=(P.ink||[]).filter(k=>tg.kind==='desk'?(k.doc==null&&k.sheet===curSheet):(k.doc===tg.pg.doc&&k.page===tg.pg.n));let gone=0;
@@ -2773,24 +2840,33 @@ function eraseAt(tg,pt){
   return gone;
 }
 document.addEventListener('pointerdown',e=>{
-  if(!drawMode||!P||(e.button>0&&e.pointerType==='mouse'))return;
+  if(!P||(e.button>0&&e.pointerType==='mouse'))return;
+  const viaPen=!drawMode&&penInk(e);if(!drawMode&&!viaPen)return;
   if(e.pointerType==='touch'&&settings.pencilOnly)return; /* a finger scrolls; Apple Pencil draws */
   const tg=inkTarget(e);if(!tg)return;
-  /* a press on a note card is for typing in it, not for ink (eraser still erases) */
-  if(settings.inkTool!=='erase'&&e.target.closest&&(e.target.closest('.item')||e.target.isContentEditable))return;
+  const tool=viaPen&&settings.inkTool==='erase'?'pen':settings.inkTool;
+  /* a press on a note card is for typing in it, not for ink (eraser still erases); without Draw the pen also
+     leaves pins, links and buttons to work as they normally do */
+  if(tool!=='erase'&&e.target.closest&&(e.target.closest('.item')||e.target.isContentEditable))return;
+  if(viaPen&&e.target.closest&&e.target.closest(PEN_LIVE))return;
   e.preventDefault();e.stopPropagation();try{e.target.setPointerCapture(e.pointerId)}catch(_){}
   if(tg.kind==='desk'&&document.activeElement&&document.activeElement.isContentEditable)document.activeElement.blur();
   if(tg.kind==='pdf'){const vi=views.findIndex(v=>v.el.contains(tg.pg.el));if(vi>=0&&vi!==av)setActiveView(vi)}
   const pt=localXY(tg,e.clientX,e.clientY);
-  if(settings.inkTool==='erase'){stroke={erase:true,tg,id:e.pointerId,gone:eraseAt(tg,pt)};return}
-  const hl=settings.inkTool==='hl',sz=Math.max(1,Math.min(3,+settings.inkSize||2))-1,where=tg.kind==='desk'?'desk':'pdf';
+  if(tool==='erase'){stroke={erase:true,tg,id:e.pointerId,gone:eraseAt(tg,pt)};return}
+  const hl=tool==='hl',sz=Math.max(1,Math.min(3,+settings.inkSize||2))-1,where=tg.kind==='desk'?'desk':'pdf';
   const k={t:hl?'hl':'pen',c:hl?settings.inkHl:settings.inkPen,w:(hl?HL_W:PEN_W)[where][sz]};
   const disp=tg.kind==='desk'?k.w:k.w*tg.pg.scale;const svg=tg.kind==='desk'?$('#inkDesk'):tg.pg.inkLayer;
-  stroke={tg,k,pts:[pt],disp,svg,id:e.pointerId,tmp:null,cx0:e.clientX,cy0:e.clientY,t0:Date.now(),far:0,ptype:e.pointerType};stroke.tmp=inkEl(stroke.pts,k,disp,tg.kind==='desk');svg.append(stroke.tmp);
+  const s=stroke={tg,k,pts:[pt],disp,svg,id:e.pointerId,tmp:null,cx0:e.clientX,cy0:e.clientY,t0:Date.now(),far:0,ptype:e.pointerType,viaPen};stroke.tmp=inkEl(stroke.pts,k,disp,tg.kind==='desk');svg.append(stroke.tmp);
+  /* pen held still on the PDF's words for half a second: select text (to highlight, excerpt or link), not ink */
+  if(tg.kind==='pdf'&&!drawMode)s.holdT=setTimeout(()=>{if(stroke!==s||s.far>6)return;const c=caretAt(s.cx0,s.cy0);if(!c)return;
+    s.sel=c;try{s.tmp.remove()}catch(_){}try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}
+    try{const sel=getSelection();sel.removeAllRanges();const r=document.createRange();r.setStart(c[0],c[1]);r.setEnd(c[0],c[1]);sel.addRange(r)}catch(_){}},450);
 },true);
 window.addEventListener('pointermove',e=>{
   if(!stroke||e.pointerId!==stroke.id)return;e.preventDefault();
   if(!stroke.erase){stroke.far=Math.max(stroke.far,Math.hypot(e.clientX-stroke.cx0,e.clientY-stroke.cy0));if(inkToLink(e))return}
+  if(stroke.sel){const f=caretAt(e.clientX,e.clientY);if(f)try{getSelection().setBaseAndExtent(stroke.sel[0],stroke.sel[1],f[0],f[1])}catch(_){}return}
   const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];const list=evs&&evs.length?evs:[e];
   for(const ev of list){const pt=localXY(stroke.tg,ev.clientX,ev.clientY);
     if(stroke.erase){stroke.gone+=eraseAt(stroke.tg,pt);continue}
@@ -2805,7 +2881,7 @@ function inkToLink(e){
   const cross=s.tg.kind==='pdf'?overDesk(e.clientX,e.clientY)&&!overPdf(e.clientX,e.clientY):overPdf(e.clientX,e.clientY);
   if(!cross)return false;
   const src=penEnd(s.cx0,s.cy0);if(!src)return false;
-  s.tmp.remove();stroke=null;
+  clearTimeout(s.holdT);s.tmp.remove();stroke=null;
   try{window.getSelection().removeAllRanges()}catch(_){}hideBars();hlMenu.hidden=true;
   pen={src,x0:s.cx0,y0:s.cy0,x:e.clientX,y:e.clientY,moved:true};drawPen();return true;
 }
@@ -2825,16 +2901,28 @@ function straighten(pts){
   let dev=0;for(const p of pts)dev=Math.max(dev,segDist(p,a,b));return dev<Math.max(5,len*.06)?[a,b]:pts;
 }
 function finishStroke(e,cancel){
-  if(!stroke||(e&&e.pointerId!==stroke.id))return;const s=stroke;stroke=null;
+  if(!stroke||(e&&e.pointerId!==stroke.id))return;const s=stroke;stroke=null;clearTimeout(s.holdT);
   suppressClick=true;setTimeout(()=>suppressClick=false,0);
   if(s.erase){if(s.gone){touch();commitHist(true)}return}
-  s.tmp.remove();if(cancel&&s.pts.length<3)return;
-  if(!cancel&&e&&inkTap(s,e))return;
+  s.tmp.remove();
+  if(s.sel){setTimeout(updateSelbar,60);return} /* pen held on words and drawn across: text selected */
+  if(cancel&&s.pts.length<3)return;
+  /* what did the pen mean? A short tap with no movement is a tap (open the highlight, pin or link under it,
+     or start typing on the worksheet) — unless you are in the middle of writing, when it is a dot (i, full stop) */
+  if(!cancel&&e&&s.far<=5&&Date.now()-s.t0<420){
+    const now=Date.now(),inWriting=lastInk&&now-lastInk.t<1500&&lastInk.kind===s.tg.kind&&Math.hypot(e.clientX-lastInk.x,e.clientY-lastInk.y)<260;
+    if(!inWriting){
+      if(s.tg.kind==='pdf'){suppressClick=false;penClick(e.clientX,e.clientY);return}
+      const el=document.elementFromPoint(e.clientX,e.clientY);
+      if(el&&el!==desk&&!el.closest('#inkDesk')&&el.closest('#desk')){suppressClick=false;penClick(e.clientX,e.clientY);return}
+      if(inkTap(s,e))return;
+    }
+  }else if(!cancel&&e&&s.tg.kind==='desk'&&s.far<=5&&inkTap(s,e))return;
   let pts=s.k.t==='hl'?straighten(s.pts):s.pts;const k=Object.assign({id:uid()},s.k);
   if(s.tg.kind==='desk'){k.sheet=curSheet;k.p=pts.flatMap(([x,y])=>[Math.round(Math.max(0,x)*10)/10,Math.round(Math.max(0,y)*10)/10])}
   else{const pg=s.tg.pg,{W,H}=pgDisp(pg),r=inv(pg.rot||0);k.doc=pg.doc;k.page=pg.n;
     k.p=pts.flatMap(([x,y])=>{const [u,v]=rotPt(r,[x/W,y/H]);return [+u.toFixed(4),+v.toFixed(4)]})}
-  P.ink.push(k);
+  P.ink.push(k);if(e)lastInk={t:Date.now(),kind:s.tg.kind,x:e.clientX,y:e.clientY};
   if(s.tg.kind==='desk')s.svg.append(inkEl(pairs(k.p),k,k.w,true));else views.forEach(v=>v.pages.forEach(pg=>{if(pg.doc===k.doc&&pg.n===k.page)drawInkPage(pg)}));
   touch();commitHist(true);
 }
@@ -2843,8 +2931,10 @@ window.addEventListener('pointercancel',e=>finishStroke(e,true));
 /* stop Apple Pencil from scrolling or selecting while drawing (a finger still scrolls) */
 /* Android (Lenovo, Samsung) styluses are recognised from the pointer type, Apple Pencil from the touch type */
 let lastPtrType='';document.addEventListener('pointerdown',e=>{lastPtrType=e.pointerType},true);
-document.addEventListener('touchstart',e=>{if(!drawMode)return;const t=e.touches[e.touches.length-1];
-  if(t&&(t.touchType==='stylus'||lastPtrType==='pen')&&inkTarget(e))e.preventDefault()},{passive:false});
+document.addEventListener('touchstart',e=>{if(!drawMode&&!settings.penAlways)return;if(penMode)return;const t=e.touches[e.touches.length-1];
+  if(!(t&&(t.touchType==='stylus'||lastPtrType==='pen')&&inkTarget(e)))return;
+  const tg=e.target;if(tg&&tg.closest&&(tg.closest('.item')||tg.isContentEditable||(!drawMode&&tg.closest(PEN_LIVE))))return;
+  e.preventDefault()},{passive:false});
 document.addEventListener('touchmove',e=>{if(stroke)e.preventDefault()},{passive:false});
 inkSync();
 
@@ -5638,9 +5728,13 @@ async function ngStart(engine){
     const list='The files (refer to them by number in "f"):\n'+files.map((f,i)=>(i+1)+'. '+f.doc.title+' ('+(f.pages||'?')+' pages)').join('\n');
     const task2=(NG.mode==='draft'?DRAFT_TASK($('#ngKind').value,task,ngc.draftStyle||DRAFT_STYLE_DEFAULT):NG.mode==='custom'?CUSTOM_TASK(task):NG.mode==='detailed'?DEFAULT_TASK:DEFAULT4_TASK(side))+(side?'\nI appear for: '+side+'.':'')+'\nMatter: '+P.name+'.';
     let txt;
-    if(engine==='gemini')txt=await ngGemini(job,files,total,list+'\n\n'+task2);
-    else txt=await ngClaude(job,files,total,list+'\n\n'+task2);
+    /* the first full read also keeps a page digest, so that later questions need not resend the papers */
+    const wantDg=NG.mode!=='draft'&&!(await Promise.all(files.map(dgGet))).every(Boolean);
+    const task3=list+'\n\n'+task2+(wantDg?DIGEST_REQ(files):'');
+    if(engine==='gemini')txt=await ngGemini(job,files,total,task3);
+    else txt=await ngClaude(job,files,total,task3);
     const json=ngParse(txt);
+    if(wantDg&&json.digest){try{await dgPut(files,json.digest)}catch(e){}}delete json.digest;
     NG.res={json,engine,docIds:docs.map(x=>x.id),at:Date.now(),matter:job.matter,kind:job.mode==='draft'?$('#ngKind').value:''};
     try{await idb.set('kv','ng:'+job.matter,NG.res)}catch(e){}
     ngPreview();ngShow('done');
@@ -5893,8 +5987,74 @@ async function bfGemFile(job,f){
   const key='gfu:'+P.name+'|'+f.doc.file+'|'+f.buf.byteLength;let c=null;try{c=await idb.get('kv',key)}catch(e){}
   if(c&&c.uri&&Date.now()-c.at<40*3600e3)return c.uri;
   const uri=await gemUpload(job,f);try{await idb.set('kv',key,{uri,at:Date.now()})}catch(e){}return uri}
+/* ---- Dec 2026: research memory, so that each next point is not a full reread of the papers ----
+   The first full read also returns a short page-by-page digest of every file, kept on this device.
+   After that a point is first put to the AI WITHOUT the PDFs — only the digest and the notes already made.
+   If that is not enough, the AI names the pages it must see, and only those pages are sent (cut out of the
+   PDF here). A full reread happens only on the first point, when you press “Read the papers again”, or
+   when “always read the papers in full” is chosen. */
+const dgKey=f=>'bfdg:'+P.name+'|'+f.doc.file+'|'+f.buf.byteLength;
+async function dgGet(f){try{const r=await idb.get('kv',dgKey(f));return r&&Array.isArray(r.pages)&&r.pages.length?r:null}catch(e){return null}}
+async function dgPut(files,digest){
+  if(!Array.isArray(digest))return 0;let n=0;
+  for(let i=0;i<files.length;i++){const f=files[i];const pages=digest.filter(d=>d&&(parseInt(d.f,10)||1)===i+1&&d.p&&d.s).map(d=>({p:parseInt(d.p,10)||1,s:String(d.s).replace(/\s+/g,' ').trim().slice(0,400)}));
+    if(!pages.length)continue;const old=await dgGet(f);const m=new Map((old?old.pages:[]).map(x=>[x.p,x.s]));pages.forEach(x=>m.set(x.p,x.s));
+    try{await idb.set('kv',dgKey(f),{pages:[...m].sort((a,b)=>a[0]-b[0]).map(([p,s])=>({p,s})),at:Date.now()});n++}catch(e){}}
+  return n}
+const DIGEST_REQ=(files)=>{const tot=files.reduce((a,f)=>a+(f.pages||0),0),w=tot>250?20:35;
+  return `\n\nALSO — so that my later points can be answered without sending you the papers again — add to the same JSON object, AFTER "sheets", a key "digest": an array with one entry for every page of every file, in order: {"f":file number,"p":PDF page,"s":"what is on this page: the facts, dates, names, figures, exhibit/annexure numbers, admissions — at most ${w} words"}. For purely formal pages (index, vakalatnama, blank, court-fee page) "s" may be 2–4 words. The digest must contain only what is actually on the page.`};
+const LIGHT_REQ=`\n\nIMPORTANT — the papers are NOT attached this time, to save cost. You have instead the SAVED RESEARCH above: a page-by-page digest of the papers and the notes already made. If you can answer this point fully and reliably from that, answer in the usual JSON, with each "ref" pointing to the page the digest names (use the digest's wording for "q" only if it is an exact quotation; otherwise leave "q" out). If you cannot — because the exact words of a passage are needed, or the digest is too thin on this point — do NOT guess: reply with ONLY {"need":[{"f":1,"p":[12,13]}],"why":"one line"} naming the FEWEST pages you must read (at most 25 in all). Use "p":"all" for a file only if the whole file is truly needed.`;
+function bfBeforeFull(upto){let out='';for(const c of BF.cards){if(c===upto)break;if(c.status!=='done'||!c.json)continue;
+  out+='• '+(c.kind==='glance'?'Case at a glance':c.q||'Highlighted passages')+':\n'+c.json.sheets.flatMap(s=>s.items).filter(i=>i&&(i.text||i.quote)).map(i=>'  - '+(i.text||('“'+i.quote+'” '+(i.comment||'')))+(i.ref&&i.ref.p?' [F'+(parseInt(i.ref.f,10)||1)+' p.'+i.ref.p+']':'')).join('\n').slice(0,2500)+'\n'}
+  return out.slice(-14000)}
+/* the notes made earlier with “Generate notes” for this matter are part of the saved research too */
+async function ngSaved(){try{const r=await idb.get('kv','ng:'+P.name);if(!r||!r.json||!Array.isArray(r.json.sheets))return '';
+  return '• Generated notes:\n'+r.json.sheets.map(sh=>'  ['+(sh.name||'Sheet')+']\n'+(sh.items||[]).filter(i=>i&&(i.text||i.quote||i.cells)).map(i=>'  - '+(i.text||(i.quote?'“'+i.quote+'”':'')||(i.cells||[]).map(x=>x&&x.text).join(' | '))+(i.ref&&i.ref.p?' [F'+(parseInt(i.ref.f,10)||1)+' p.'+i.ref.p+']':'')).join('\n')).join('\n').slice(0,12000)+'\n'}catch(e){return ''}}
+/* cut the needed pages out of a PDF, so only they are sent */
+async function cutPages(buf,pages){const src=await PDFLib.PDFDocument.load(buf,{ignoreEncryption:true}),N=src.getPageCount();
+  const keep=[...new Set(pages.map(n=>parseInt(n,10)).filter(n=>n>=1&&n<=N))].sort((a,b)=>a-b);if(!keep.length)return null;
+  const d=await PDFLib.PDFDocument.create();(await d.copyPages(src,keep.map(n=>n-1))).forEach(p=>d.addPage(p));return {buf:(await d.save()).buffer,keep}}
+/* one call to Gemini or Claude; files may be empty (answer from saved research only) */
+async function bfCall(job,files,total,task,o){
+  o=o||{};let txt='';
+  if(job.engine==='gemini'){
+    const parts=[];
+    for(let i=0;i<files.length;i++){const f=files[i];parts.push({text:'File '+(f.no||i+1)+': '+f.doc.title+(f.keep?' — ONLY PDF pages '+f.keep.join(', ')+' of it are attached, in that order':'')});
+      let uri=null;if(!f.keep){try{uri=await bfGemFile(job,f)}catch(e){if(job.cancel)throw e;if(total>18e6)throw e}}
+      parts.push(uri?{file_data:{mime_type:'application/pdf',file_uri:uri}}:{inline_data:{mime_type:'application/pdf',data:await b64buf(f.buf)}})}
+    parts.push({text:task});
+    let model=gemModel();const FAST='gemini-3.8-flash';
+    const call=m=>{job.ac=new AbortController();return fetch(GBN+'/v1beta/models/'+encodeURIComponent(m)+':streamGenerateContent?alt=sse&key='+encodeURIComponent(gemKey()),{method:'POST',signal:job.ac.signal,headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({systemInstruction:{parts:[{text:RULES}]},contents:[{role:'user',parts}],generationConfig:gCfg(m,{temperature:0.2,maxOutputTokens:o.maxTok||16384,responseMimeType:'application/json'})})})};
+    let r=await call(model);
+    if(r.status===403||r.status===404){/* an upload kept from earlier has expired: send it again */
+      let m='';try{m=(await r.clone().json()).error.message||''}catch(e){}
+      if(/file|permission|not.?found/i.test(m)&&r.status!==404){for(const f of files)try{await idb.del('kv','gfu:'+P.name+'|'+f.doc.file+'|'+f.buf.byteLength)}catch(e){}throw new Error('The PDF kept at Gemini had expired. Press Redo — it is sent afresh.')}
+      if(r.status===404&&model!==FAST){toast('Gemini model “'+model+'” is not available; using '+FAST+'.');model=FAST;r=await call(model)}}
+    await okOrThrow(r,'Gemini');let fin='';
+    await sseRead(r,job,j=>{const cd=j.candidates&&j.candidates[0];if(cd){const t=((cd.content&&cd.content.parts)||[]).map(p=>p.thought?'':(p.text||'')).join('');if(t){txt+=t;job.chars=txt.length}if(cd.finishReason)fin=cd.finishReason}});
+    if(fin==='MAX_TOKENS')throw new Error('The answer was too long. Ask a narrower point.');
+  }else{
+    if(total>30e6)throw new Error('These PDFs are too large for Claude together ('+Math.round(total/1e6)+' MB). Choose “the open PDF only”.');
+    const content=[];for(let i=0;i<files.length;i++){const f=files[i];content.push({type:'document',source:{type:'base64',media_type:'application/pdf',data:await b64buf(f.buf)},title:'File '+(f.no||i+1)+': '+f.doc.title+(f.keep?' (only PDF pages '+f.keep.join(', ')+', in that order)':'')})}
+    if(content.length&&!files.some(f=>f.keep))content[content.length-1].cache_control={type:'ephemeral'}; /* the papers are cached, so a point asked soon after costs less */
+    content.push({type:'text',text:task});
+    job.ac=new AbortController();
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:job.ac.signal,headers:claudeHeaders(),
+      body:JSON.stringify({model:ngc.claudeModel||'claude-sonnet-5-5',max_tokens:o.maxTok||8000,stream:true,system:RULES,messages:[{role:'user',content}]})});
+    await okOrThrow(r,'Claude');let stop='';
+    await sseRead(r,job,j=>{if(j.type==='content_block_delta'&&j.delta&&j.delta.type==='text_delta'){txt+=j.delta.text;job.chars=txt.length}
+      else if(j.type==='message_delta'&&j.delta&&j.delta.stop_reason)stop=j.delta.stop_reason;else if(j.type==='error')throw new Error('Claude: '+((j.error&&j.error.message)||'error'))});
+    if(stop==='max_tokens')throw new Error('The answer was too long. Ask a narrower point.');
+  }
+  if(job.cancel)throw new Error('Stopped');
+  if(!txt.trim())throw new Error('Nothing came back. Press Redo.');
+  return txt}
+function rawJson(txt){let t=String(txt||'').trim().replace(/^```[a-z]*\s*/i,'').replace(/```\s*$/,'').trim();try{return JSON.parse(t)}catch(e){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a>=0&&b>a)try{return JSON.parse(t.slice(a,b+1))}catch(e2){}}return null}
+try{const v=localStorage.getItem('xdesk:bfRead');if(v)setTimeout(()=>{const el=$('#bfRead');if(el)el.value=v},0)}catch(e){}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='bfRead')try{localStorage.setItem('xdesk:bfRead',e.target.value)}catch(_){}});
 async function bfRun(c){
-  const job={cancel:false,ac:null,chars:0,t0:Date.now(),engine:bfEngine()};BF.job=job;c.engine=job.engine;c.status='run';c.err='';bfRender();
+  const job={cancel:false,ac:null,chars:0,t0:Date.now(),engine:bfEngine()};BF.job=job;c.engine=job.engine;c.status='run';c.err='';c.via='';bfRender();
   const tick=setInterval(()=>bfProg(c,job),1000);
   try{
     if(job.engine==='gemini'&&!gemKey())throw new Error('Add your Gemini API key first (🎙 Dictate › ⚙), or switch to Claude.');
@@ -5907,46 +6067,42 @@ async function bfRun(c){
     c.docIds=docs.map(d=>d.id);
     const list='The files (refer to them by number in "f"):\n'+files.map((f,i)=>(i+1)+'. '+f.doc.title+' ('+(f.pages||'?')+' pages)').join('\n');
     const fileNo=id=>{const i=docs.findIndex(d=>d.id===id);return 'File '+(i+1)+' ('+(docs[i]?docs[i].title:'')+')'};
-    const side=(P.meta&&P.meta.side)||'';const before=bfBefore(c);
-    const task=list+'\n\n'+(c.kind==='glance'?GLANCE_TASK(side):c.kind==='hl'?HL_TASK(c.picks,c.q,side,before,fileNo):POINT_TASK(c.q,side,before))+'\nMatter: '+P.name+'.';
-    let txt='';
-    if(job.engine==='gemini'){
-      const parts=[];
-      for(let i=0;i<files.length;i++){const f=files[i];parts.push({text:'File '+(i+1)+': '+f.doc.title});
-        let uri=null;try{uri=await bfGemFile(job,f)}catch(e){if(job.cancel)throw e;if(total>18e6)throw e}
-        parts.push(uri?{file_data:{mime_type:'application/pdf',file_uri:uri}}:{inline_data:{mime_type:'application/pdf',data:await b64buf(f.buf)}})}
-      parts.push({text:task});
-      let model=gemModel();const FAST='gemini-3.8-flash';
-      const call=m=>{job.ac=new AbortController();return fetch(GBN+'/v1beta/models/'+encodeURIComponent(m)+':streamGenerateContent?alt=sse&key='+encodeURIComponent(gemKey()),{method:'POST',signal:job.ac.signal,headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({systemInstruction:{parts:[{text:RULES}]},contents:[{role:'user',parts}],generationConfig:gCfg(m,{temperature:0.2,maxOutputTokens:16384,responseMimeType:'application/json'})})})};
-      let r=await call(model);
-      if(r.status===403||r.status===404){/* an upload kept from earlier has expired: send it again */
-        let m='';try{m=(await r.clone().json()).error.message||''}catch(e){}
-        if(/file|permission|not.?found/i.test(m)&&r.status!==404){for(const f of files)try{await idb.del('kv','gfu:'+P.name+'|'+f.doc.file+'|'+f.buf.byteLength)}catch(e){}throw new Error('The PDF kept at Gemini had expired. Press Redo — it is sent afresh.')}
-        if(r.status===404&&model!==FAST){toast('Gemini model “'+model+'” is not available; using '+FAST+'.');model=FAST;r=await call(model)}}
-      await okOrThrow(r,'Gemini');let fin='';
-      await sseRead(r,job,j=>{const cd=j.candidates&&j.candidates[0];if(cd){const t=((cd.content&&cd.content.parts)||[]).map(p=>p.thought?'':(p.text||'')).join('');if(t){txt+=t;job.chars=txt.length}if(cd.finishReason)fin=cd.finishReason}});
-      if(fin==='MAX_TOKENS')throw new Error('The answer was too long. Ask a narrower point.');
+    const side=(P.meta&&P.meta.side)||'';
+    const body=before=>(c.kind==='glance'?GLANCE_TASK(side):c.kind==='hl'?HL_TASK(c.picks,c.q,side,before,fileNo):POINT_TASK(c.q,side,before))+'\nMatter: '+P.name+'.';
+    const dgs=await Promise.all(files.map(dgGet));const haveDigest=dgs.every(Boolean);
+    const full=!!c.forceFull||$('#bfRead').value==='full'||!haveDigest;delete c.forceFull;
+    let txt='',j=null;
+    if(!full){
+      /* 1. answer from the saved research, with no PDF sent */
+      bfStage(c,'answering from the saved research (no PDF sent)…');
+      const saved='SAVED RESEARCH — page-by-page digest of the papers:\n'+files.map((f,i)=>'File '+(i+1)+': '+f.doc.title+'\n'+dgs[i].pages.map(x=>'  p.'+x.p+': '+x.s).join('\n')).join('\n')+
+        '\n\nNOTES ALREADY MADE ON THIS MATTER:\n'+(((await ngSaved())+bfBeforeFull(c))||'(none yet)');
+      txt=await bfCall(job,[],0,list+'\n\n'+saved+'\n\n'+body('')+LIGHT_REQ,{maxTok:8000});
+      j=rawJson(txt);
+      if(j&&Array.isArray(j.need)&&j.need.length&&!(Array.isArray(j.sheets)&&j.sheets.length)){
+        /* 2. it needs to see some pages: send only those */
+        const sub=[];let st=0,label=[];
+        for(const nd of j.need){const i=(parseInt(nd.f,10)||1)-1,f=files[i];if(!f||sub.some(x=>x.no===i+1))continue;
+          if(nd.p==='all'||!Array.isArray(nd.p)){sub.push(Object.assign({no:i+1},f));st+=f.buf.byteLength;label.push('F'+(i+1)+' all');continue}
+          const cut=await cutPages(f.buf,nd.p.slice(0,25));if(!cut)continue;sub.push({doc:f.doc,buf:cut.buf,pages:cut.keep.length,keep:cut.keep,no:i+1});st+=cut.buf.byteLength;label.push('F'+(i+1)+' p.'+cut.keep.join(','))}
+        if(!sub.length)throw new Error('The AI asked for pages that are not in the papers. Press “Read the papers again”.');
+        c.via='reread '+label.join(' · ');bfStage(c,'reading only the pages it needs ('+label.join(' · ')+')…');job.chars=0;
+        const map=sub.filter(f=>f.keep).map(f=>'File '+f.no+' attached here holds only PDF pages '+f.keep.join(', ')+' of the original, in that order. In every "ref" give the ORIGINAL page number and "f":'+f.no+'.').join('\n');
+        txt=await bfCall(job,sub,st,list+'\n\n'+(map?map+'\n\n':'')+'NOTES ALREADY MADE ON THIS MATTER:\n'+(bfBeforeFull(c)||'(none yet)')+'\n\n'+body(''),{maxTok:8000});
+      }else c.via='saved research';
     }else{
-      if(total>30e6)throw new Error('These PDFs are too large for Claude together ('+Math.round(total/1e6)+' MB). Choose “the open PDF only”.');
-      const content=[];for(let i=0;i<files.length;i++){const f=files[i];content.push({type:'document',source:{type:'base64',media_type:'application/pdf',data:await b64buf(f.buf)},title:'File '+(i+1)+': '+f.doc.title})}
-      if(content.length)content[content.length-1].cache_control={type:'ephemeral'}; /* the papers are cached, so each next point costs less */
-      content.push({type:'text',text:task});
-      job.ac=new AbortController();
-      const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:job.ac.signal,headers:claudeHeaders(),
-        body:JSON.stringify({model:ngc.claudeModel||'claude-sonnet-5-5',max_tokens:8000,stream:true,system:RULES,messages:[{role:'user',content}]})});
-      await okOrThrow(r,'Claude');let stop='';
-      await sseRead(r,job,j=>{if(j.type==='content_block_delta'&&j.delta&&j.delta.type==='text_delta'){txt+=j.delta.text;job.chars=txt.length}
-        else if(j.type==='message_delta'&&j.delta&&j.delta.stop_reason)stop=j.delta.stop_reason;else if(j.type==='error')throw new Error('Claude: '+((j.error&&j.error.message)||'error'))});
-      if(stop==='max_tokens')throw new Error('The answer was too long. Ask a narrower point.');
+      /* full read of the papers; the first time, a page digest is asked for too */
+      const want=!haveDigest;bfStage(c,'reading the papers in full'+(want?' and keeping a page digest for later points':'')+'…');
+      txt=await bfCall(job,files,total,list+'\n\n'+body(bfBefore(c))+(want?DIGEST_REQ(files):''),{maxTok:want?(job.engine==='gemini'?65536:32000):8000});
+      j=rawJson(txt);if(j&&j.digest){const n=await dgPut(files,j.digest);if(n)crumb('digest kept for '+n+' file(s)')}
+      c.via='full read'+(want?' · digest kept':'');
     }
-    if(job.cancel)throw new Error('Stopped');
-    if(!txt.trim())throw new Error('Nothing came back. Press Redo.');
-    c.json=ngParse(txt);c.status='done';
+    const pj=ngParse(txt);delete pj.digest;c.json=pj;c.status='done';
   }catch(e){console.warn('my notes',e);c.status='err';c.err=job.cancel?'Stopped.':String(e.message||e).slice(0,300)}
   finally{clearInterval(tick);BF.job=null;bfSave();bfRender(c.kind==='glance'?false:true)}
 }
-function bfProg(c,job){const el=bfDock.querySelector('[data-c="'+c.id+'"] .bfrun span');if(el)el.textContent=(job.engine==='gemini'?'Gemini':'Claude')+(job.chars?' is writing… ':' is reading the papers… ')+Math.round((Date.now()-job.t0)/1000)+' s'}
+function bfStage(c,msg){c.stage=msg;const el=bfDock.querySelector('[data-c="'+c.id+'"] .bfrun span');if(el)el.textContent=(c.engine==='claude'?'Claude':'Gemini')+' is '+msg}
+function bfProg(c,job){const el=bfDock.querySelector('[data-c="'+c.id+'"] .bfrun span');if(el)el.textContent=(job.engine==='gemini'?'Gemini':'Claude')+(job.chars?' is writing… ':' is '+(c.stage||'reading the papers…')+' ')+Math.round((Date.now()-job.t0)/1000)+' s'}
 /* ---- showing a point ---- */
 function bfItemsHtml(c){
   const items=c.json.sheets.flatMap(s=>s.items||[]);const refs=c._refs=[];
@@ -5968,7 +6124,7 @@ function bfRender(toEnd){
     let body='';
     if(c.status==='run')body='<div class="bfrun"><span>'+(c.engine==='claude'?'Claude':'Gemini')+' is reading the papers…</span><i><b></b></i></div><div class="bfact"><button type="button" class="btn sm" data-a="stop">■ Stop</button></div>';
     else if(c.status==='err')body='<div class="bferr">'+escN(c.err||'Could not prepare this point.')+'</div><div class="bfact"><button type="button" class="btn sm primary" data-a="redo">↻ Redo</button><button type="button" class="btn sm" data-a="drop">✕ Remove</button></div>';
-    else body='<div class="bfans">'+bfItemsHtml(c)+'</div><div class="bfact">'+(c.sub?'<span style="color:#178a3e;font-weight:600;font-size:13px">✓ In “'+escN(c.subName||'the note sheet')+'”</span><button type="button" class="btn sm" data-a="show">Show</button><button type="button" class="btn sm" data-a="submit" title="Put it on the note sheet once more">Submit again</button>':'<button type="button" class="btn sm primary" data-a="submit">✓ Submit to note sheet</button>')+'<button type="button" class="btn sm" data-a="redo">↻ Redo</button><button type="button" class="btn sm" data-a="drop">✕ Remove</button><span class="muted" style="font-size:11.5px">'+(c.engine==='claude'?'Claude':'Gemini')+'</span></div>';
+    else body='<div class="bfans">'+bfItemsHtml(c)+'</div><div class="bfact">'+(c.sub?'<span style="color:#178a3e;font-weight:600;font-size:13px">✓ In “'+escN(c.subName||'the note sheet')+'”</span><button type="button" class="btn sm" data-a="show">Show</button><button type="button" class="btn sm" data-a="submit" title="Put it on the note sheet once more">Submit again</button>':'<button type="button" class="btn sm primary" data-a="submit">✓ Submit to note sheet</button>')+'<button type="button" class="btn sm" data-a="redo">↻ Redo</button>'+(c.via&&!/^full/.test(c.via)?'<button type="button" class="btn sm" data-a="full" title="Not satisfied? Send the whole papers again for this point">📄 Read the papers again</button>':'')+'<button type="button" class="btn sm" data-a="drop">✕ Remove</button><span class="muted" style="font-size:11.5px">'+(c.engine==='claude'?'Claude':'Gemini')+(c.via?' · '+escN(c.via):'')+'</span></div>';
     return '<div class="bfcard'+(c.sub?' sub':'')+'" data-c="'+c.id+'"><div class="bfq">'+head+'</div>'+pk+body+'</div>'}).join('');
   if(toEnd)box.scrollTop=box.scrollHeight;
 }
@@ -5978,6 +6134,7 @@ $('#bfBody').addEventListener('click',async e=>{
   const a=e.target.closest('[data-a]');if(!a)return;const act=a.dataset.a;
   if(act==='stop'&&BF.job){BF.job.cancel=true;try{BF.job.ac.abort()}catch(x){}}
   else if(act==='redo'){if(BF.job){toast('Wait for the point being prepared to finish.');return}c.sub=false;bfRun(c)}
+  else if(act==='full'){if(BF.job){toast('Wait for the point being prepared to finish.');return}c.sub=false;c.forceFull=true;bfRun(c)}
   else if(act==='drop'){if(c.status==='run')return;BF.cards=BF.cards.filter(x=>x!==c);bfSave();bfRender()}
   else if(act==='submit')await bfSubmit(c);
   else if(act==='show'){const it=c.subFirst&&byId(c.subFirst);if(it)flashItem(it.id);else showPane('desk')}
