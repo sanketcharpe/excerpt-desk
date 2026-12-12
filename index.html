@@ -746,6 +746,18 @@ main.split.w3{grid-template-columns:minmax(0,var(--pdfw,33%)) 12px minmax(0,1fr)
 .dkbody.wed-side .wed-grip::after{top:50%;left:4px;height:48px;width:4px;margin-top:-24px}
 .wed-bar{gap:4px!important}.wed-bar .btn{min-width:30px;height:30px;padding:0 7px}.wed-t{max-width:28%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wed-st{color:var(--muted);font-size:12px}
+/* Word editor bar (Dec 2026): two tidy lines — file, status, Save, ✕ / editing tools */
+.wed-bar{flex-direction:column;align-items:stretch!important;gap:4px!important;padding:6px 8px!important}
+.wed-r1,.wed-r2{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.wed-r1 .wed-t{max-width:45%}
+.wed-r1 .wed-st{font-size:12px}
+.wed-bar .wed-close{font-size:15px;color:var(--danger);border-color:transparent}
+.wed-bar .wed-close:hover{background:color-mix(in srgb,var(--danger) 12%,transparent)}
+.wed-r2 select{height:30px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink);font:500 13px var(--f-ui);padding:0 4px;max-width:150px}
+.wed-r2 .wsize{width:58px}
+.wed-r2 .btn{display:inline-grid;place-items:center}
+.wsep{width:1px;height:20px;background:var(--line);margin:0 3px}
+
 .wed-scroll{flex:1;min-height:0;overflow:auto}
 .wed .docx-wrapper[contenteditable="true"]{outline:none;caret-color:#1a56db}
 .wed .docx-wrapper[contenteditable="true"]>section.docx{cursor:text}
@@ -2651,7 +2663,7 @@ function tapHint(mouse){clearTimeout(tapHintT);tapHintT=setTimeout(()=>{if(Date.
   toast(mouse?'Double-click on the worksheet to type there.':'Press and hold on the worksheet to type there. A quick tap is ignored.')},380)}
 
 /* ================= problem recorder: a short diary of recent actions, kept on this device only ================= */
-const APPV='2026-12-12g';
+const APPV='2026-12-12h';
 let crumbs=[];try{crumbs=JSON.parse(localStorage.getItem('xdesk:log')||'[]')}catch(e){crumbs=[]}
 function crumb(m){try{crumbs.push([Date.now(),String(m).slice(0,160)]);if(crumbs.length>90)crumbs=crumbs.slice(-90);localStorage.setItem('xdesk:log',JSON.stringify(crumbs))}catch(e){}}
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
@@ -5488,8 +5500,9 @@ async function showWordView(v,doc,o){
   if(v.doc&&v.cache[v.doc]){v.cache[v.doc].scroll=v.scroller.scrollTop;v.cache[v.doc].pages.forEach(unrenderPage)}
   const my=++v.tok;v.doc=doc.id;if(v===V())active=doc.id;renderTabs();
   if(v.io)v.io.disconnect();v.pages=[];
-  v.pagesEl.innerHTML='<div class="wordview"><div class="wbar"><span><b>Word document</b> · read-only</span><span class="grow"></span><button class="btn primary wedit" title="Open it on the right in an editor, ready to type">✎ Open in editor</button></div><div class="whost"><div class="docmsg">Opening <b>'+esc(doc.title)+'</b>…</div></div></div>';
-  v.pagesEl.querySelector('.wedit').onclick=()=>openWordEditor(doc.id);
+  v.pagesEl.innerHTML='<div class="wordview"><div class="wbar"><span><b>Word document</b> · read-only · <span class="wsv"></span></span><span class="grow"></span><button class="btn primary wedit" title="Open it on the right in an editor, ready to type">✎ Open in editor</button></div><div class="whost"><div class="docmsg">Opening <b>'+esc(doc.title)+'</b>…</div></div></div>';
+  v.pagesEl.querySelector('.wedit').onclick=()=>openWordEditor(doc.id);v.pagesEl.querySelector('.wsv').textContent=whenSaved(doc);
+  if(WE.id===doc.id){const alt=P.docs.find(d=>d.id!==doc.id&&!isWordDoc(d));v.doc=null;if(alt)viewShow(v,alt.id,{record:false});else emptyDocMsg(v);toast('"'+doc.title+'" is open in the editor on the right.');return}
   setHead(v);if(v===V())updateNav();
   const host=v.pagesEl.querySelector('.whost');
   try{await wordRender(doc,host,false)}catch(e){if(my!==v.tok)return;console.warn(e);const miss=e&&(e.message==='missing'||e.name==='NotFoundError');host.innerHTML='<div class="docmsg">'+esc(miss?'"'+doc.file+'" has not reached this device yet. It comes through Google Drive sync: press ☁ Sync and wait a moment.'+(srvV&&srvV<3?' (The Google sync script first needs its version 3 update so that Word files are sent across.)':''):e.message&&/load/.test(e.message)?e.message:'"'+doc.file+'" could not be opened as a Word document (.docx). Old .doc files are not supported: save it as .docx in Word first.')+'</div>';return}
@@ -5507,24 +5520,53 @@ async function openWordEditor(id){
   closeWordEditor(true);
   const host=document.querySelector('.deskwrap .dkbody');if(!host)return;
   const el=document.createElement('div');el.className='wed';el.setAttribute('role','region');el.setAttribute('aria-label','Word editor');
-  el.innerHTML='<div class="wed-bar"><b class="wed-t"></b><span class="wed-st"></span><span class="grow"></span>'+
-    '<button class="btn" data-c="bold" title="Bold (Ctrl+B)"><b>B</b></button><button class="btn" data-c="italic" title="Italic (Ctrl+I)"><i>I</i></button><button class="btn" data-c="underline" title="Underline (Ctrl+U)"><u>U</u></button>'+
-    '<button class="btn" data-c="justifyLeft" title="Align left">⯇</button><button class="btn" data-c="justifyCenter" title="Centre">≡</button><button class="btn" data-c="justifyRight" title="Align right">⯈</button><button class="btn" data-c="justifyFull" title="Justify">☰</button>'+
-    '<button class="btn" data-c="undo" title="Undo (Ctrl+Z)">↶</button><button class="btn" data-c="redo" title="Redo (Ctrl+Y)">↷</button>'+
-    '<button class="btn wed-lay" title="Editor below the worksheet, or beside it">⇅</button><button class="btn primary wed-save" title="Save (Ctrl+S)">Save</button><button class="btn wed-close" title="Close the editor (the worksheet stays)">Close</button></div><div class="wed-grip" title="Drag to share the space between the worksheet and the editor"></div>'+
+  el.innerHTML='<div class="wed-bar"><div class="wed-r1"><b class="wed-t"></b><span class="wed-st"></span><span class="grow"></span>'+
+    '<button class="btn wed-lay" title="Editor below the worksheet, or beside it">⇅</button><button class="btn primary wed-save" title="Save (Ctrl+S)">💾 Save</button><button class="btn wed-close" title="Close this Word file" aria-label="Close this Word file">✕</button></div>'+
+    '<div class="wed-r2"><button class="btn" data-c="undo" title="Undo (Ctrl+Z)">↶</button><button class="btn" data-c="redo" title="Redo (Ctrl+Y)">↷</button><span class="wsep"></span>'+
+    '<select class="wfont" title="Font"><option>Times New Roman</option><option>Arial</option><option>Calibri</option><option>Cambria</option><option>Georgia</option><option>Bookman Old Style</option><option>Garamond</option><option>Verdana</option><option>Mangal</option><option>Kokila</option></select>'+
+    '<select class="wsize" title="Font size"><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="16">16</option><option value="18">18</option><option value="20">20</option><option value="24">24</option><option value="28">28</option></select><span class="wsep"></span>'+
+    '<button class="btn" data-c="bold" title="Bold (Ctrl+B)"><b>B</b></button><button class="btn" data-c="italic" title="Italic (Ctrl+I)"><i>I</i></button><button class="btn" data-c="underline" title="Underline (Ctrl+U)"><u>U</u></button><span class="wsep"></span>'+
+    '<button class="btn" data-c="justifyLeft" title="Align left (Ctrl+L)"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><path d=\"M2 3H14\"/><path d=\"M2 6.5H10\"/><path d=\"M2 10H14\"/><path d=\"M2 13.5H9\"/></svg></button><button class="btn" data-c="justifyCenter" title="Centre (Ctrl+E)"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><path d=\"M2 3H14\"/><path d=\"M4 6.5H12\"/><path d=\"M2 10H14\"/><path d=\"M5 13.5H11\"/></svg></button><button class="btn" data-c="justifyRight" title="Align right (Ctrl+R)"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><path d=\"M2 3H14\"/><path d=\"M6 6.5H14\"/><path d=\"M2 10H14\"/><path d=\"M7 13.5H14\"/></svg></button><button class="btn" data-c="justifyFull" title="Justify (Ctrl+J)"><svg viewBox=\"0 0 16 16\" width=\"16\" height=\"16\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><path d=\"M2 3H14\"/><path d=\"M2 6.5H14\"/><path d=\"M2 10H14\"/><path d=\"M2 13.5H14\"/></svg></button><span class="wsep"></span>'+
+    '<select class="wline" title="Line spacing"><option value="">Line spacing</option><option value="1">1.0</option><option value="1.15">1.15</option><option value="1.5">1.5</option><option value="2">2.0</option><option value="2.5">2.5</option><option value="3">3.0</option></select>'+
+    '</div></div><div class="wed-grip" title="Drag to share the space between the worksheet and the editor"></div>'+
     '<div class="wed-scroll"><div class="whost"><div class="docmsg">Opening <b></b>…</div></div></div>';
   el.querySelector('.wed-t').textContent=doc.title;el.querySelector('.docmsg b').textContent=doc.title;
-  WE.el=el;WE.id=id;WE.dirty=false;
+  WE.el=el;WE.id=id;WE.dirty=false;WE.range=null;
+  /* Dec 2026: while it is in the editor, the Word file leaves the PDF side (a PDF of the matter shows there instead) */
+  views.forEach(v=>{if(v.doc!==id)return;const alt=P.docs.find(d=>d.id!==id&&!isWordDoc(d));v.doc=null;if(alt)viewShow(v,alt.id,{record:false});else emptyDocMsg(v)});renderTabs();
   if(wedWide()){wedCols(el)}
   else{host.append(el);wedLayout(host);if(app.dataset.pane==='doc'&&getComputedStyle(document.querySelector('.deskwrap')).display==='none')showPane('desk')}
-  wordStatus('');
-  el.querySelectorAll('[data-c]').forEach(b=>b.onmousedown=e=>{e.preventDefault();document.execCommand(b.dataset.c,false,null);wordChanged()});
+  wordStatus(whenSaved(doc));
+  el.querySelectorAll('[data-c]').forEach(b=>{b.onpointerdown=e=>e.preventDefault();b.onmousedown=e=>e.preventDefault();b.onclick=e=>{e.preventDefault();const bx=wordEdBox();if(bx&&document.activeElement!==bx){bx.focus({preventScroll:true});if(WE.range){const s2=getSelection();s2.removeAllRanges();s2.addRange(WE.range)}}document.execCommand(b.dataset.c,false,null);wordChanged();wedSyncTools()}});
   el.querySelector('.wed-save').onclick=()=>saveWordEditor();
   el.querySelector('.wed-lay').onclick=()=>{WL.mode=WL.mode==='side'?'stack':'side';wedSaveLay();wedLayout(host)};
   wedGrip(el.querySelector('.wed-grip'),host);
-  el.querySelector('.wed-close').onclick=()=>{if(WE.dirty&&!confirm('Close without saving your changes?'))return;closeWordEditor(true)};
+  el.querySelector('.wed-close').onclick=e=>wedAskClose(e.currentTarget);
+  /* font, size and line spacing (Dec 2026) */
+  const keepSel=()=>{const s2=getSelection();if(s2.rangeCount&&wordEdBox()&&wordEdBox().contains(s2.anchorNode))WE.range=s2.getRangeAt(0).cloneRange()};
+  document.addEventListener('selectionchange',()=>{if(WE.el===el){keepSel();wedSyncTools()}});
+  const back=()=>{const b2=wordEdBox();if(!b2)return false;b2.focus({preventScroll:true});if(WE.range){const s2=getSelection();s2.removeAllRanges();s2.addRange(WE.range)}return true};
+  el.querySelector('.wfont').onchange=e=>{if(!back())return;document.execCommand('styleWithCSS',false,false);document.execCommand('fontName',false,e.target.value);wordChanged()};
+  el.querySelector('.wsize').onchange=e=>{if(!back())return;const pt=+e.target.value;document.execCommand('styleWithCSS',false,false);document.execCommand('fontSize',false,'7');
+    wordEdBox().querySelectorAll('font[size="7"]').forEach(f=>{f.removeAttribute('size');f.style.fontSize=pt+'pt';f.querySelectorAll('[style*="font-size"]').forEach(x=>x.style.fontSize='')});wordChanged()};
+  el.querySelector('.wline').onchange=e=>{const v=e.target.value;e.target.value='';if(!v||!back())return;
+    /* Word's "single" is about 1.15 of the font size on screen */
+    wedBlocks().forEach(b2=>b2.style.lineHeight=String(Math.round(+v*1.15*100)/100));wordChanged()};
   el.addEventListener('keydown',e=>{
     if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&(e.key==='s'||e.key==='S')){e.preventDefault();e.stopPropagation();saveWordEditor();return}
+    const inDoc=wordEdBox()&&wordEdBox().contains(e.target);
+    if(inDoc&&(e.ctrlKey||e.metaKey)&&!e.altKey){const k=e.key.toLowerCase();
+      const cmd=k==='z'?(e.shiftKey?'redo':'undo'):k==='y'?'redo':k==='l'?'justifyLeft':k==='e'?'justifyCenter':k==='r'?'justifyRight':k==='j'?'justifyFull':k==='b'?'bold':k==='i'?'italic':k==='u'?'underline':null;
+      if(cmd){e.preventDefault();e.stopPropagation();document.execCommand(cmd,false,null);wordChanged();wedSyncTools();return}}
+    /* Tab works as in Word: a tab stop (Shift+Tab takes one back); in a list it moves the item in or out */
+    if(inDoc&&e.key==='Tab'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();e.stopPropagation();
+      const s2=getSelection(),li=s2.anchorNode&&(s2.anchorNode.nodeType===1?s2.anchorNode:s2.anchorNode.parentElement).closest('li');
+      if(li){document.execCommand(e.shiftKey?'outdent':'indent',false,null)}
+      else if(!e.shiftKey){document.execCommand('insertHTML',false,'<span class="docx-tab" style="display:inline-block;width:0.5in">\u200b</span>\u200b')}
+      else{const r=s2.rangeCount&&s2.getRangeAt(0);let n=r&&r.startContainer;if(n&&n.nodeType===3&&r.startOffset<=1)n=n.previousSibling||n.parentElement.previousSibling;
+        const t=n&&(n.nodeType===1?(n.classList&&n.classList.contains('docx-tab')?n:n.closest&&n.closest('.docx-tab')):null);if(t)t.remove()}
+      wordChanged();return}
+    if(e.key==='Escape'){e.stopPropagation();return}
     if(e.key==='Escape'){e.stopPropagation();return}
     e.stopPropagation();                 /* Ctrl+Z, letters, page keys: for the document, not the worksheet */
   });
@@ -5541,6 +5583,23 @@ async function openWordEditor(id){
 }
 function wordChanged(){if(!WE.el||WE.busy)return;if(!WE.dirty){WE.dirty=true;wordStatus('Unsaved changes')}}
 function wordStatus(t){const s=WE.el&&WE.el.querySelector('.wed-st');if(s)s.textContent=t?' · '+t:''}
+/* paragraphs touched by the selection */
+function wedBlocks(){const box=wordEdBox(),s2=getSelection();if(!box||!s2.rangeCount)return [];const r=s2.getRangeAt(0);
+  const up=n=>{n=n&&(n.nodeType===1?n:n.parentElement);return n&&n.closest('p,li,h1,h2,h3,h4,h5,h6')};
+  const all=[...box.querySelectorAll('p,li,h1,h2,h3,h4,h5,h6')].filter(b=>r.intersectsNode(b)&&!b.querySelector('p,li'));
+  const a=up(r.startContainer);if(a&&!all.includes(a))all.unshift(a);return all}
+/* the font and size boxes follow the text under the cursor */
+function wedSyncTools(){const el=WE.el,s2=getSelection();if(!el||!s2.rangeCount)return;let n=s2.anchorNode;n=n&&(n.nodeType===1?n:n.parentElement);if(!n||!wordEdBox()||!wordEdBox().contains(n))return;
+  const cs=getComputedStyle(n),pt=Math.round(parseFloat(cs.fontSize)*0.75*2)/2,fs=el.querySelector('.wsize'),ff=el.querySelector('.wfont');
+  if(fs&&document.activeElement!==fs){if(![...fs.options].some(o=>+o.value===pt))fs.add(new Option(String(pt),String(pt)));fs.value=String(pt)}
+  if(ff&&document.activeElement!==ff){const f=(cs.fontFamily.split(',')[0]||'').replace(/["']/g,'').trim();if(f){if(![...ff.options].some(o=>o.value===f))ff.add(new Option(f,f));ff.value=f}}}
+/* ✕: Save and exit, or exit without saving; then the editor slot goes away */
+function wedAskClose(btn){if(!WE.el)return;
+  if(!WE.dirty){closeWordEditor(true);return}
+  popMenu(btn,[{label:'💾 Save and exit',hint:'Saves the Word file, then closes the editor',run:async()=>{await saveWordEditor();if(!WE.dirty)closeWordEditor(true)}},
+    {label:'Exit without saving',hint:'Your changes since the last save are dropped',run:()=>{WE.dirty=false;closeWordEditor(true)}},
+    {label:'Keep editing',run:()=>{}}])}
+function whenSaved(d){return d&&d.edited?'Last edited and saved '+whenTxt(Date.parse(d.edited)):'Not yet saved from Excerpt Desk'}
 function closeWordEditor(){if(WE.el)WE.el.remove();WE.el=null;WE.id=null;WE.dirty=false;
   const b=document.querySelector('.deskwrap .dkbody');if(b)b.classList.remove('wed-side','wed-stack');
   const m=$('main.split');if(m.classList.contains('w3')){m.classList.remove('w3');const c=$('#wedCol'),g=$('#splitter2');if(c)c.remove();if(g)g.remove();
@@ -5688,9 +5747,9 @@ async function saveWordEditor(){
     if(!have){try{await proj.store.writeFile(proj.name,bak,await proj.store.readFile(proj.name,doc.file))}catch(e){console.warn('bak',e)}}
     await proj.store.writeFile(proj.name,doc.file,bytes);
     doc.edited=new Date().toISOString();touch();syncFile();
-    WE.dirty=false;wordStatus('Saved '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}));
+    WE.dirty=false;wordStatus(whenSaved(doc));
     toast('Saved "'+doc.title+'".'+(have?'':' The original is kept as '+bak+'.'));
-    for(const v of views)if(v.doc===doc.id)showWordView(v,doc,{record:false});
+    for(const v of views)if(v.doc===doc.id&&WE.id!==doc.id)showWordView(v,doc,{record:false});
   }catch(e){console.error(e);wordStatus('Not saved');toast('Could not save the document: '+(e.message||e))}
   finally{WE.busy=false}
 }
