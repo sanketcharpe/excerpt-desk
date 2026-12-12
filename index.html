@@ -412,7 +412,18 @@ html.paper .bar .gbchip.unset .v{color:#3a3a38}
 #deskZoomFab{left:auto;right:16px;bottom:62px;opacity:1;background:rgba(23,138,62,.13);border-color:rgba(23,138,62,.42);box-shadow:0 2px 8px rgba(10,60,30,.10)}
 #deskZoomFab button{color:#137a37}
 #deskZoomFab button:hover,#deskZoomFab button:active{background:rgba(23,138,62,.18)}
-.pghost{bottom:112px!important}
+.pghost{bottom:150px!important}
+/* the page box's own ‹ › (PDF pages) are not shown on the worksheet: the PDF has its own at its bottom left */
+.pghost .pgf-arrows{display:none!important}
+.shnav{position:absolute;right:16px;bottom:108px;z-index:8;display:flex;align-items:center;gap:2px;padding:2px;border-radius:999px;
+  background:rgba(23,138,62,.13);border:1px solid rgba(23,138,62,.42);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);box-shadow:0 2px 8px rgba(10,60,30,.10)}
+.shnav[hidden]{display:none}
+.shnav button{min-width:40px;height:34px;border:0;border-radius:999px;background:transparent;color:#137a37;font:700 20px/1 var(--f-ui,system-ui);cursor:pointer;touch-action:manipulation}
+.shnav button:disabled{opacity:.3;cursor:default}
+.shnav button:not(:disabled):hover,.shnav button:not(:disabled):active{background:rgba(23,138,62,.18)}
+.shnav .shn{min-width:74px;text-align:center;font:700 12px/1 var(--f-ui,system-ui);color:#137a37;font-variant-numeric:tabular-nums;white-space:nowrap}
+html[data-theme="dark"] .shnav button,html[data-theme="dark"] .shnav .shn{color:#7fd69c}
+.app.reading .shnav{display:flex}
 /* the page box (which also belongs to the PDF) in the same blue tint */
 .pghost .pgf-row{background:rgba(44,73,201,.11)!important;border-color:rgba(44,73,201,.38)!important;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 .pghost .pgf-arrows button{background:rgba(44,73,201,.11);border-color:rgba(44,73,201,.38);color:#2c49c9}
@@ -555,7 +566,7 @@ details.drive ol b{color:var(--ink)}
 .bar .btn.tb,.tbmore .btn{height:34px;padding:0 10px;border-radius:9px;gap:5px}
 .bar .ico{font-size:15px;line-height:1;display:inline-block;min-width:1em;text-align:center}
 .tbseg{display:inline-flex}.tbseg .btn{border-radius:0}.tbseg .btn:first-child{border-radius:9px 0 0 9px}.tbseg .btn:last-child{border-radius:0 9px 9px 0;border-left:0}
-#syncBtn{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+#syncBtn{width:128px;max-width:128px;overflow:hidden;text-overflow:ellipsis;justify-content:flex-start;flex:none}
 #moreBtn[aria-expanded="true"]{background:color-mix(in srgb,var(--accent) 14%,var(--surface));border-color:var(--accent)}
 .tbmore{display:none;position:absolute;right:8px;top:calc(100% + 4px);z-index:70;flex-direction:column;gap:2px;padding:6px;min-width:200px;
   background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18)}
@@ -571,7 +582,7 @@ details.drive ol b{color:var(--ink)}
 .bar.wide .tbmore .btn{height:34px;font-size:inherit;width:auto;border-color:var(--line);background:var(--surface)}
 .bar.wide .tbmore .btn.primary{background:var(--accent);border-color:var(--accent)}
 @media (max-width:1250px){.bar .brand{display:none}}
-@media (max-width:1100px){.bar .btn.tb .bt{display:none}.bar .btn.tb{width:38px;padding:0;justify-content:center}.bar #syncBtn{width:auto;padding:0 8px;max-width:110px}}
+@media (max-width:1100px){.bar .btn.tb .bt{display:none}.bar .btn.tb{width:38px;padding:0;justify-content:center}.bar #syncBtn{width:104px;padding:0 8px;max-width:104px}}
 @media (max-width:700px){.bar{gap:5px;padding:5px 6px}.bar .btn.tb{width:34px}.dxbtn .dxt{display:none}}
 /* PDF tools: when the PDF pane is narrow (tablets, or a narrow split), icons only and tighter rows; nothing is hidden */
 .docwrap{container-type:inline-size;container-name:docpane}
@@ -824,6 +835,9 @@ html.paper .rcvbox{background:rgba(60,60,58,.35)}
 @media (max-width:760px){.bfdock{left:8px;right:8px;width:auto;top:auto;height:62vh}}
 .app.reading~.bfdock{}
 /* ================= Read mode ================= */
+/* Dec 2026: the Link pen button is gone — a pen or mouse swipe between the PDF and the worksheet links by itself,
+   and the round handle on a note links note to note. (Shortcut L still works on a keyboard.) */
+#penBtn{display:none!important}
 .app.reading .bar .brand,.app.reading #gbChip,.app.reading #penBtn,.app.reading #drawBtn,.app.reading #typeBtn,.app.reading #sheetDel,.app.reading #sheetUndo,.app.reading #bfAddBtn,.app.reading .bar .tbseg,
 .app.reading #saveBtn,.app.reading #syncBtn,.app.reading #daybar,.app.reading #bkPill,
 .app.reading #addBtn,.app.reading #ngBtn,.app.reading #xoBtn,.app.reading #cmbBtn,.app.reading #rotBtn,.app.reading #pdelBtn,
@@ -973,6 +987,7 @@ html.paper .rcvbox{background:rgba(60,60,58,.35)}
       <div class="zfab" id="deskZoomFab" role="group" aria-label="Zoom the worksheet"><button type="button" data-z="-1" title="Zoom out the worksheet" aria-label="Zoom out the worksheet">−</button><button type="button" class="zv" data-z="0" title="Worksheet at 100% (tap to reset)">100%</button><button type="button" data-z="1" title="Zoom in the worksheet" aria-label="Zoom in the worksheet">+</button></div>
       <div class="banner" id="deskBanner" hidden><span>Click on the worksheet where you want to type the linked note.</span><span class="grow"></span><button class="btn" data-cancel>Cancel</button></div>
       <div class="pghost" id="pgHost"></div>
+      <div class="shnav" id="shNav" role="group" aria-label="Worksheets"><button type="button" data-d="-1" title="Previous worksheet" aria-label="Previous worksheet">‹</button><span class="shn" id="shNavT"></span><button type="button" data-d="1" title="Next worksheet" aria-label="Next worksheet">›</button></div>
       <div class="desk-tools">
         <button class="btn" id="clearBtn" aria-haspopup="menu" title="Remove everything from this sheet">Clear sheet</button>
       </div>
@@ -1610,12 +1625,13 @@ const BrowserStore={kind:'browser',
   async list(){const ks=await idb.keys('kv');return ks.filter(k=>typeof k==='string'&&k.startsWith('proj:')).map(k=>k.slice(5)).sort((a,b)=>a.localeCompare(b))},
   async create(name){if(!(await idb.get('kv','proj:'+name)))await idb.set('kv','proj:'+name,JSON.stringify(blankJson(name)))},
   async readJson(p){const v=await idb.get('kv','proj:'+p);return v?JSON.parse(v):null},
-  async writeJson(p,o){await idb.set('kv','proj:'+p,JSON.stringify(o))},
+  async writeJson(p,o){await idb.set('kv','proj:'+p,JSON.stringify(o));try{await idb.set('kv','upd:'+p,Date.parse(o&&o.updated)||Date.now())}catch(e){}},
+  async updated(p){let v=0;try{v=await idb.get('kv','upd:'+p)}catch(e){}if(!v){try{const j=await this.readJson(p);v=j&&Date.parse(j.updated)||0;if(v)await idb.set('kv','upd:'+p,v)}catch(e){}}return v||0},
   async files(p){const ks=await idb.keys('files');return ks.filter(k=>k.startsWith(p+'/')).map(k=>k.slice(p.length+1)).filter(n=>!n.includes('/')&&/\.(pdf|docx)$/i.test(n))},
   async readFile(p,n){const v=await idb.get('files',p+'/'+n);if(!v)throw new Error('missing');return v instanceof Blob?await v.arrayBuffer():v},
   async writeFile(p,n,data){const b=toBuf(data);await idb.set('files',p+'/'+n,b);try{const m=(await idb.get('kv','fmeta:'+p))||{};m[n]={size:b.byteLength};await idb.set('kv','fmeta:'+p,m)}catch(e){}},
   async delFile(p,n){await idb.del('files',p+'/'+n);try{const m=(await idb.get('kv','fmeta:'+p))||{};delete m[n];await idb.set('kv','fmeta:'+p,m)}catch(e){}},
-  async delMatter(p){for(const k of await idb.keys('files'))if(String(k).startsWith(p+'/'))await idb.del('files',k);for(const k of ['proj:','sync:st:','sync:base:','fmeta:'])await idb.del('kv',k+p)},
+  async delMatter(p){for(const k of await idb.keys('files'))if(String(k).startsWith(p+'/'))await idb.del('files',k);for(const k of ['proj:','sync:st:','sync:base:','fmeta:','upd:'])await idb.del('kv',k+p)},
   async rename(o,n){const j=await this.readJson(o);j.name=n;await this.writeJson(n,j);const ks=(await idb.keys('files')).filter(k=>k.startsWith(o+'/'));
     for(const k of ks){const v=await idb.get('files',k);await idb.set('files',n+k.slice(o.length),v);await idb.del('files',k)}await idb.del('kv','proj:'+o)}
 };
@@ -1627,6 +1643,7 @@ const FolderStore={kind:'folder',
   async readJson(p){try{const d=await this.dir(p);const fh=await d.getFileHandle(WS);return JSON.parse(await (await fh.getFile()).text())}catch(e){if(e instanceof SyntaxError)throw e;return null}},
   async writeJson(p,o){await this.writeFile(p,WS,JSON.stringify(o,null,1))},
   async mtime(p){const d=await this.dir(p);return (await (await d.getFileHandle(WS)).getFile()).lastModified},
+  async updated(p){try{return await this.mtime(p)}catch(e){return 0}},
   async files(p){const d=await this.dir(p);const out=[];for await(const [n,h] of d.entries()){if(h.kind==='file'&&/\.(pdf|docx)$/i.test(n))out.push(n)}return out.sort()},
   async readFile(p,n){let d=await this.dir(p);const parts=n.split('/');for(const s of parts.slice(0,-1))d=await d.getDirectoryHandle(s);return await (await (await d.getFileHandle(parts[parts.length-1])).getFile()).arrayBuffer()},
   async writeFile(p,n,data){let d=await this.dir(p,true);const parts=n.split('/');for(const s of parts.slice(0,-1))d=await d.getDirectoryHandle(s,{create:true});
@@ -1671,7 +1688,11 @@ function ensureSheets(){
 }
 let saveT=null,saveState='';
 function setStatus(s){saveState=s;updateMeta()}
-function savedLabel(){return untitled()?'Not saved yet':scratch()?'Sample · not saved':proj.store.kind==='folder'?'Saved to folder':fsSupported?'Saved in this browser':'Saved on this device'}
+function whenTxt(t){if(!t)return '';const d=new Date(t),n=new Date(),tm=d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
+  if(d.toDateString()===n.toDateString())return tm;const y=new Date(n);y.setDate(n.getDate()-1);if(d.toDateString()===y.toDateString())return 'yesterday '+tm;
+  return d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})+(d.getFullYear()!==n.getFullYear()?' '+d.getFullYear():'')+', '+tm}
+let curSyncOk=0; /* when the open matter last synced with Google Drive */
+function savedLabel(){return untitled()?'Not saved yet':scratch()?'Sample · not saved':(proj.savedAt?'Updated '+whenTxt(proj.savedAt):'Saved')}
 function touch(opt){if(!proj)return;editSeq++;mirrorUntitled();setStatus(scratch()?savedLabel():'Saving…');clearTimeout(saveT);saveT=setTimeout(saveNow,600);
   if(opt&&opt.hist===false){if(histT)commitHist(true);lastSnap=snap()}else{clearTimeout(histT);histT=setTimeout(()=>commitHist(true),450)}}
 
@@ -1718,7 +1739,7 @@ async function saveNow(){
     }
     await proj.store.writeJson(proj.name,serial());
     if(proj.store.kind==='folder'){try{proj.mtime=await FolderStore.mtime(proj.name)}catch(e){}}
-    setStatus(savedLabel());
+    proj.savedAt=Date.now();setStatus(savedLabel());
     if(proj.store===BrowserStore&&syncOn())requestSync(proj.name,1800);
     return true}
   catch(e){console.error(e);setStatus('Not saved');clearTimeout(saveT);saveT=setTimeout(saveNow,5000);toast(proj.store.kind==='folder'?'Could not save to the folder. Open Library and reconnect the folder.':'Could not save. Browser storage may be full or blocked.');return false}
@@ -1726,7 +1747,8 @@ async function saveNow(){
 function updateMeta(){
   if(!P)return;$('#projName').textContent=P.name;
   const ex=P.items.filter(i=>i.type==='excerpt').length,nt=P.items.length-ex;
-  const st=$('#projStatus');st.textContent=`${saveState?saveState+' · ':''}${P.docs.length} PDF${P.docs.length===1?'':'s'} · ${ex} excerpt${ex===1?'':'s'} · ${nt} note${nt===1?'':'s'}`;
+  let sy='';try{sy=proj&&proj.store===BrowserStore&&syncOn()&&!scratch()?(syncErrs[proj.name]?'☁ not synced':curSyncOk?'☁ synced '+whenTxt(curSyncOk):'☁ not synced yet'):''}catch(e){sy=''}
+  const st=$('#projStatus');st.title='Last updated and last synced with Google Drive';st.textContent=`${saveState?saveState+' · ':''}${sy?sy+' · ':''}${P.docs.length} PDF${P.docs.length===1?'':'s'} · ${ex} excerpt${ex===1?'':'s'} · ${nt} note${nt===1?'':'s'}`;
   st.classList.toggle('bad',saveState==='Not saved');
 }
 $('#saveBtn').onclick=async()=>{if(scratch()){openSaveAs();return}if(await saveNow())toast('Saved: '+P.name)};
@@ -2408,7 +2430,7 @@ cardsEl.addEventListener('focusout',e=>{
 const sheetScroll={};
 function uniqueSheetName(base){base=String(base||'Sheet').trim()||'Sheet';let n=base,k=2;while(P.sheets.some(x=>x.name.toLowerCase()===n.toLowerCase()))n=base+' ('+(k++)+')';return n}
 function nextSheetName(){let k=P.sheets.length+1;while(P.sheets.some(x=>x.name==='Sheet '+k))k++;return 'Sheet '+k}
-function renderSheets(){
+function renderSheets(){try{paintShNav()}catch(e){}
   const box=$('#stabs');box.innerHTML='';if(!P)return;
   P.sheets.forEach(x=>{const n=P.items.filter(i=>i.sheet===x.id).length;
     const b=document.createElement('div');b.className='stab';b.setAttribute('role','tab');b.tabIndex=0;b.dataset.id=x.id;b.setAttribute('aria-selected',x.id===curSheet);
@@ -2416,6 +2438,13 @@ function renderSheets(){
     b.innerHTML='<span class="t"></span>'+(x.id===curSheet?'<span class="more" role="button" aria-label="Sheet options">⋯</span>':'');b.querySelector('.t').textContent=x.name;box.append(b)});
   const a=box.querySelector('[aria-selected="true"]');if(a&&a.scrollIntoView)try{a.scrollIntoView({block:'nearest',inline:'nearest'})}catch(e){}
 }
+/* Dec 2026: ‹ › at the bottom right of the worksheet move between worksheets (not PDF pages) */
+function paintShNav(){const n=$('#shNav');if(!n)return;if(!P||!P.sheets||!P.sheets.length){n.hidden=true;return}n.hidden=false;
+  const i=P.sheets.findIndex(x=>x.id===curSheet),L=P.sheets.length;$('#shNavT').textContent='Sheet '+(i+1)+' / '+L;$('#shNavT').title=P.sheets[i]?P.sheets[i].name:'';
+  n.querySelector('[data-d="-1"]').disabled=i<=0;n.querySelector('[data-d="1"]').disabled=i>=L-1}
+$('#shNav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!P)return;e.stopPropagation();const i=P.sheets.findIndex(x=>x.id===curSheet),k=i+(+b.dataset.d);
+  if(k>=0&&k<P.sheets.length){switchSheet(P.sheets[k].id);toast(P.sheets[k].name)}});
+$('#shNav').addEventListener('pointerdown',e=>e.stopPropagation());
 function switchSheet(id){
   if(!P||id===curSheet||!P.sheets.some(x=>x.id===id))return;
   const ae=document.activeElement;if(ae&&ae.isContentEditable)ae.blur();
@@ -2515,7 +2544,7 @@ function tapHint(mouse){clearTimeout(tapHintT);tapHintT=setTimeout(()=>{if(Date.
   toast(mouse?'Double-click on the worksheet to type there.':'Press and hold on the worksheet to type there. A quick tap is ignored.')},380)}
 
 /* ================= problem recorder: a short diary of recent actions, kept on this device only ================= */
-const APPV='2026-12-12c';
+const APPV='2026-12-12d';
 let crumbs=[];try{crumbs=JSON.parse(localStorage.getItem('xdesk:log')||'[]')}catch(e){crumbs=[]}
 function crumb(m){try{crumbs.push([Date.now(),String(m).slice(0,160)]);if(crumbs.length>90)crumbs=crumbs.slice(-90);localStorage.setItem('xdesk:log',JSON.stringify(crumbs))}catch(e){}}
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
@@ -3255,7 +3284,7 @@ async function openProject(store,name){
   const hidden=new Set([...(P.hiddenFiles||[]),...(P.deletedFiles||[])]);
   let foundNew=false;
   files.filter(f=>!/\(annotated\)\.pdf$/i.test(f)&&!hidden.has(f)&&!P.docs.some(d=>d.file===f)).forEach(f=>{const d={id:uid(),file:f,title:stripExt(f)};P.docs.push(d);rebindAnchors(d);foundNew=true});
-  proj={store,name,mtime:0,blocked:false};crumb('opened matter ('+store.kind+') · '+P.docs.length+' PDFs · '+P.items.length+' items');
+  proj={store,name,mtime:0,blocked:false,savedAt:json&&Date.parse(json.updated)||0};curSyncOk=0;if(store===BrowserStore&&typeof getSt==='function')getSt(name).then(st=>{if(proj&&proj.name===name){curSyncOk=st&&st.ok||0;updateMeta()}});crumb('opened matter ('+store.kind+') · '+P.docs.length+' PDFs · '+P.items.length+' items');
   if(store.kind==='folder'){try{proj.mtime=await FolderStore.mtime(name)}catch(e){}}
   if(store.kind!=='memory'){try{localStorage.setItem('xdesk:last',JSON.stringify({kind:store.kind,name}))}catch(e){}noteRecent(name,store.kind)}
   setStatus(savedLabel());deskPane.scrollTo(0,0);try{buildDays()}catch(e){}
@@ -4111,14 +4140,15 @@ async function refreshLibrary(){
   const list=$('#projList');list.innerHTML='';let names=[];
   try{names=await libStore.list();$('#reconnect').hidden=true}
   catch(e){if(folder){$('#reconnect').hidden=false;$('#stHelp').textContent='Permission to the folder is needed again. Press Reconnect folder.'}}
-  libNames=names;libFiles={};libSync={};
+  libNames=names;libFiles={};libSync={};libUpd={};
   if(!folder&&syncOn()){for(const n of names)libSync[n]=await getSt(n)}
+  for(const n of names){try{libUpd[n]=libStore.updated?await libStore.updated(n):0}catch(e){libUpd[n]=0}}
   renderLibList();
   const my=++libTok;
   for(const n of names){try{libFiles[n]=await libStore.files(n)}catch(e){libFiles[n]=[]}if(my!==libTok)return}
   if($('#libQ').value.trim())renderLibList();
 }
-let libNames=[],libFiles={},libTok=0,libSync={};
+let libNames=[],libFiles={},libTok=0,libSync={},libUpd={};
 const markHit=(s,q)=>{const i=s.toLowerCase().indexOf(q);return i<0?esc(s):esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+q.length))+'</mark>'+esc(s.slice(i+q.length))};
 function renderLibList(){
   const list=$('#projList');list.innerHTML='';const q=$('#libQ').value.trim().toLowerCase();
@@ -4136,7 +4166,9 @@ function renderLibList(){
     const folderM=libStore===FolderStore,sy=libSync[n];
     li.innerHTML='<span class="n"></span>'+(folderM&&syncOn()?'<button class="btn" data-a="tosync" title="Copy this matter into this browser\'s storage, which syncs with Google Drive and the iPad">Move to synced storage</button>':'')+'<button class="btn" data-a="pin" title="Put this matter on a day list (with its serial number)">📌 Pin to a day</button><button class="btn" data-a="ren">Rename</button><button class="btn del" data-a="del" title="Delete this matter (asks twice)">Delete</button><button class="btn primary" data-a="open">Open</button>';li.querySelector('.n').innerHTML=q?markHit(n,q):esc(n);
     if(pp){const s=document.createElement('span');s.className='pinsr';s.title='Pinned for '+dayFmt(pd)+(pp.x.st?' · '+pp.x.st:'');s.textContent=pp.x.sr?'Sr. '+pp.x.sr:'📌';li.prepend(s)}
-    if(!folderM&&syncOn()){const sm=document.createElement('small');sm.className='sy';sm.textContent=!sy||(!sy.ok&&!sy.err)?'☁ not synced yet':sy.err?'☁ ⚠ not synced: '+sy.err:'☁ synced '+new Date(sy.ok).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});if(sy&&sy.err)sm.classList.add('bad');li.append(sm)}
+    {const sm=document.createElement('small');sm.className='sy';const up=libUpd[n];
+      const syt=!folderM&&syncOn()?(!sy||(!sy.ok&&!sy.err)?'☁ not synced yet':sy.err?'☁ ⚠ not synced: '+sy.err:'☁ synced '+whenTxt(sy.ok)):folderM?'kept in the PC folder':'☁ Google Drive sync is off';
+      sm.textContent=(up?'Updated '+whenTxt(up):'Not updated yet')+'  ·  '+syt;if(sy&&sy.err&&!folderM)sm.classList.add('bad');li.append(sm)}
     const ts=li.querySelector('[data-a=tosync]');if(ts)ts.onclick=()=>moveToSynced(n,ts);
     if(fileHits.length){const ul=document.createElement('ul');ul.className='files';fileHits.slice(0,6).forEach(f=>{const l=document.createElement('li');l.innerHTML='PDF: '+markHit(f,q);ul.append(l)});li.append(ul)}
     li.querySelector('[data-a=open]').onclick=async()=>{$('#libPanel').hidden=true;await openProject(libStore,n);
@@ -4460,9 +4492,11 @@ async function saveSyncCfg(){try{await idb.set('kv','sync:cfg',syncCfg)}catch(e)
 const hhmm=t=>new Date(t).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
 function updSyncBtn(msg){const b=$('#syncBtn');b.hidden=!syncOn();if(b.hidden)return;if(msg!=null)syncMsg=msg;
   const bad=Object.keys(syncErrs).length;
-  b.textContent=syncing&&syncMsg?syncMsg:syncing?'☁ Syncing…':bad?'☁ ⚠ '+bad+' not synced':('☁ '+(lastSync?'Synced '+hhmm(lastSync):'Sync'));
+  const pc=syncing&&syncMsg&&/(\d+)%/.exec(syncMsg);
+  const txt=syncing?(pc?'☁ Syncing '+pc[1]+'%':'☁ Syncing…'):syncMsg==='☁ Offline'||syncMsg==='☁ Not synced'?syncMsg:bad?'☁ ⚠ '+bad+' not synced':('☁ '+(lastSync?'Synced '+hhmm(lastSync):'Sync'));
+  if(b.textContent!==txt)b.textContent=txt;
   b.classList.toggle('warn',!syncing&&!!bad);
-  b.title=(bad?'Not synced: '+Object.entries(syncErrs).map(([n,e])=>n+' ('+e+')').join('; ')+'\n':'')+(lastSync?'Last synced with Google Drive at '+new Date(lastSync).toLocaleString('en-IN')+'. Click to sync now.':'Sync with Google Drive now');
+  b.title=(syncing&&syncMsg?syncMsg.replace(/^☁ /,'')+'\n':'')+(bad?'Not synced: '+Object.entries(syncErrs).map(([n,e])=>n+' ('+e+')').join('; ')+'\n':'')+(lastSync?'Last synced with Google Drive at '+new Date(lastSync).toLocaleString('en-IN')+'. Click to sync now.':'Sync with Google Drive now');
   const i=$('#sInfo');if(i)i.textContent=lastSync?'Last synced '+new Date(lastSync).toLocaleString('en-IN')+(srvV?' · Google script version '+srvV:''):''}
 function b64FromBuf(buf){const u=buf instanceof Uint8Array?buf:new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
 function bufFromB64(b){const s=atob(b);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
@@ -4603,7 +4637,7 @@ async function syncMatter(name,R,quiet,goneRemote){
       if(add.length&&!busyHere()){add.forEach(g=>P.docs.push({id:uid(),file:g,title:stripExt(g)}));touch({hist:false});renderTabs()}}}
     f.got.forEach(g=>{const d=P.docs.find(x=>x.file===g);if(d){dropRT(d.id);views.forEach(v=>{if(v.doc===d.id||!v.doc){v.doc=null;viewShow(v,d.id,{record:false})}})}})}}
   if(f.sent)res.pushed=true;
-  st.ok=Date.now();delete st.err;await setSt(name,st);delete syncErrs[name];
+  st.ok=Date.now();delete st.err;await setSt(name,st);delete syncErrs[name];if(proj&&proj.name===name&&proj.store===BrowserStore){curSyncOk=st.ok;try{const u=await BrowserStore.updated(name);if(u>(proj.savedAt||0))proj.savedAt=u}catch(e){}if(!saveT)setStatus(savedLabel());else updateMeta()}
   return res;
 }
 
@@ -7574,7 +7608,7 @@ document.getElementById('gbChip').addEventListener('click',e=>{e.stopPropagation
   function fitBar(){if(busy)return;busy=true;try{bar.classList.add('wide');const pb=document.getElementById('projBtn'),nm=document.getElementById('projName');const need=nm?Math.min(nm.scrollWidth+16,380):0;if(bar.scrollWidth>bar.clientWidth+1||bar.getBoundingClientRect().right>document.documentElement.clientWidth+1||(pb&&pb.getBoundingClientRect().width<need))bar.classList.remove('wide')}finally{busy=false}}
   let t=0;const later=()=>{clearTimeout(t);t=setTimeout(fitBar,60)};
   window.addEventListener('resize',later);
-  try{new MutationObserver(later).observe(bar,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden']})}catch(e){}
+  try{new MutationObserver(rs=>{if(rs.every(r=>{const t=r.target.nodeType===1?r.target:r.target.parentNode;return t&&t.closest&&t.closest('#syncBtn')&&r.attributeName!=='hidden'}))return;later()}).observe(bar,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden']})}catch(e){}
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(later);
   fitBar();setTimeout(fitBar,500);window.fitBar=fitBar})();
 </script>
