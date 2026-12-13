@@ -6,8 +6,11 @@
 <title>Excerpt Desk</title>
 <meta name="theme-color" id="themeColor" content="#ffffff">
 <script>/* Dec 2026: Modern look by default; Classic look kept as an option (More › Classic look) */
-try{if(localStorage.getItem('xd_look')!=='classic')document.documentElement.classList.add('modern')}catch(e){document.documentElement.classList.add('modern')}</script>
+try{if(localStorage.getItem('xd_look')!=='classic')document.documentElement.classList.add('modern')}catch(e){document.documentElement.classList.add('modern')}
+try{if(localStorage.getItem('xd_topgap')==='1')document.documentElement.classList.add('topgap')}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
+<!-- Dec 2026: a plain, solid status bar on the iPad (no frosted glass over the app). Takes effect after the Home Screen icon is added again. -->
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Excerpt Desk">
 <link rel="manifest" href="manifest.webmanifest">
@@ -40,6 +43,9 @@ html{box-sizing:border-box;height:100%;overflow:hidden;overscroll-behavior:none;
 body{height:100%;margin:0;background:var(--desk);color:var(--ink);font-family:var(--f-ui);font-size:14px;overflow:hidden}
 button,label.btn,input,select,textarea{font:inherit;color:inherit}
 .app{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+/* Dec 2026: optional blank strip at the very top, so the iPad's frosted top edge falls on empty space, not on the buttons */
+html.topgap .app{height:auto;position:absolute;inset:max(24px,env(safe-area-inset-top)) 0 0 0}
+html.topgap body{background:var(--surface)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
@@ -1404,6 +1410,7 @@ html.modern.paper .bar,html.modern.paper .dtools,html.modern.paper .sheetbar{bac
 <!-- Settings -->
 <div class="panel" id="setPanel" hidden><div class="pc" role="dialog" aria-labelledby="setTitle">
   <h2 id="setTitle">Settings</h2>
+  <div class="field"><label for="sTopGap">Top of the screen (iPad)</label><select id="sTopGap"><option value="0">Buttons right at the top</option><option value="1">Leave a thin blank strip at the top (if the top bar looks blurred or faint)</option></select></div>
   <div class="field"><label for="sStart">When Excerpt Desk opens</label><select id="sStart"><option value="blank">Start blank (always)</option></select></div>
   <div class="field"><label for="sSize">Text size for new notes</label><div class="row"><input type="number" id="sSize" min="10" max="36" step="1" style="width:90px"><span style="color:var(--muted)">px</span><button class="btn" id="sApply">Apply to all notes in this matter</button></div></div>
   <div class="field"><label for="sTap">Start typing on the worksheet with</label><select id="sTap"><option value="hold">Press and hold (iPad) or double-click (laptop)</option><option value="tap">A single tap or click</option></select></div>
@@ -2663,7 +2670,7 @@ function tapHint(mouse){clearTimeout(tapHintT);tapHintT=setTimeout(()=>{if(Date.
   toast(mouse?'Double-click on the worksheet to type there.':'Press and hold on the worksheet to type there. A quick tap is ignored.')},380)}
 
 /* ================= problem recorder: a short diary of recent actions, kept on this device only ================= */
-const APPV='2026-12-12i';
+const APPV='2026-12-13a';
 let crumbs=[];try{crumbs=JSON.parse(localStorage.getItem('xdesk:log')||'[]')}catch(e){crumbs=[]}
 function crumb(m){try{crumbs.push([Date.now(),String(m).slice(0,160)]);if(crumbs.length>90)crumbs=crumbs.slice(-90);localStorage.setItem('xdesk:log',JSON.stringify(crumbs))}catch(e){}}
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
@@ -4375,6 +4382,8 @@ $('#setBtn').onclick=()=>{
   openPanel('setPanel');
 };
 $('#sStart').addEventListener('change',e=>{settings.startup=e.target.value;applySettings()});
+try{$('#sTopGap').value=localStorage.getItem('xd_topgap')==='1'?'1':'0'}catch(e){}
+$('#sTopGap').addEventListener('change',e=>{const on=e.target.value==='1';try{localStorage.setItem('xd_topgap',on?'1':'0')}catch(x){}document.documentElement.classList.toggle('topgap',on);setTimeout(()=>{try{views.forEach(relayoutIfNeeded);drawLinks()}catch(x){}},100);toast(on?'A thin blank strip is left at the top.':'Buttons are back right at the top.')});
 $('#prCopy').onclick=async()=>{const t=await problemReport();if(await copyText(t))toast('Problem report copied. Paste it in your chat with Claude.');else{$('#copyTitle').textContent='Problem report';$('#copyText').value=t;openPanel('copyPanel');setTimeout(()=>$('#copyText').select(),50)}};
 $('#prClear').onclick=()=>{crumbs=[];ls('xdesk:log','[]');ls('xdesk:reloads','0');updPrInfo();toast('Record cleared')};
 function updPrInfo(){const n=+ls('xdesk:reloads')||0;$('#prInfo').innerHTML='App version <b>'+APPV+'</b>. '+(n?'<b>The app was closed unexpectedly '+n+' time'+(n===1?'':'s')+' on this device.</b> ':'')+'If the app misbehaves or reloads by itself, press <b>Copy problem report</b> and paste it to Claude. It lists recent actions and device details, not the contents of your matters.'}
