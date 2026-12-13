@@ -1335,7 +1335,7 @@ html.modern.paper .bar,html.modern.paper .dtools,html.modern.paper .sheetbar{bac
       <li>From then on notes, highlights, drawings, sheets and PDFs sync by themselves. The <b>☁</b> button shows when it last synced.</li>
     </ol>
   </details>
-  <div class="row"><h3 style="flex:1">Matters</h3><button class="btn" id="libDay" title="List the matters on board for a date, with their serial numbers; they show as a strip at the top">📅 Day list</button><button class="btn" id="libBoard" title="Read the day's board (cause list) and pin your matters from it automatically">📥 Upload board</button><button class="btn" id="libRcv" title="Add a PDF or photo you received (WhatsApp, e-mail, Files) to a matter">📎 Add a received file</button><input class="sr" type="file" id="rcvIn" multiple accept="application/pdf,.pdf,image/jpeg,image/png,.jpg,.jpeg,.png,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><button class="btn primary" id="libNew">New matter</button></div>
+  <div class="row"><h3 style="flex:1">Matters</h3><button class="btn" id="libDay" title="List the matters on board for a date, with their serial numbers; they show as a strip at the top">📅 Day list</button><button class="btn" id="libBoard" title="Read the day's board (cause list) and pin your matters from it automatically">📥 Upload board</button><button class="btn" id="libShin" title="Get the files sent from WhatsApp, Gmail or Files through the Excerpt Desk shortcut">📥 Shared files</button><button class="btn" id="libRcv" title="Add a PDF or photo you received (WhatsApp, e-mail, Files) to a matter">📎 Add a received file</button><input class="sr" type="file" id="rcvIn" multiple accept="application/pdf,.pdf,image/jpeg,image/png,.jpg,.jpeg,.png,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><button class="btn primary" id="libNew">New matter</button></div>
   <div class="libsearch"><input type="text" id="libQ" placeholder="Search by matter or PDF file name" aria-label="Search matters and PDF file names" autocomplete="off"></div>
   <ul class="plist" id="projList"></ul>
   <div class="libjump"><button class="btn" id="libUp" title="Back to the top" aria-label="Scroll to the top">▲</button><button class="btn" id="libDown" title="Scroll down" aria-label="Scroll down">▼</button></div>
@@ -2696,7 +2696,7 @@ function tapHint(mouse){clearTimeout(tapHintT);tapHintT=setTimeout(()=>{if(Date.
   toast(mouse?'Double-click on the worksheet to type there.':'Press and hold on the worksheet to type there. A quick tap is ignored.')},380)}
 
 /* ================= problem recorder: a short diary of recent actions, kept on this device only ================= */
-const APPV='2026-12-13b';
+const APPV='2026-12-13c';
 let crumbs=[];try{crumbs=JSON.parse(localStorage.getItem('xdesk:log')||'[]')}catch(e){crumbs=[]}
 function crumb(m){try{crumbs.push([Date.now(),String(m).slice(0,160)]);if(crumbs.length>90)crumbs=crumbs.slice(-90);localStorage.setItem('xdesk:log',JSON.stringify(crumbs))}catch(e){}}
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
@@ -4253,19 +4253,31 @@ $('#shSave').onclick=async()=>{const fs=SH.ready;if(!fs)return;
    same sync script). Excerpt Desk looks there on opening, on coming back to it and every minute, and
    asks which matter the file goes to (or makes a new one). */
 const SHIN='~Shared inbox';let shinBusy=false,shinNext=0;
-async function shinPoll(force){
-  if(shinBusy||!syncOn()||!navigator.onLine||document.hidden||(!force&&Date.now()<shinNext))return;shinBusy=true;shinNext=Date.now()+60000;
-  try{const lr=await driveCall({op:'list',matter:SHIN},1);const m=(lr.matters||[])[0];const rem=((m&&m.files)||[]).filter(f=>f&&f.name&&f.id);
-    if(!rem.length)return;const got=[];
-    for(const rf of rem){try{let data;
+async function shinPoll(force,say){
+  if(shinBusy){if(say)toast('Already checking for shared files…');return}
+  if(!syncOn()){if(say)toast('Google Drive sync is not set up on this device (Settings › Google Drive sync).');return}
+  if(!navigator.onLine){if(say)toast('No internet connection.');return}
+  if(!say&&(document.hidden||(!force&&Date.now()<shinNext)))return;shinBusy=true;shinNext=Date.now()+60000;
+  try{if(say)toast('Checking for shared files…');
+    try{await detectServer()}catch(e){}
+    const listIt=async()=>{const lr=await driveCall({op:'list',matter:SHIN},1);return ((lr.matters||[])[0]||null)};
+    let m=await listIt();
+    /* the Google script lists a folder as a matter only once it has a worksheet; give the inbox a blank one */
+    if(!m){try{await driveCall({op:'write',matter:SHIN,name:WS,text:JSON.stringify({format:FMT,name:SHIN,docs:[],items:[],marks:[],links:[]})},1);m=await listIt()}catch(e){console.warn('inbox init',e)}}
+    const rem=((m&&m.files)||[]).filter(f=>f&&f.name&&f.id&&f.name!==WS&&!/\.json$/i.test(f.name));
+    if(!rem.length){if(say)toast('No shared files waiting.');return}
+    const got=[];let k=0;
+    for(const rf of rem){k++;try{let data;updSyncBtn('☁ Getting shared file '+k+' of '+rem.length+'…');
         if(srvV>=2&&rf.size){data=new Uint8Array(rf.size);for(let off=0;off<rf.size;off+=CH){const d=await driveCall({op:'readChunk',id:rf.id,start:off,len:Math.min(CH,rf.size-off)});const u=bufFromB64(d.b64);data.set(u.subarray(0,Math.min(u.length,rf.size-off)),off)}}
         else data=bufFromB64((await driveCall({op:'readFile',id:rf.id})).b64);
-        got.push(new File([data],rf.name,{type:/\.pdf$/i.test(rf.name)?'application/pdf':/\.docx$/i.test(rf.name)?'application/vnd.openxmlformats-officedocument.wordprocessingml.document':''}));
-        try{await driveCall({op:'trash',matter:SHIN,name:rf.name},1)}catch(e){}}catch(e){console.warn('shared file',e)}}
-    if(got.length)receiveFiles(got,'Shared from the iPad')}
-  catch(e){console.warn('shared inbox',e)}
+        got.push(new File([data],rf.name.trim(),{type:/\.pdf\s*$/i.test(rf.name)?'application/pdf':/\.docx\s*$/i.test(rf.name)?'application/vnd.openxmlformats-officedocument.wordprocessingml.document':/\.(jpe?g)$/i.test(rf.name)?'image/jpeg':/\.png$/i.test(rf.name)?'image/png':''}));
+        try{await driveCall({op:'trash',matter:SHIN,name:rf.name},1)}catch(e){}}catch(e){console.warn('shared file',e);toast('Could not get "'+rf.name+'": '+(e.message||e))}}
+    updSyncBtn();
+    if(got.length)receiveFiles(got,'Shared to Excerpt Desk')}
+  catch(e){console.warn('shared inbox',e);if(say)toast('Could not check for shared files: '+(e.message||e))}
   finally{shinBusy=false}
 }
+$('#libShin').onclick=()=>{$('#libPanel').hidden=true;shinPoll(true,true)};
 setTimeout(()=>shinPoll(true),2500);window.addEventListener('focus',()=>setTimeout(()=>shinPoll(true),600));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>shinPoll(true),600)});setInterval(()=>shinPoll(false),20000);
 
