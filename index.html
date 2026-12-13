@@ -631,6 +631,9 @@ details.drive ol b{color:var(--ink)}
 .rcvf{margin:0;padding-left:20px}.rcvf input,.rcvq{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line,#c9ced6);border-radius:6px;font:inherit;margin:2px 0;background:var(--bg2,#fff);color:inherit}
 .rcvl{max-height:260px;overflow:auto;margin-top:8px;border:1px solid var(--line,#eef0f2);border-radius:6px}
 .rcvr{display:flex;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line,#f1f2f4)}.rcvr span{flex:1;min-width:0;overflow-wrap:anywhere}.rcvr .good{color:#127a4b;font-size:11px}
+.shrow{border:1px solid var(--line,#e3e6ea);border-radius:8px;padding:8px 10px;margin:0 0 8px}.shtop{display:flex;flex-direction:column;gap:2px}.shtop small{font-size:11.5px}
+.shname{width:100%;box-sizing:border-box;padding:7px 9px;border:1px solid var(--line,#c9ced6);border-radius:6px;font:inherit;background:var(--bg2,#fff);color:inherit}
+.shbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.shbtns .shdel{margin-left:auto}.shpick{margin-top:6px}.shbox .rcvc{max-width:640px}
 /* ===== Dictation desk ===== */
 .dxbtn{position:relative;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px 0 9px;border:1px solid var(--line,#d5d9df);border-radius:16px;background:var(--surface,#fff);color:inherit;font:600 13px/1 system-ui,Segoe UI,Arial,sans-serif;cursor:pointer}
 .dxbtn .dxl{width:11px;height:11px;border-radius:50%;background:#b8bec6;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);flex:none}
@@ -1877,7 +1880,7 @@ async function saveNow(){
     await proj.store.writeJson(proj.name,serial());
     if(proj.store.kind==='folder'){try{proj.mtime=await FolderStore.mtime(proj.name)}catch(e){}}
     proj.savedAt=Date.now();setStatus(savedLabel());
-    if(proj.store===BrowserStore&&syncOn())requestSync(proj.name,1800);
+    if(proj.store===BrowserStore&&syncOn()){unsentAdd(proj.name);requestSync(proj.name,1800)}
     return true}
   catch(e){console.error(e);setStatus('Not saved');clearTimeout(saveT);saveT=setTimeout(saveNow,5000);toast(proj.store.kind==='folder'?'Could not save to the folder. Open Library and reconnect the folder.':'Could not save. Browser storage may be full or blocked.');return false}
 }
@@ -4247,37 +4250,183 @@ $('#shSave').onclick=async()=>{const fs=SH.ready;if(!fs)return;
   if(libStore.kind==='folder'){try{for(const f of fs)await libStore.writeFile(SH.n,'Exports/'+f.name,new Uint8Array(await f.arrayBuffer()));toast('Saved in '+SH.n+' › Exports');return}catch(e){console.warn(e)}}
   for(const f of fs){downloadBlob(f,f.name,f.type);await new Promise(r=>setTimeout(r,350))}toast(fs.length===1?'Saved "'+fs[0].name+'".':fs.length+' files saved to Downloads.')};
 
-/* ================= Files shared to Excerpt Desk from the iPad (Dec 2026) =================
-   iPadOS does not let web apps appear in the share sheet. An iPad Shortcut named "Excerpt Desk" does:
-   it sends the shared file to the "~Shared inbox" folder of your Excerpt Desk Google Drive (through the
-   same sync script). Excerpt Desk looks there on opening, on coming back to it and every minute, and
-   asks which matter the file goes to (or makes a new one). */
-const SHIN='~Shared inbox';let shinBusy=false,shinNext=0;
+/* ================= Shared files waiting to be added (Dec 2026) =================
+   Files shared to Excerpt Desk wait in ONE list until each of them has been put somewhere:
+   · iPad: the "Excerpt Desk" Shortcut sends them to the "~Shared inbox" folder of your Excerpt Desk Google Drive.
+     They STAY in Drive until you add (or remove) them, so every device shows the same list, and no
+     device takes them away by itself (before, the clerk's PC could pick up a file shared on the iPad).
+   · Android / PC (share sheet, "Open with", Library › Add a received file): kept on this device until added.
+   For each file: "New case" (makes a new matter with it) or "Add to a case" (pick the matter).
+   The list opens from Library › 📥 Shared files and comes up by itself when new files arrive. */
+const SHIN='~Shared inbox';let shinBusy=false,shinNext=0,SHR=[],shinLoaded=false;
+let shinSeen=new Set();try{shinSeen=new Set(JSON.parse(localStorage.getItem('xdesk:shinSeen')||'[]'))}catch(e){}
+const SHL={items:[]};  /* files kept on this device: meta in kv 'shq', bytes in files '~shq/<id>' */
+async function shqLoad(){try{SHL.items=(await idb.get('kv','shq'))||[]}catch(e){SHL.items=[]}}
+async function shqSave(){try{await idb.set('kv','shq',SHL.items)}catch(e){}}
+async function shqAdd(files,from){
+  await shqLoad();let n=0;
+  for(const f of files){if(!f)continue;const id=Date.now().toString(36)+uid();
+    try{await idb.set('files','~shq/'+id,await f.arrayBuffer());SHL.items.push({id,name:f.name||'Shared file',type:f.type||'',size:f.size||0,from:from||'',added:Date.now()});n++}
+    catch(e){console.warn('keep shared',e);toast('Could not keep "'+(f.name||'file')+'" on this device: '+(e.message||e))}}
+  await shqSave();shBadge();return n;
+}
+async function shqDel(id){try{await idb.del('files','~shq/'+id)}catch(e){}SHL.items=SHL.items.filter(x=>x.id!==id);await shqSave()}
+const shMime=n=>/\.pdf\s*$/i.test(n)?'application/pdf':/\.docx\s*$/i.test(n)?'application/vnd.openxmlformats-officedocument.wordprocessingml.document':/\.(jpe?g)\s*$/i.test(n)?'image/jpeg':/\.png\s*$/i.test(n)?'image/png':'';
+async function shinList(){
+  const listIt=async()=>{const lr=await driveCall({op:'list',matter:SHIN},1);return ((lr.matters||[])[0]||null)};
+  let m=await listIt();
+  /* the Google script lists a folder as a matter only once it has a worksheet; give the inbox a blank one */
+  if(!m){try{await driveCall({op:'write',matter:SHIN,name:WS,text:JSON.stringify({format:FMT,name:SHIN,docs:[],items:[],marks:[],links:[]})},1);m=await listIt()}catch(e){console.warn('inbox init',e)}}
+  SHR=((m&&m.files)||[]).filter(f=>f&&f.name&&f.id&&f.name!==WS&&!/\.json$/i.test(f.name));shinLoaded=true;
+  return SHR;
+}
 async function shinPoll(force,say){
-  if(shinBusy){if(say)toast('Already checking for shared files…');return}
-  if(!syncOn()){if(say)toast('Google Drive sync is not set up on this device (Settings › Google Drive sync).');return}
-  if(!navigator.onLine){if(say)toast('No internet connection.');return}
+  if(say){await shqLoad();openShared()}
+  if(shinBusy)return;
+  if(!syncOn()){if(say)shPaint();return}
+  if(!navigator.onLine){if(say)shPaint('No internet connection: files sent from the iPad Shortcut will show when you are back online.');return}
   if(!say&&(document.hidden||(!force&&Date.now()<shinNext)))return;shinBusy=true;shinNext=Date.now()+60000;
-  try{if(say)toast('Checking for shared files…');
-    try{await detectServer()}catch(e){}
-    const listIt=async()=>{const lr=await driveCall({op:'list',matter:SHIN},1);return ((lr.matters||[])[0]||null)};
-    let m=await listIt();
-    /* the Google script lists a folder as a matter only once it has a worksheet; give the inbox a blank one */
-    if(!m){try{await driveCall({op:'write',matter:SHIN,name:WS,text:JSON.stringify({format:FMT,name:SHIN,docs:[],items:[],marks:[],links:[]})},1);m=await listIt()}catch(e){console.warn('inbox init',e)}}
-    const rem=((m&&m.files)||[]).filter(f=>f&&f.name&&f.id&&f.name!==WS&&!/\.json$/i.test(f.name));
-    if(!rem.length){if(say)toast('No shared files waiting.');return}
-    const got=[];let k=0;
-    for(const rf of rem){k++;try{let data;updSyncBtn('☁ Getting shared file '+k+' of '+rem.length+'…');
-        if(srvV>=2&&rf.size){data=new Uint8Array(rf.size);for(let off=0;off<rf.size;off+=CH){const d=await driveCall({op:'readChunk',id:rf.id,start:off,len:Math.min(CH,rf.size-off)});const u=bufFromB64(d.b64);data.set(u.subarray(0,Math.min(u.length,rf.size-off)),off)}}
-        else data=bufFromB64((await driveCall({op:'readFile',id:rf.id})).b64);
-        got.push(new File([data],rf.name.trim(),{type:/\.pdf\s*$/i.test(rf.name)?'application/pdf':/\.docx\s*$/i.test(rf.name)?'application/vnd.openxmlformats-officedocument.wordprocessingml.document':/\.(jpe?g)$/i.test(rf.name)?'image/jpeg':/\.png$/i.test(rf.name)?'image/png':''}));
-        try{await driveCall({op:'trash',matter:SHIN,name:rf.name},1)}catch(e){}}catch(e){console.warn('shared file',e);toast('Could not get "'+rf.name+'": '+(e.message||e))}}
-    updSyncBtn();
-    if(got.length)receiveFiles(got,'Shared to Excerpt Desk')}
-  catch(e){console.warn('shared inbox',e);if(say)toast('Could not check for shared files: '+(e.message||e))}
+  try{try{await detectServer()}catch(e){}
+    await shinList();
+    const ids=new Set(SHR.map(f=>f.id));const fresh=SHR.filter(f=>!shinSeen.has(f.id));
+    shinSeen=new Set([...shinSeen].filter(x=>ids.has(x)));fresh.forEach(f=>shinSeen.add(f.id));
+    try{localStorage.setItem('xdesk:shinSeen',JSON.stringify([...shinSeen]))}catch(e){}
+    shBadge();
+    if(shOpen())shPaint();
+    else if(fresh.length)shAutoOpen(fresh.length);
+  }
+  catch(e){console.warn('shared inbox',e);if(say)shPaint('Could not check Google Drive for shared files: '+(e.message||e))}
   finally{shinBusy=false}
 }
-$('#libShin').onclick=()=>{$('#libPanel').hidden=true;shinPoll(true,true)};
+function shCount(){return SHL.items.length+SHR.length}
+function shBadge(){const b=$('#libShin');if(!b)return;const n=shCount();b.textContent='📥 Shared files'+(n?' ('+n+')':'');b.classList.toggle('primary',!!n)}
+function shOpen(){const b=document.querySelector('.shbox');return !!(b&&!b.hidden)}
+function shAutoOpen(n){
+  /* do not jump in over another window or while you are typing */
+  const ae=document.activeElement,typing=ae&&(ae.isContentEditable||/^(INPUT|TEXTAREA)$/.test(ae.tagName));
+  if(typing||document.querySelector('.rcvbox:not(.shbox),.bkbox')||[...document.querySelectorAll('.panel')].some(p=>!p.hidden))
+    toast(n+' shared file'+(n===1?'':'s')+' waiting to be added',{label:'Show',run:openShared});
+  else openShared();
+}
+/* ---- the list ---- */
+const SHS={edit:{},pick:null,busy:{},msg:''};
+function shEntries(){
+  return [...SHL.items.map(x=>({key:'L'+x.id,src:'local',id:x.id,name:x.name,size:x.size,type:x.type,from:x.from||'Shared on this device'})),
+          ...SHR.map(f=>({key:'D'+f.id,src:'drive',id:f.id,name:f.name.trim(),size:+f.size||0,from:'From the iPad Shortcut / Google Drive'}))];
+}
+function shBox(){
+  let box=document.querySelector('.shbox');if(box)return box;
+  box=document.createElement('div');box.className='rcvbox shbox';box.hidden=true;
+  box.innerHTML='<div class="rcvc" role="dialog" aria-label="Shared files waiting to be added"><div class="rcvh" style="display:flex;gap:8px;align-items:center"><div style="flex:1"><b>📥 Shared files</b><small class="shsub"></small></div>'+
+    '<button class="btn shref" title="Look again for files sent from the iPad">↻ Refresh</button><button class="btn shx" title="Close — the files stay in this list">✕</button></div><div class="rcvb shl"></div></div>';
+  document.body.append(box);
+  box.querySelector('.shx').onclick=closeShared;box.querySelector('.shref').onclick=()=>{shinNext=0;shinPoll(true,true)};
+  box.addEventListener('click',e=>{if(e.target===box)closeShared()});
+  box.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();if(SHS.pick){SHS.pick=null;shPaint()}else closeShared()}});
+  return box;
+}
+function openShared(){$('#libPanel').hidden=true;const b=shBox();b.hidden=false;shPaint()}
+function closeShared(){const b=document.querySelector('.shbox');if(b)b.hidden=true;SHS.pick=null;
+  const n=shCount();if(n)toast(n+' shared file'+(n===1?' is':'s are')+' still waiting. Open them again from Library › 📥 Shared files.')}
+let shNames=[];
+async function shPaint(msg){
+  if(msg!=null)SHS.msg=msg;const box=shBox();if(box.hidden)return;
+  try{shNames=await libStore.list()}catch(e){shNames=[]}
+  const E=shEntries(),L=box.querySelector('.shl');
+  box.querySelector('.shsub').textContent=E.length?E.length+' waiting · each stays here until you add it to a case':'Nothing waiting';
+  const note=SHS.msg?'<div class="muted" style="margin:4px 0 8px;font-size:12.5px">'+esc(SHS.msg)+'</div>':'';
+  const drv=!syncOn()?'<div class="muted" style="font-size:12px;margin-top:10px">Files sent with the iPad Shortcut show here once Google Drive sync is set up on this device (Settings › Google Drive sync).</div>':(!shinLoaded?'<div class="muted" style="font-size:12px;margin-top:10px">Checking Google Drive…</div>':'');
+  if(!E.length){L.innerHTML=note+'<div style="padding:18px 4px;text-align:center" class="muted">No shared files are waiting.<br><span style="font-size:12.5px">Share a file from WhatsApp or Gmail to Excerpt Desk; it will wait here until you add it to a case.</span></div>'+drv;return}
+  L.innerHTML=note+E.map(e=>{const b=SHS.busy[e.key],nm=SHS.edit[e.key]!=null?SHS.edit[e.key]:e.name.replace(/\.(pdf|docx|jpe?g|png)\s*$/i,'');
+    const kind=/\.docx\s*$/i.test(e.name)?'Word':/\.(jpe?g|png)\s*$/i.test(e.name)?'Photo → PDF':'PDF';
+    return '<div class="shrow" data-k="'+esc(e.key)+'"><div class="shtop"><input class="shname" maxlength="100" value="'+esc(nm)+'" title="Name it will have in the case"'+(b?' disabled':'')+'>'+
+      '<small class="muted">'+kind+(e.size?' · '+mb(e.size):'')+' · '+esc(e.from)+'</small></div>'+
+      (b?'<div class="muted" style="padding:6px 0">'+esc(b)+'</div>':
+      '<div class="shbtns"><button class="btn shnew">＋ Add as a new case</button><button class="btn primary shpk">📂 Add to a case…</button><button class="btn shdel" title="Remove from this list without adding it">Remove</button></div>')+
+      (SHS.pick===e.key&&!b?'<div class="shpick"><input class="rcvq" placeholder="Search your cases by number or party name"><div class="rcvl"></div></div>':'')+'</div>'}).join('')+drv;
+  L.querySelectorAll('.shrow').forEach(row=>{const k=row.dataset.k,e=E.find(x=>x.key===k);if(!e)return;
+    const inp=row.querySelector('.shname');inp.oninput=()=>{SHS.edit[k]=inp.value};inp.onkeydown=ev=>ev.stopPropagation();
+    const q=(s)=>row.querySelector(s);
+    if(q('.shnew'))q('.shnew').onclick=()=>shNew(e);
+    if(q('.shpk'))q('.shpk').onclick=()=>{SHS.pick=SHS.pick===k?null:k;shPaint()};
+    if(q('.shdel'))q('.shdel').onclick=()=>shRemove(e);
+    const Q=q('.rcvq');if(Q){const LL=q('.rcvl');
+      const words=s=>String(s||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>2&&!['pdf','the','and','others','whatsapp','image','document','scan','docx','jpeg','jpg','png'].includes(w));
+      const src=(SHS.edit[k]||'')+' '+e.name,fw=words(src),nums=src.match(/\d{2,5}/g)||[];
+      const score=n=>{const l=n.toLowerCase();let s=0;fw.forEach(w=>{if(l.includes(w))s++});nums.forEach(x=>{if(new RegExp('\\b'+x+'\\b').test(l))s+=3});return s};
+      const ranked=shNames.map(n=>({n,s:score(n)})).sort((a,b)=>b.s-a.s||a.n.localeCompare(b.n));
+      const paint=()=>{const t=Q.value.trim().toLowerCase();const rs=ranked.filter(r=>!t||r.n.toLowerCase().includes(t)).slice(0,100);
+        LL.innerHTML=rs.length?rs.map(r=>'<div class="rcvr"><span>'+esc(r.n)+(r.s>=3?' <b class="good">likely</b>':'')+(proj&&proj.name===r.n&&!scratch()?' <b class="good">open now</b>':'')+'</span><button class="btn" data-n="'+esc(r.n)+'">Add here</button></div>').join(''):'<div class="muted" style="padding:10px">'+(shNames.length?'No case matches. Use “Add as a new case”.':'No cases yet. Use “Add as a new case”.')+'</div>';
+        LL.querySelectorAll('[data-n]').forEach(bt=>bt.onclick=()=>shInto(e,bt.dataset.n))};
+      Q.oninput=paint;Q.onkeydown=ev=>{ev.stopPropagation();if(ev.key==='Enter'){const bt=LL.querySelector('[data-n]');if(bt)bt.click()}};paint();setTimeout(()=>Q.focus(),40)}
+  });
+}
+/* ---- getting a file ready ---- */
+async function shBytes(e){
+  if(e.src==='local'){const v=await idb.get('files','~shq/'+e.id);if(!v)throw new Error('the file is no longer on this device');return new Uint8Array(v instanceof Blob?await v.arrayBuffer():v)}
+  /* make sure no other device has added it meanwhile */
+  await shinList();const rf=SHR.find(f=>f.id===e.id);if(!rf){const err=new Error('gone');err.gone=true;throw err}
+  try{await detectServer()}catch(x){}
+  if(srvV>=2&&rf.size){const data=new Uint8Array(rf.size);for(let off=0;off<rf.size;off+=CH){SHS.busy[e.key]='Getting the file from Google Drive… '+Math.round(off/rf.size*100)+'%';shPaint();
+      const d=await driveCall({op:'readChunk',id:rf.id,start:off,len:Math.min(CH,rf.size-off)});const u=bufFromB64(d.b64);data.set(u.subarray(0,Math.min(u.length,rf.size-off)),off)}return data}
+  return bufFromB64((await driveCall({op:'readFile',id:rf.id})).b64);
+}
+async function shFile(e){
+  const data=await shBytes(e),raw=e.name,typ=e.type||shMime(raw);
+  const want=stripExt(safeName(String(SHS.edit[e.key]!=null?SHS.edit[e.key]:raw).replace(/\.(pdf|docx|jpe?g|png)\s*$/i,'')||'Shared file'));
+  const f=new File([data],raw,{type:typ});
+  if(isImg(f))return imagesToPdf([f],want+'.pdf');
+  if(isWordFile(f))return new File([data],want+'.docx',{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+  if(isPdf(f)||/^%PDF/.test(new TextDecoder().decode(data.subarray(0,5))))return new File([data],want+'.pdf',{type:'application/pdf'});
+  throw new Error('only PDFs, Word files and photos (JPG/PNG) can be added');
+}
+async function shDone(e){
+  if(e.src==='local')await shqDel(e.id);
+  else{try{await driveCall({op:'trash',matter:SHIN,name:e.name},1)}catch(x){console.warn('inbox trash',x)}SHR=SHR.filter(f=>f.id!==e.id)}
+  delete SHS.busy[e.key];delete SHS.edit[e.key];if(SHS.pick===e.key)SHS.pick=null;shBadge();
+}
+/* ---- put one file into a case without leaving the list ---- */
+async function shPlace(name,f){
+  if(proj&&proj.store===libStore&&proj.name===name&&!scratch()){await addPdfs([f]);return true}
+  if(isPdf(f)){const bytes=new Uint8Array(await f.arrayBuffer());
+    if(await readAttachedWs(bytes)){  /* a case file with notes inside: open the case and add it there */
+      if(untitled()&&P&&(P.docs.length||P.items.length)){toast('The open work is not saved yet. Save it first, then add the file.',{label:'Save',run:openSaveAs});return false}
+      if(proj&&!scratch()){clearTimeout(saveT);await saveNow()}await openProject(libStore,name);await addPdfs([f]);return true}
+    const box=shBox();box.hidden=true;let g;try{g=await czGate([f])}finally{box.hidden=false}
+    if(!g||!g.length)return false;f=g[0]}
+  const bytes=new Uint8Array(await f.arrayBuffer());
+  const j=(await libStore.readJson(name))||blankJson(name);let taken=[];try{taken=await libStore.files(name)}catch(x){}
+  taken=taken.concat((j.docs||[]).map(d=>d.file));const fn=uniqueFile(f.name,taken);
+  await libStore.writeFile(name,fn,bytes);
+  j.docs=j.docs||[];j.docs.push({id:uid(),file:fn,title:stripExt(fn)});
+  j.hiddenFiles=(j.hiddenFiles||[]).filter(h=>h!==fn);j.deletedFiles=(j.deletedFiles||[]).filter(h=>h!==fn);
+  j.updated=new Date().toISOString();await libStore.writeJson(name,j);
+  if(libStore===BrowserStore&&syncOn()){unsentAdd(name);requestSync(name,800)}
+  return true;
+}
+async function shRun(e,label,go){
+  if(SHS.busy[e.key])return;SHS.busy[e.key]=label;SHS.pick=null;shPaint();
+  try{const f=await shFile(e);SHS.busy[e.key]='Adding…';shPaint();const r=await go(f);
+    if(r){await shDone(e);toast('“'+stripExt(f.name)+'” added to “'+r+'”.',proj&&proj.name===r?null:{label:'Open case',run:async()=>{if(proj&&!scratch()){clearTimeout(saveT);await saveNow()}await openProject(libStore,r)}})}
+    else delete SHS.busy[e.key]}
+  catch(x){delete SHS.busy[e.key];if(x&&x.gone){SHR=SHR.filter(f=>f.id!==e.id);shBadge();toast('That file was already added on your other device.')}else{console.error(x);toast('Could not add it: '+(x.message||x))}}
+  if(!shCount()){shPaint('All shared files have been added.');setTimeout(()=>{if(!shCount()){const b=document.querySelector('.shbox');if(b)b.hidden=true}},1500)}else shPaint('');
+}
+function shInto(e,name){return shRun(e,'Adding to “'+name+'”…',async f=>(await shPlace(name,f))?name:null)}
+async function shNew(e){
+  const def=String(SHS.edit[e.key]!=null?SHS.edit[e.key]:e.name.replace(/\.(pdf|docx|jpe?g|png)\s*$/i,'')).slice(0,90);
+  const nm=prompt('Name of the new case (put the case number in it, e.g. OA 297-2026 Manish Kumar)',def);if(!nm||!nm.trim())return;
+  return shRun(e,'Making the new case…',async f=>{const name=await uniqueName(safeName(nm).replace(/\.+$/,'')||'Untitled matter');
+    try{await libStore.create(name)}catch(x){throw new Error('the case could not be made'+(libStore===FolderStore?' — open Library and reconnect the folder':''))}
+    return (await shPlace(name,f))?name:null});
+}
+async function shRemove(e){
+  if(!confirm('Remove “'+e.name+'” from the shared files without adding it to any case?'))return;
+  if(!confirm('Are you sure? “'+e.name+'” will be removed'+(e.src==='drive'?' from the list on all your devices (Google Drive keeps it in its Bin for 30 days)':' from this device')+'.'))return;
+  SHS.busy[e.key]='Removing…';shPaint();try{if(e.src==='drive')await shinList();await shDone(e)}catch(x){delete SHS.busy[e.key];toast('Could not remove it: '+(x.message||x))}shPaint('')
+}
+$('#libShin').onclick=()=>{shinNext=0;shinPoll(true,true)};
+shqLoad().then(shBadge);
 setTimeout(()=>shinPoll(true),2500);window.addEventListener('focus',()=>setTimeout(()=>shinPoll(true),600));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>shinPoll(true),600)});setInterval(()=>shinPoll(false),20000);
 
@@ -4763,10 +4912,11 @@ const hhmm=t=>new Date(t).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-d
 function updSyncBtn(msg){const b=$('#syncBtn');b.hidden=!syncOn();if(b.hidden)return;if(msg!=null)syncMsg=msg;
   const bad=Object.keys(syncErrs).length;
   const pc=syncing&&syncMsg&&/(\d+)%/.exec(syncMsg);
-  const txt=syncing?(pc?'☁ Syncing '+pc[1]+'%':'☁ Syncing…'):syncMsg==='☁ Offline'||syncMsg==='☁ Not synced'?syncMsg:bad?'☁ ⚠ '+bad+' not synced':('☁ '+(lastSync?'Synced '+hhmm(lastSync):'Sync'));
+  const us=typeof unsent!=='undefined'?unsent.size:0;
+  const txt=syncing?(pc?'☁ Syncing '+pc[1]+'%':'☁ Syncing…'):syncMsg==='☁ Offline'||syncMsg==='☁ Not synced'?(us?syncMsg+' · '+us+' to send':syncMsg):bad?'☁ ⚠ '+bad+' not synced':us?'☁ ⬆ '+us+' to send':('☁ '+(lastSync?'Synced '+hhmm(lastSync):'Sync'));
   if(b.textContent!==txt)b.textContent=txt;
-  b.classList.toggle('warn',!syncing&&!!bad);
-  b.title=(syncing&&syncMsg?syncMsg.replace(/^☁ /,'')+'\n':'')+(bad?'Not synced: '+Object.entries(syncErrs).map(([n,e])=>n+' ('+e+')').join('; ')+'\n':'')+(lastSync?'Last synced with Google Drive at '+new Date(lastSync).toLocaleString('en-IN')+'. Click to sync now.':'Sync with Google Drive now');
+  b.classList.toggle('warn',!syncing&&(!!bad||!!us));
+  b.title=(syncing&&syncMsg?syncMsg.replace(/^☁ /,'')+'\n':'')+(bad?'Not synced: '+Object.entries(syncErrs).map(([n,e])=>n+' ('+e+')').join('; ')+'\n':'')+(us?'Not yet in Google Drive: '+[...unsent].join('; ')+'. Keep Excerpt Desk open and online until this clears; then your other devices can get it even if this one is switched off.\n':'')+(lastSync?'Last synced with Google Drive at '+new Date(lastSync).toLocaleString('en-IN')+'. Click to sync now.':'Sync with Google Drive now');
   const i=$('#sInfo');if(i)i.textContent=lastSync?'Last synced '+new Date(lastSync).toLocaleString('en-IN')+(srvV?' · Google script version '+srvV:''):''}
 function b64FromBuf(buf){const u=buf instanceof Uint8Array?buf:new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
 function bufFromB64(b){const s=atob(b);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
@@ -4786,6 +4936,12 @@ async function setSt(n,s){try{await idb.set('kv','sync:st:'+n,s)}catch(e){}}
 async function getBase(n){try{return (await idb.get('kv','sync:base:'+n))||null}catch(e){return null}}
 async function setBase(n,s){try{await idb.set('kv','sync:base:'+n,s)}catch(e){}}
 const isOpenLocal=n=>proj&&proj.store===BrowserStore&&proj.name===n;
+/* Dec 2026: matters changed on this device and not yet safely in Google Drive. Kept across restarts, sent first,
+   and shown on the sync button, so you can see when it is safe to switch this device off. */
+let unsent=new Set();try{unsent=new Set(JSON.parse(localStorage.getItem('xdesk:unsent')||'[]'))}catch(e){}
+function unsentSave(){try{localStorage.setItem('xdesk:unsent',JSON.stringify([...unsent]))}catch(e){}try{updSyncBtn()}catch(e){}}
+function unsentAdd(n){if(!n||unsent.has(n))return;unsent.add(n);unsentSave()}
+function unsentDel(n){if(unsent.delete(n))unsentSave()}
 const CH=2621440; /* 2.5 MB pieces */
 
 /* ---- three-way merge: keeps changes made on both devices, item by item ---- */
@@ -4891,7 +5047,14 @@ async function syncMatter(name,R,quiet,goneRemote){
   if(L&&J)M=merge3(base,L,J);else if(J)M=J;else if(L)M=L;
   if(M){
     const Ms=stableWs(M),remoteS=J?stableWs(J):(rws&&base?stableWs(base):null),needLocal=!L||stableWs(L)!==Ms;
-    if(needLocal&&open&&busyHere()){requestSync(name,2500);return res}
+    if(needLocal&&open&&busyHere()){
+      /* you are typing here: send the joined worksheet now so your other device gets your work, and take in the
+         other device's changes here when you pause. The last-synced copy (base) and wsModified are left as they
+         were, so the next round reads this copy back from Drive and joins it again with what you typed meanwhile. */
+      if(remoteS!==Ms){const S=Object.assign({},M,{updated:new Date().toISOString(),name});
+        const w=await driveCall({op:'write',matter:name,name:WS,text:JSON.stringify(S),ifMark:srvV>=2?((R&&R.mark)||''):undefined});
+        if(!w.conflict){res.pushed=true;try{const f=await syncFiles(name,R,st,M);if(f.sent)res.pushed=true}catch(e){console.warn('sync files',e)}}}
+      requestSync(name,2500);return res}
     let wsMod=rws?rws.modified:0,mark=R?R.mark:st.mark;
     if(remoteS!==Ms){M.updated=new Date().toISOString();M.name=name;
       const w=await driveCall({op:'write',matter:name,name:WS,text:JSON.stringify(M),ifMark:srvV>=2?((R&&R.mark)||''):undefined});
@@ -4907,22 +5070,26 @@ async function syncMatter(name,R,quiet,goneRemote){
       if(add.length&&!busyHere()){add.forEach(g=>P.docs.push({id:uid(),file:g,title:stripExt(g)}));touch({hist:false});renderTabs()}}}
     f.got.forEach(g=>{const d=P.docs.find(x=>x.file===g);if(d){dropRT(d.id);views.forEach(v=>{if(v.doc===d.id||!v.doc){v.doc=null;viewShow(v,d.id,{record:false})}})}})}}
   if(f.sent)res.pushed=true;
-  st.ok=Date.now();delete st.err;await setSt(name,st);delete syncErrs[name];if(proj&&proj.name===name&&proj.store===BrowserStore){curSyncOk=st.ok;try{const u=await BrowserStore.updated(name);if(u>(proj.savedAt||0))proj.savedAt=u}catch(e){}if(!saveT)setStatus(savedLabel());else updateMeta()}
+  st.ok=Date.now();delete st.err;await setSt(name,st);delete syncErrs[name];if(!(open&&saveT))unsentDel(name);if(proj&&proj.name===name&&proj.store===BrowserStore){curSyncOk=st.ok;try{const u=await BrowserStore.updated(name);if(u>(proj.savedAt||0))proj.savedAt=u}catch(e){}if(!saveT)setStatus(savedLabel());else updateMeta()}
   return res;
 }
 
 /* ---- scheduling: your changes go up about 2 seconds after you stop; the other device checks every 10 seconds ---- */
-const pendingNames=new Set();let pendingFull=false;
+const pendingNames=new Set();let pendingFull=false,busySince=0,syncUrgent=false;
 function requestSync(name,ms){if(!syncOn())return;if(name)pendingNames.add(name);else pendingFull=true;clearTimeout(syncTimer);syncTimer=setTimeout(()=>runSync(false),ms||0)}
 function scheduleSync(ms){requestSync(null,ms)}
 async function detectServer(){if(srvV)return srvV;try{const r=await driveCall({op:'ping'});srvV=r.v||1}catch(e){if(/key/.test(e.message))throw e;throw e}return srvV}
 async function runSync(manual){
   if(!syncOn())return;if(syncing){syncAgain=true;return}
   if(!navigator.onLine){updSyncBtn('☁ Offline');if(manual)toast('No internet connection. Your work is safe on this device and will sync when you are back online.');return}
-  if(proj&&proj.store===BrowserStore&&isOpenLocal(proj.name)&&busyHere()&&!manual&&!pendingFull){syncTimer=setTimeout(()=>runSync(false),2500);return}
+  if(proj&&proj.store===BrowserStore&&isOpenLocal(proj.name)&&busyHere()&&!manual&&!pendingFull&&!syncUrgent){
+    /* wait for a pause in your typing, but never more than 15 seconds */
+    if(!busySince)busySince=Date.now();if(Date.now()-busySince<15000){syncTimer=setTimeout(()=>runSync(false),2500);return}}
+  busySince=0;syncUrgent=false;
   syncing=true;updSyncBtn('');crumb('sync');let pulled=0,pushed=0,errs=0,full=manual||pendingFull||srvV<2;
   try{
     await detectServer();full=full||srvV<2;
+    {const ls=await BrowserStore.list();let ch=false;[...unsent].forEach(n=>{if(!ls.includes(n)){unsent.delete(n);ch=true}});if(ch)unsentSave()}
     const pd=await pendingDel();
     if(srvV>=2&&(pd.matters.length||pd.files.length)){
       for(const m of [...pd.matters]){try{await driveCall({op:'trashMatter',matter:m});pd.matters=pd.matters.filter(x=>x!==m)}catch(e){console.warn(e)}}
@@ -4931,7 +5098,7 @@ async function runSync(manual){
     else if(pd.matters.length&&manual)toast('To delete matters from Google Drive too, update the Google script to version 2.');
     let todo,goneRemote=new Set();
     if(full){pendingFull=false;pendingNames.clear();const lr=await driveCall({op:'list'});goneRemote=new Set(lr.deleted||[]);const rem=(lr.matters||[]).filter(m=>m&&!/^~/.test(m.name||''));const RM={};rem.forEach(m=>RM[m.name]=m);
-      const locals=await BrowserStore.list();todo=[...new Set([...(proj&&proj.store===BrowserStore?[proj.name]:[]),...locals,...rem.map(m=>m.name)])].map(n=>[n,RM[n]]);lastFull=Date.now()}
+      const locals=await BrowserStore.list();todo=[...new Set([...[...unsent].filter(n=>locals.includes(n)),...(proj&&proj.store===BrowserStore?[proj.name]:[]),...locals,...rem.map(m=>m.name)])].map(n=>[n,RM[n]]);lastFull=Date.now()}
     else{const names=[...pendingNames];pendingNames.clear();todo=[];for(const n of names){const lr=await driveCall({op:'list',matter:n});(lr.deleted||[]).forEach(x=>goneRemote.add(x));const r=lr.matters||[];todo.push([n,r[0]||null])}}
     for(const [name,R] of todo){
       if(pd.matters.includes(name))continue;
@@ -4972,6 +5139,15 @@ $('#sTest').onclick=async()=>{syncCfg=Object.assign({},syncCfg,{url:$('#sUrl').v
 $('#sSync').onclick=async()=>{syncCfg=Object.assign({},syncCfg,{url:$('#sUrl').value.trim(),key:$('#sKey').value.trim()});await saveSyncCfg();
   if(!syncOn()){toast('Paste both the sync address and the key first.');return}$('#setPanel').hidden=true;syncAll(true)};
 window.addEventListener('online',()=>scheduleSync(1500));
+/* Dec 2026: when you leave Excerpt Desk (home button, another app, screen off), send what is waiting at once —
+   the iPad freezes web apps a few seconds later, and nothing can be sent while it is frozen. */
+function sendNow(){if(!syncOn()||!navigator.onLine)return;
+  if(proj&&proj.store===BrowserStore&&!scratch()&&saveT){Promise.resolve(saveNow()).catch(()=>{})}
+  if(!unsent.size&&!pendingNames.size)return;[...unsent].forEach(n=>pendingNames.add(n));syncUrgent=true;clearTimeout(syncTimer);
+  if(syncing){syncAgain=true;return}setTimeout(()=>runSync(false),0)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')sendNow();
+  else if(syncOn()&&unsent.size){const a=[...unsent];a.forEach(n=>pendingNames.add(n));requestSync(a[0],800)}});
+window.addEventListener('pagehide',sendNow);
 document.addEventListener('visibilitychange',async()=>{
   if(document.visibilityState!=='visible')return;
   if(syncOn())setTimeout(pollChanges,600);
@@ -5341,15 +5517,19 @@ async function receiveFiles(list,from){
     const fs=files();box.remove();try{if(proj&&!scratch()){clearTimeout(saveT);await saveNow()}await newMatter(nm,fs,false)}catch(e){console.error(e);toast('The matter could not be created.')}done()};
 }
 /* 1. "Open with Excerpt Desk" on a PC (right-click a PDF in Downloads) — needs Excerpt Desk installed as an app */
-try{if('launchQueue' in window)window.launchQueue.setConsumer(async p=>{if(!p||!p.files||!p.files.length)return;const fs=[];for(const h of p.files){try{fs.push(await h.getFile())}catch(e){}}if(fs.length)receiveFiles(fs,'Opened with Excerpt Desk')})}catch(e){}
+try{if('launchQueue' in window)window.launchQueue.setConsumer(async p=>{if(!p||!p.files||!p.files.length)return;const fs=[];for(const h of p.files){try{fs.push(await h.getFile())}catch(e){}}if(fs.length&&await shqAdd(fs,'Opened with Excerpt Desk'))openShared()})}catch(e){}
 /* 2. Share from WhatsApp / Files on Android (and Windows/ChromeOS where offered) — the service worker keeps the files until the app opens */
 (function(){
   const openShare=()=>new Promise((res,rej)=>{const r=indexedDB.open('xdesk-share',1);r.onupgradeneeded=()=>r.result.createObjectStore('items',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
   async function take(){
     let d;try{d=await openShare()}catch(e){return}
     const items=await new Promise(res=>{const t=d.transaction('items','readonly');const q=t.objectStore('items').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])});
-    for(const it of items){try{d.transaction('items','readwrite').objectStore('items').delete(it.id)}catch(e){}
-      const fs=(it.files||[]).map(f=>new File([f.blob],f.name||'Shared file.pdf',{type:f.type||f.blob.type||''}));if(fs.length)receiveFiles(fs,'Shared'+(it.title?' · '+it.title:''))}
+    let got=false;
+    for(const it of items){
+      const fs=(it.files||[]).map(f=>new File([f.blob],f.name||'Shared file.pdf',{type:f.type||f.blob.type||''}));
+      const n=fs.length?await shqAdd(fs,'Shared'+(it.title?' · '+it.title:'')+' on this device'):0;if(n)got=true;
+      if(n===fs.length){try{d.transaction('items','readwrite').objectStore('items').delete(it.id)}catch(e){}}}
+    if(got)openShared();
     if(/[?&]share=/.test(location.search))history.replaceState(null,'',location.pathname);
   }
   setTimeout(take,900);window.addEventListener('focus',()=>setTimeout(take,300));
@@ -5359,7 +5539,7 @@ try{if('launchQueue' in window)window.launchQueue.setConsumer(async p=>{if(!p||!
 document.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')&&!e.target.closest('.docwrap'))e.preventDefault()});
 document.addEventListener('drop',e=>{if(e.target.closest('.docwrap')||dragSel)return;const fs=e.dataTransfer?[...e.dataTransfer.files]:[];if(!fs.length)return;e.preventDefault();receiveFiles(fs,'Dropped in')});
 /* 4. Library → Add a received file (iPad: pick it from Files, where WhatsApp "Save to Files" puts it) */
-$('#rcvIn').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';$('#libPanel').hidden=true;receiveFiles(fs,'From this device')});
+$('#rcvIn').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';$('#libPanel').hidden=true;if(fs.length&&await shqAdd(fs,'Picked on this device'))openShared()});
 $('#libRcv').onclick=()=>$('#rcvIn').click();
 
 /* ================= Backup folder on this device (Oct 2026) =================
