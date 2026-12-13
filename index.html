@@ -827,6 +827,20 @@ html.paper .rcvbox{background:rgba(60,60,58,.35)}
 .cz-list li .mb{font-variant-numeric:tabular-nums;font-weight:600}
 .cz-bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.cz-bar>i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
 
+.cl-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto}
+.cl-list>li{border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.cl-list .mh,.cl-list .fl{display:flex;gap:10px;align-items:center}
+.cl-list .mh .n,.cl-list .fl .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl-list .mh .n{font-weight:600}
+.cl-list .mb{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cl-list .tg{font-size:12px;color:var(--muted,#667);white-space:nowrap}
+.cl-list .tg.ok{color:#1d7a3a}.cl-list .tg.bad{color:#b3261e}
+.cl-list details>summary{cursor:pointer;font-size:13px;color:var(--muted,#667);margin:4px 0 2px 28px}
+.cl-list details .fl{margin-left:28px;padding:3px 0;font-size:14px}
+.cl-list input[type=checkbox],.cl-keep input{width:18px;height:18px;flex:none;accent-color:var(--accent)}
+.cl-keep{display:flex;gap:8px;align-items:center;font-size:14px}
+#clPanel{z-index:9400}
+
 /* ================= My notes dock (Dec 2026) ================= */
 .bfdock{position:fixed;right:10px;top:96px;bottom:10px;width:clamp(340px,34vw,540px);z-index:60;display:flex;flex-direction:column;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.22);overflow:hidden;font:14px/1.45 var(--f-ui,system-ui)}
 .bfdock[hidden]{display:none}
@@ -1338,7 +1352,7 @@ html.modern.paper .bar,html.modern.paper .dtools,html.modern.paper .sheetbar{bac
       <li>From then on notes, highlights, drawings, sheets and PDFs sync by themselves. The <b>☁</b> button shows when it last synced.</li>
     </ol>
   </details>
-  <div class="row"><h3 style="flex:1">Matters</h3><button class="btn" id="libDay" title="List the matters on board for a date, with their serial numbers; they show as a strip at the top">📅 Day list</button><button class="btn" id="libBoard" title="Read the day's board (cause list) and pin your matters from it automatically">📥 Upload board</button><button class="btn" id="libShin" title="Get the files sent from WhatsApp, Gmail or Files through the Excerpt Desk shortcut">📥 Shared files</button><button class="btn" id="libRcv" title="Add a PDF or photo you received (WhatsApp, e-mail, Files) to a matter">📎 Add a received file</button><input class="sr" type="file" id="rcvIn" multiple accept="application/pdf,.pdf,image/jpeg,image/png,.jpg,.jpeg,.png,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><button class="btn primary" id="libNew">New matter</button></div>
+  <div class="row"><h3 style="flex:1">Matters</h3><button class="btn" id="libDay" title="List the matters on board for a date, with their serial numbers; they show as a strip at the top">📅 Day list</button><button class="btn" id="libBoard" title="Read the day's board (cause list) and pin your matters from it automatically">📥 Upload board</button><button class="btn" id="libShin" title="Get the files sent from WhatsApp, Gmail or Files through the Excerpt Desk shortcut">📥 Shared files</button><button class="btn" id="libRcv" title="Add a PDF or photo you received (WhatsApp, e-mail, Files) to a matter">📎 Add a received file</button><input class="sr" type="file" id="rcvIn" multiple accept="application/pdf,.pdf,image/jpeg,image/png,.jpg,.jpeg,.png,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><button class="btn" id="libCz" title="Compress the PDFs already in your matters — all at one go, or only the matters and files you pick — at the same setting as Accept compressed">🗜 Compress PDFs</button><button class="btn primary" id="libNew">New matter</button></div>
   <div class="libsearch"><input type="text" id="libQ" placeholder="Search by matter or PDF file name" aria-label="Search matters and PDF file names" autocomplete="off"></div>
   <ul class="plist" id="projList"></ul>
   <div class="libjump"><button class="btn" id="libUp" title="Back to the top" aria-label="Scroll to the top">▲</button><button class="btn" id="libDown" title="Scroll down" aria-label="Scroll down">▼</button></div>
@@ -1352,6 +1366,18 @@ html.modern.paper .bar,html.modern.paper .dtools,html.modern.paper .sheetbar{bac
   <p class="muted" id="czNote" style="margin:0">Compressed: scanned pages are kept sharp enough to read small print, stamps and handwriting (about 200 dpi); typed pages and their text are left as they are. Page count and page sizes stay the same, so notes and links land in the same places.</p>
   <div id="czRun" hidden><div class="cz-bar"><i id="czBarI"></i></div><p class="muted" id="czMsg" style="margin:6px 0 0"></p></div>
   <div class="row end" id="czBtns"><button class="btn" id="czAsIs">Accept as it is</button><button class="btn primary" id="czSmall">Accept compressed</button></div>
+</div></div>
+
+<!-- Compress the PDFs already in the library (Dec 2026) -->
+<div class="panel" id="clPanel" hidden><div class="pc" role="dialog" aria-labelledby="clTitle">
+  <h2 id="clTitle">Compress PDFs in the Library</h2>
+  <p class="muted" id="clNote" style="margin:0">Same setting as <b>Accept compressed</b>: scanned pages — typed or handwritten — are redrawn at about 200 dpi (greyscale, colour kept where a page has a stamp or seal), sharp enough for small print, signatures and handwriting. Typed (digital) pages and their text are left untouched. Page count and page sizes stay the same, so every note, highlight and link stays in place. Files already compressed are skipped.</p>
+  <div class="row" id="clTools"><input type="text" id="clQ" placeholder="Find a matter" aria-label="Find a matter" autocomplete="off" style="flex:1;min-width:140px"><button class="btn" id="clAll">Select all</button><button class="btn" id="clNone">Clear</button></div>
+  <ul class="cl-list" id="clList"></ul>
+  <label class="cl-keep" id="clKeepL"><input type="checkbox" id="clKeep"> Keep the original copies too (in each matter's <i>Originals</i> folder on this device — saves no space)</label>
+  <p class="muted" id="clSum" style="margin:0"></p>
+  <div id="clRun" hidden><div class="cz-bar"><i id="clBarI"></i></div><p class="muted" id="clMsg" style="margin:6px 0 0"></p></div>
+  <div class="row end"><button class="btn" id="clClose">Back to Library</button><button class="btn" id="clStop" hidden>Stop after this file</button><button class="btn primary" id="clGo">Compress selected</button></div>
 </div></div>
 
 <!-- Generate notes -->
@@ -3242,6 +3268,7 @@ async function readAttachedWs(bytes){
    same, so highlights, notes and links land where they always did. A scan that already carries searchable
    English text keeps that text (invisibly, as before); one with Marathi text is left as it is. */
 const mb=n=>(n/1048576).toFixed(n<10485760?2:1)+' MB';
+const CZ_MARK='Excerpt Desk (compressed)';
 let czRes=null,czBusy=false;
 $('#czPanel').addEventListener('click',e=>{const p=$('#czPanel');
   if(e.target!==p&&!e.target.closest('[data-close]'))return;
@@ -3273,7 +3300,8 @@ async function czCompress(f,prog){
   if(!window.PDFLib||!window.pdfjsLib)throw new Error('the PDF tools did not load');
   const {PDFDocument,StandardFonts,degrees}=PDFLib;
   const src=await pdfjsLib.getDocument({data:bytes.slice()}).promise;
-  const orig=await PDFDocument.load(bytes,{ignoreEncryption:true});if(orig.isEncrypted){try{src.destroy()}catch(e){}throw new Error('a protected PDF')}
+  const orig=await PDFDocument.load(bytes,{ignoreEncryption:true,updateMetadata:false});if(orig.isEncrypted){try{src.destroy()}catch(e){}throw new Error('a protected PDF')}
+  try{if(orig.getProducer()===CZ_MARK){try{src.destroy()}catch(e){}return {file:f,note:'already compressed, kept as it is',done:true}}}catch(e){}
   const out=await PDFDocument.create();let font=null;
   const OPS=pdfjsLib.OPS,IMG=new Set([OPS.paintImageXObject,OPS.paintJpegXObject,OPS.paintInlineImageXObject,OPS.paintImageXObjectRepeat,OPS.paintImageMaskXObject].filter(x=>x!=null));
   const n=src.numPages;let redone=0,kept=0;
@@ -3311,10 +3339,123 @@ async function czCompress(f,prog){
     }
   }finally{cv.width=cv.height=0;try{src.destroy()}catch(e){}}
   if(!redone)return {file:f,note:'no scanned pages, already compact'};
+  out.setProducer(CZ_MARK);
   const res=await out.save({useObjectStreams:true});
+  {const chk=await PDFDocument.load(res,{updateMetadata:false});if(chk.getPageCount()!==n)throw new Error('the compressed copy came out with a different page count')}
   if(res.length>=bytes.length*.92)return {file:f,note:'already compact, kept as it is'};
   return {file:new File([res],f.name,{type:'application/pdf',lastModified:Date.now()}),note:redone+' scanned page'+(redone===1?'':'s')+' compressed'};
 }
+
+/* ================= Compress PDFs already in the Library (Dec 2026) =================
+   Library › 🗜 Compress PDFs. Every matter is listed with its PDFs and their sizes; all of them at one go, or only the
+   matters or single files you tick. Each PDF goes through exactly the same czCompress() used by "Accept compressed"
+   on import (scanned pages, typed or handwritten, at about 200 dpi; typed pages untouched; page count and sizes kept,
+   so notes, highlights and links stay where they were). The compressed copy replaces the original only after it has
+   been checked; a file it cannot improve is left as it is. Files done once are remembered and not ticked again.
+   Synced matters send the smaller copies to Google Drive, and the other devices pick them up as usual. */
+const CL={rows:[],sel:new Set(),busy:false,stop:false,lock:null};
+const clKey=(m,f)=>m+'\u0000'+f;
+async function clDone(){try{return (await idb.get('kv','czdone'))||{}}catch(e){return {}}}
+async function clSize(m,f){
+  if(libStore===BrowserStore){try{const meta=(await idb.get('kv','fmeta:'+m))||{};if(meta[f]&&meta[f].size)return meta[f].size}catch(e){}
+    try{return (await BrowserStore.readFile(m,f)).byteLength}catch(e){return 0}}
+  try{const d=await FolderStore.dir(m);return (await (await d.getFileHandle(f)).getFile()).size}catch(e){return 0}}
+async function openCompressLib(){
+  openPanel('clPanel');CL.stop=false;
+  $('#clRun').hidden=true;$('#clStop').hidden=true;$('#clGo').hidden=false;$('#clGo').disabled=true;$('#clGo').textContent='Compress selected';$('#clMsg').textContent='';$('#clBarI').style.width='0';$('#clQ').value='';
+  $('#clTools').hidden=false;$('#clKeepL').hidden=false;$('#clNote').hidden=false;
+  $('#clList').innerHTML='<li class="muted">Reading the sizes of your PDFs…</li>';$('#clSum').textContent='';
+  const done=await clDone();CL.rows=[];CL.sel=new Set();
+  let names=[];try{names=await libStore.list()}catch(e){$('#clList').innerHTML='<li>'+(libStore===FolderStore?'Reconnect the folder in Library first.':'Could not read the Library.')+'</li>';return}
+  for(const m of names){let fs=[];try{fs=(await libStore.files(m)).filter(f=>/\.pdf$/i.test(f)&&!/\(annotated\)\.pdf$/i.test(f))}catch(e){}
+    const files=[];for(const f of fs){const size=await clSize(m,f),k=clKey(m,f),was=done[k];
+      const isDone=!!was&&was===size;files.push({f,size,done:isDone});if(!isDone&&size>150*1024)CL.sel.add(k)}
+    if(files.length)CL.rows.push({m,files})}
+  clRender();$('#clGo').disabled=false;
+}
+function clRender(){
+  const ul=$('#clList'),q=$('#clQ').value.trim().toLowerCase();ul.innerHTML='';
+  const rows=CL.rows.filter(r=>!q||r.m.toLowerCase().includes(q)||r.files.some(x=>x.f.toLowerCase().includes(q)));
+  if(!rows.length){const li=document.createElement('li');li.className='muted';li.textContent=CL.rows.length?'No matter matches.':'There are no PDFs in the Library yet.';ul.append(li)}
+  rows.forEach(r=>{const li=document.createElement('li');r.li=li;
+    const tot=r.files.reduce((a,x)=>a+x.size,0);
+    li.innerHTML='<label class="mh"><input type="checkbox"><span class="n"></span><span class="mb"></span></label><details><summary></summary></details>';
+    li.querySelector('.mh .n').textContent=r.m;li.querySelector('.mh .n').title=r.m;
+    li.querySelector('.mh .mb').textContent=r.files.length+' PDF'+(r.files.length===1?'':'s')+' · '+mb(tot);
+    const det=li.querySelector('details');det.querySelector('summary').textContent='Choose files separately';
+    r.files.forEach(x=>{const l=document.createElement('label');l.className='fl';x.el=l;
+      l.innerHTML='<input type="checkbox"><span class="n"></span><span class="tg"></span><span class="mb"></span>';
+      l.querySelector('.n').textContent=x.f;l.querySelector('.n').title=x.f;l.querySelector('.mb').textContent=mb(x.size);
+      const tg=l.querySelector('.tg');if(x.done){tg.textContent='already compressed';tg.classList.add('ok')}
+      const cb=l.querySelector('input');cb.checked=CL.sel.has(clKey(r.m,x.f));
+      cb.onchange=()=>{cb.checked?CL.sel.add(clKey(r.m,x.f)):CL.sel.delete(clKey(r.m,x.f));clMatterBox(r);clSum()};det.append(l)});
+    const mc=li.querySelector('.mh input');mc.onchange=()=>{r.files.forEach(x=>{const k=clKey(r.m,x.f);mc.checked?CL.sel.add(k):CL.sel.delete(k);x.el.querySelector('input').checked=mc.checked});clMatterBox(r);clSum()};
+    clMatterBox(r);ul.append(li)});
+  clSum();
+}
+function clMatterBox(r){const n=r.files.filter(x=>CL.sel.has(clKey(r.m,x.f))).length,mc=r.li&&r.li.querySelector('.mh input');if(!mc)return;
+  mc.checked=n===r.files.length;mc.indeterminate=n>0&&n<r.files.length}
+function clPicked(){const out=[];CL.rows.forEach(r=>r.files.forEach(x=>{if(CL.sel.has(clKey(r.m,x.f)))out.push({m:r.m,x})}));return out}
+function clSum(){const p=clPicked(),t=p.reduce((a,o)=>a+o.x.size,0);
+  $('#clSum').textContent=p.length?p.length+' PDF'+(p.length===1?'':'s')+' selected · '+mb(t)+' in all.':'Nothing selected. Tick a matter, or open “Choose files separately” to pick single PDFs.';
+  if(!CL.busy)$('#clGo').disabled=!p.length}
+$('#clQ').addEventListener('input',clRender);
+$('#clAll').onclick=()=>{CL.rows.forEach(r=>r.files.forEach(x=>CL.sel.add(clKey(r.m,x.f))));clRender()};
+$('#clNone').onclick=()=>{CL.sel.clear();clRender()};
+$('#clClose').onclick=()=>{if(CL.busy)return;$('#clPanel').hidden=true;openLibrary()};
+$('#clStop').onclick=()=>{CL.stop=true;$('#clStop').disabled=true;$('#clStop').textContent='Stopping…'};
+$('#clPanel').addEventListener('click',e=>{if(CL.busy&&(e.target===$('#clPanel')||e.target.closest('[data-close]'))){e.stopImmediatePropagation();e.preventDefault()}},true);
+$('#libCz').onclick=()=>openCompressLib();
+$('#clGo').onclick=async()=>{
+  const picked=clPicked();if(!picked.length||CL.busy)return;
+  const total=picked.reduce((a,o)=>a+o.x.size,0),keep=$('#clKeep').checked;
+  if(!confirm('Compress '+picked.length+' PDF'+(picked.length===1?'':'s')+' ('+mb(total)+')?\n\nEach compressed copy replaces its original'+(keep?'; the originals are kept in each matter’s Originals folder.':'. The originals are not kept.')+'\nPages, notes, highlights and links stay as they are.'))return;
+  CL.busy=true;CL.stop=false;const store=libStore,done=await clDone(),touched=new Set();
+  $('#clGo').hidden=true;$('#clClose').disabled=true;$('#clStop').hidden=false;$('#clStop').disabled=false;$('#clStop').textContent='Stop after this file';
+  $('#clTools').hidden=true;$('#clKeepL').hidden=true;$('#clNote').hidden=true;$('#clRun').hidden=false;
+  CL.rows.forEach(r=>{const d=r.li&&r.li.querySelector('details');if(d&&r.files.some(x=>CL.sel.has(clKey(r.m,x.f))))d.open=true});
+  document.querySelectorAll('#clList input').forEach(i=>i.disabled=true);
+  try{if(navigator.wakeLock)CL.lock=await navigator.wakeLock.request('screen')}catch(e){}
+  let before=0,after=0,shrunk=0,same=0,failed=0,seen=0;
+  const bar=v=>$('#clBarI').style.width=Math.round(v*100)+'%';
+  try{
+    for(let i=0;i<picked.length;i++){
+      if(CL.stop)break;
+      const {m,x}=picked[i],osz=x.size,tg=x.el&&x.el.querySelector('.tg'),sz=x.el&&x.el.querySelector('.mb');
+      if(x.el)x.el.scrollIntoView({block:'nearest'});if(tg){tg.className='tg';tg.textContent='working…'}
+      const head=(picked.length>1?'File '+(i+1)+' of '+picked.length+' · ':'')+x.f;
+      try{
+        const buf=await store.readFile(m,x.f);const f=new File([buf],x.f,{type:'application/pdf'});
+        const r=await czCompress(f,(k,n)=>{bar((seen+osz*k/n)/(total||1));$('#clMsg').textContent=head+' · page '+k+' of '+n+'…'});
+        before+=f.size;
+        if(r.file!==f){
+          const nb=new Uint8Array(await r.file.arrayBuffer());
+          if(keep){try{await store.writeFile(m,'Originals/'+x.f,new Uint8Array(buf))}catch(e){throw new Error('could not keep the original')}}
+          await store.writeFile(m,x.f,nb);
+          after+=nb.byteLength;shrunk++;touched.add(m);done[clKey(m,x.f)]=nb.byteLength;
+          if(sz)sz.textContent=mb(f.size)+' → '+mb(nb.byteLength);if(tg){tg.textContent=r.note||'compressed';tg.classList.add('ok')}
+          x.size=nb.byteLength;x.done=true;
+          if(proj&&proj.store===store&&proj.name===m){const doc=(P.docs||[]).find(d=>d.file===x.f);
+            if(doc){dropRT(doc.id);for(const v of views)if(v.doc===doc.id){const c=v.cur;v.doc=null;await viewShow(v,doc.id,{page:c,record:false})}}}
+        }else{after+=f.size;same++;done[clKey(m,x.f)]=f.size;x.done=true;if(tg){tg.textContent=r.note||'kept as it is';tg.classList.add('ok')}}
+        try{await idb.set('kv','czdone',done)}catch(e){}
+      }catch(e){console.error(e);failed++;if(tg){tg.textContent='kept as it is ('+(e.message||'could not compress')+')';tg.classList.add('bad')}}
+      seen+=osz;bar(Math.min(1,seen/(total||1)));
+      await new Promise(r=>setTimeout(r,0));
+    }
+  }finally{
+    try{if(CL.lock)await CL.lock.release()}catch(e){}CL.lock=null;
+    if(store===BrowserStore&&typeof syncOn==='function'&&syncOn()&&touched.size){[...touched].forEach(n=>{unsentAdd(n);pendingNames.add(n)});requestSync([...touched][0],1500)}
+    CL.busy=false;$('#clStop').hidden=true;$('#clClose').disabled=false;
+    const left=picked.length-shrunk-same-failed;
+    bar(1);$('#clMsg').textContent=(CL.stop&&left>0?'Stopped. ':'Done. ')+(shrunk?shrunk+' PDF'+(shrunk===1?'':'s')+' compressed: '+mb(before)+' → '+mb(after)+'. ':'')+(same?same+' already compact, left as they were. ':'')+(failed?failed+' could not be compressed and were left as they were. ':'')+(left>0?left+' not done yet — press Compress selected again to go on.':'')+(touched.size&&store===BrowserStore&&syncOn()?' The smaller copies are being sent to Google Drive.':'');
+    CL.sel=new Set(CL.rows.flatMap(r=>r.files.filter(x=>!x.done&&CL.sel.has(clKey(r.m,x.f))).map(x=>clKey(r.m,x.f))));
+    $('#clGo').hidden=!CL.sel.size;$('#clGo').disabled=false;$('#clGo').textContent=CL.sel.size?'Go on with the rest':'Compress selected';
+    document.querySelectorAll('#clList input').forEach(i=>i.disabled=false);
+    CL.rows.forEach(r=>r.files.forEach(x=>{if(x.el)x.el.querySelector('input').checked=CL.sel.has(clKey(r.m,x.f))}));CL.rows.forEach(clMatterBox);
+    {const m=$('#clMsg').textContent;clSum();$('#clMsg').textContent=m}
+  }
+};
 
 /* Paper mode: switched on the first screen, remembered on this device */
 function setPaper(on){document.documentElement.classList.toggle('paper',on);setTimeout(()=>{try{syncTop()}catch(e){}},0);const b=$('#paperBtn');if(b){b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}
