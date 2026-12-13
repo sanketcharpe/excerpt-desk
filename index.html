@@ -916,6 +916,7 @@ html.modern .bar #hlBtn .bt,html.modern .bar #erBtn .bt{display:inline}
 .app.quick~#inkbar{display:none!important}
 .app.erasing.quick .page,.app.erasing.quick #desk{cursor:cell!important}
 .ngi{color:#6d28d9;font-weight:700;font-size:15px;line-height:1}
+.shpick{display:flex;flex-direction:column;gap:4px;margin-top:6px;max-height:40vh;overflow:auto}.shpick label{display:flex;gap:8px;align-items:center;font-weight:500}.shpick small{color:var(--muted)}
 html[data-theme="dark"] .ngi{color:#b79cff}
 
 /* ===================== Modern look (Dec 2026) — html.modern; Classic look = without this class =====================
@@ -1183,6 +1184,19 @@ html.modern.paper .bar,html.modern.paper .dtools,html.modern.paper .sheetbar{bac
   <div class="row end"><button class="btn" data-close>Cancel</button></div>
 </div></div>
 
+<!-- Share or export a whole matter (Dec 2026) -->
+<div class="panel" id="shPanel" hidden><div class="pc" role="dialog" aria-labelledby="shTitle" style="width:min(620px,100%)">
+  <h2 id="shTitle">Share or export</h2>
+  <p class="muted" id="shSub" style="margin-top:-4px"></p>
+  <div class="xopts">
+    <label class="xopt"><input type="radio" name="shk" value="all" checked><div><b>The entire case file</b><span>All its PDFs and Word files, and the notes (as an Excerpt Desk notes file).</span>
+      <div class="xsub"><label><input type="radio" name="shz" value="sep" checked> As separate files</label><label><input type="radio" name="shz" value="zip"> As one .zip file</label></div></div></label>
+    <label class="xopt"><input type="radio" name="shk" value="pick"><div><b>Particular files</b><span>Tick the PDFs and other files to send.</span><div id="shPick" class="shpick"></div></div></label>
+  </div>
+  <p id="shInfo" class="muted" style="font-size:13px;min-height:1.2em"></p>
+  <div class="row end" style="gap:8px;flex-wrap:wrap"><button class="btn" data-close>Close</button><button class="btn" id="shSave">💾 Export (save to this device)</button><button class="btn primary" id="shGo">📤 Share — WhatsApp, Gmail, Mail…</button></div>
+</div></div>
+
 <!-- Export -->
 <div class="panel" id="exportPanel" hidden><div class="pc" role="dialog" aria-labelledby="xTitle">
   <h2 id="xTitle">Export</h2>
@@ -1424,6 +1438,18 @@ html.modern.paper .bar,html.modern.paper .dtools,html.modern.paper .sheetbar{bac
   <p>For the iPad, or any device that keeps matters on the device itself: matters are stored here and synced with the <b>Excerpt Desk</b> folder in your Google Drive, the same folder your laptop uses. Paste the two values from your Apps Script setup.</p>
   <div class="field"><label for="sUrl">Sync address (Apps Script web app URL)</label><input type="url" id="sUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
   <div class="field"><label for="sKey">Sync key</label><input type="text" id="sKey" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+  <details class="shhelp"><summary><b>Share files to Excerpt Desk from WhatsApp, Gmail or Files on the iPad</b></summary>
+    <p>iPadOS does not show web apps in the Share menu, so a small Shortcut named <b>Excerpt Desk</b> does it. Make it once in the <b>Shortcuts</b> app:</p>
+    <ol style="padding-left:20px;font-size:13.5px;line-height:1.5">
+      <li>New shortcut → name it <b>Excerpt Desk</b>. Tap ⓘ → turn on <b>Show in Share Sheet</b>; receive <b>Files</b> and <b>PDFs</b>.</li>
+      <li>Add <b>Base64 Encode</b> (input: Shortcut Input; Line Breaks: <b>None</b>).</li>
+      <li>Add <b>Get Contents of URL</b>: the URL below, Method <b>POST</b>, Request Body <b>JSON</b>, with these text fields:<br>
+        <code>key</code> = your sync key · <code>op</code> = <code>write</code> · <code>matter</code> = <code>~Shared inbox</code> · <code>name</code> = Shortcut Input › <b>Name</b> plus its extension (e.g. <code>.pdf</code>) · <code>b64</code> = Base64 Encoded</li>
+      <li>Add <b>Show Notification</b>: “Sent to Excerpt Desk”.</li>
+    </ol>
+    <p>Then in WhatsApp or Gmail: Share → <b>Excerpt Desk</b>. Open Excerpt Desk: it asks which matter the file goes to, or makes a new one.</p>
+    <div class="row"><button class="btn" id="shCopyUrl">Copy the address</button><button class="btn" id="shCopyKey">Copy the sync key</button></div>
+  </details>
   <div class="row"><button class="btn" id="sTest">Test connection</button><button class="btn primary" id="sSync">Sync now</button><span id="sInfo" style="color:var(--muted);font-size:13px"></span></div>
   <h3>Notes by Gemini or Claude</h3>
   <p>✦ on a PDF's tab prepares notes from it. Gemini uses the Gemini key in the Dictation settings. For Claude, paste a key from console.anthropic.com (kept only on this device).</p>
@@ -2670,7 +2696,7 @@ function tapHint(mouse){clearTimeout(tapHintT);tapHintT=setTimeout(()=>{if(Date.
   toast(mouse?'Double-click on the worksheet to type there.':'Press and hold on the worksheet to type there. A quick tap is ignored.')},380)}
 
 /* ================= problem recorder: a short diary of recent actions, kept on this device only ================= */
-const APPV='2026-12-13a';
+const APPV='2026-12-13b';
 let crumbs=[];try{crumbs=JSON.parse(localStorage.getItem('xdesk:log')||'[]')}catch(e){crumbs=[]}
 function crumb(m){try{crumbs.push([Date.now(),String(m).slice(0,160)]);if(crumbs.length>90)crumbs=crumbs.slice(-90);localStorage.setItem('xdesk:log',JSON.stringify(crumbs))}catch(e){}}
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
@@ -4176,6 +4202,73 @@ $('#maGo').onclick=async()=>{
   toast('Created '+made+' matters, one for each PDF. They are in Library; the last one is open.',{label:'Library',run:openLibrary});
 };
 
+
+/* ================= Share or export a whole matter (Dec 2026) =================
+   Library › 📤 Share / Export: the entire case file (separately or as one .zip) or particular files.
+   Share opens the device's share sheet (WhatsApp, Gmail, Mail…); Export saves to this device.
+   The files are got ready as soon as the choice changes, because the iPad only lets a share sheet
+   open straight after the tap. */
+const SH={n:null,files:[],ready:null,tok:0};
+async function shareMatter(n){
+  if(proj&&proj.store===libStore&&proj.name===n&&!scratch()){try{clearTimeout(saveT);await saveNow()}catch(e){}}
+  SH.n=n;SH.files=[];SH.ready=null;$('#shTitle').textContent='Share or export';$('#shSub').textContent=n;
+  let j=null,names=[];try{j=await libStore.readJson(n)}catch(e){}try{names=await libStore.files(n)}catch(e){}
+  const title=f=>{const d=j&&(j.docs||[]).find(x=>x.file===f);return d&&d.title?d.title:stripExt(f)};
+  SH.files=names.filter(f=>!/\.bak$/i.test(f)).map(f=>({f,t:title(f),kind:/\.docx$/i.test(f)?'Word':'PDF'}));
+  if(j)SH.files.push({f:WS,t:n+' — notes',kind:'Notes',notes:true});
+  $('#shPick').innerHTML=SH.files.map((x,i)=>'<label><input type="checkbox" data-i="'+i+'"'+(x.notes?'':' checked')+'> '+esc(x.t)+' <small>'+x.kind+'</small></label>').join('')||'<span class="muted">This matter has no files yet.</span>';
+  document.querySelectorAll('input[name=shk],input[name=shz]').forEach(r=>r.onchange=shPrep);
+  $('#shPick').onchange=()=>{document.querySelector('input[name=shk][value=pick]').checked=true;shPrep()};
+  document.querySelector('input[name=shk][value=all]').checked=true;openPanel('shPanel');shPrep();
+}
+function shSel(){const k=(document.querySelector('input[name=shk]:checked')||{}).value,z=(document.querySelector('input[name=shz]:checked')||{}).value;
+  const list=k==='all'?SH.files:[...$('#shPick').querySelectorAll('input:checked')].map(c=>SH.files[+c.dataset.i]);return {list,zip:k==='all'&&z==='zip'}}
+async function shPrep(){
+  const my=++SH.tok,{list,zip}=shSel();SH.ready=null;$('#shGo').disabled=$('#shSave').disabled=true;
+  if(!list.length){$('#shInfo').textContent='Nothing chosen.';return}
+  $('#shInfo').textContent='Getting the files ready…';
+  try{const out=[];const used=new Set();
+    for(const x of list){let data,name,type;
+      if(x.notes){const j=await libStore.readJson(SH.n);data=new TextEncoder().encode(JSON.stringify(j,null,1));name=safeName(SH.n)+' notes.xdesk.json';type='application/json'}
+      else{data=new Uint8Array(await libStore.readFile(SH.n,x.f));const w=/\.docx$/i.test(x.f);name=safeName(x.t)+(w?'.docx':'.pdf');type=w?'application/vnd.openxmlformats-officedocument.wordprocessingml.document':'application/pdf'}
+      let nm=name,k=2;while(used.has(nm.toLowerCase()))nm=name.replace(/(\.[^.]+)$/,' ('+(k++)+')$1');used.add(nm.toLowerCase());out.push({name:nm,data,type})}
+    if(my!==SH.tok)return;
+    let files;if(zip){const b=await zipBlob(out.map(o=>({name:o.name,data:o.data})));files=[new File([b],safeName(SH.n)+'.zip',{type:'application/zip'})]}
+    else files=out.map(o=>new File([o.data],o.name,{type:o.type}));
+    if(my!==SH.tok)return;SH.ready=files;const mb=files.reduce((a,f)=>a+f.size,0)/1048576;
+    $('#shInfo').textContent=files.length+' file'+(files.length===1?'':'s')+' ready · '+(mb<0.1?'<0.1':mb.toFixed(1))+' MB'+(mb>95?' — WhatsApp may refuse files over 100 MB; send fewer at a time.':'');
+    $('#shGo').disabled=$('#shSave').disabled=false}
+  catch(e){console.error(e);if(my===SH.tok)$('#shInfo').textContent='Could not read the files: '+(e.message==='missing'?'some files have not reached this device yet (Sync first).':e.message)}
+}
+$('#shGo').onclick=async()=>{const fs=SH.ready;if(!fs)return;
+  if(navigator.canShare&&navigator.canShare({files:fs})){try{await navigator.share({files:fs,title:SH.n});toast('Shared.');return}catch(e){if(e&&e.name==='AbortError')return;console.warn(e)}}
+  toast('This browser cannot open the share sheet with files. They are saved instead — attach them from Downloads.');$('#shSave').onclick()};
+$('#shSave').onclick=async()=>{const fs=SH.ready;if(!fs)return;
+  if(libStore.kind==='folder'){try{for(const f of fs)await libStore.writeFile(SH.n,'Exports/'+f.name,new Uint8Array(await f.arrayBuffer()));toast('Saved in '+SH.n+' › Exports');return}catch(e){console.warn(e)}}
+  for(const f of fs){downloadBlob(f,f.name,f.type);await new Promise(r=>setTimeout(r,350))}toast(fs.length===1?'Saved "'+fs[0].name+'".':fs.length+' files saved to Downloads.')};
+
+/* ================= Files shared to Excerpt Desk from the iPad (Dec 2026) =================
+   iPadOS does not let web apps appear in the share sheet. An iPad Shortcut named "Excerpt Desk" does:
+   it sends the shared file to the "~Shared inbox" folder of your Excerpt Desk Google Drive (through the
+   same sync script). Excerpt Desk looks there on opening, on coming back to it and every minute, and
+   asks which matter the file goes to (or makes a new one). */
+const SHIN='~Shared inbox';let shinBusy=false,shinNext=0;
+async function shinPoll(force){
+  if(shinBusy||!syncOn()||!navigator.onLine||document.hidden||(!force&&Date.now()<shinNext))return;shinBusy=true;shinNext=Date.now()+60000;
+  try{const lr=await driveCall({op:'list',matter:SHIN},1);const m=(lr.matters||[])[0];const rem=((m&&m.files)||[]).filter(f=>f&&f.name&&f.id);
+    if(!rem.length)return;const got=[];
+    for(const rf of rem){try{let data;
+        if(srvV>=2&&rf.size){data=new Uint8Array(rf.size);for(let off=0;off<rf.size;off+=CH){const d=await driveCall({op:'readChunk',id:rf.id,start:off,len:Math.min(CH,rf.size-off)});const u=bufFromB64(d.b64);data.set(u.subarray(0,Math.min(u.length,rf.size-off)),off)}}
+        else data=bufFromB64((await driveCall({op:'readFile',id:rf.id})).b64);
+        got.push(new File([data],rf.name,{type:/\.pdf$/i.test(rf.name)?'application/pdf':/\.docx$/i.test(rf.name)?'application/vnd.openxmlformats-officedocument.wordprocessingml.document':''}));
+        try{await driveCall({op:'trash',matter:SHIN,name:rf.name},1)}catch(e){}}catch(e){console.warn('shared file',e)}}
+    if(got.length)receiveFiles(got,'Shared from the iPad')}
+  catch(e){console.warn('shared inbox',e)}
+  finally{shinBusy=false}
+}
+setTimeout(()=>shinPoll(true),2500);window.addEventListener('focus',()=>setTimeout(()=>shinPoll(true),600));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>shinPoll(true),600)});setInterval(()=>shinPoll(false),20000);
+
 /* ================= Export ================= */
 function downloadBlob(data,name,mime){const url=URL.createObjectURL(new Blob([data],{type:mime}));const l=document.createElement('a');l.href=url;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),5000)}
 async function deliver(sub,name,data,mime){
@@ -4325,7 +4418,7 @@ function renderLibList(){
   rows.forEach(({n,fileHits},ri)=>{if(npin&&ri===npin){const h=document.createElement('li');h.className='pinhead rest';h.textContent='All other matters';list.append(h)}
     const li=document.createElement('li');if(proj&&proj.store===libStore&&proj.name===n)li.className='cur';const pp=pmap.get(n);if(pp)li.classList.add('pinned');
     const folderM=libStore===FolderStore,sy=libSync[n];
-    li.innerHTML='<span class="n"></span>'+(folderM&&syncOn()?'<button class="btn" data-a="tosync" title="Copy this matter into this browser\'s storage, which syncs with Google Drive and the iPad">Move to synced storage</button>':'')+'<button class="btn" data-a="pin" title="Put this matter on a day list (with its serial number)">📌 Pin to a day</button><button class="btn" data-a="ren">Rename</button><button class="btn del" data-a="del" title="Delete this matter (asks twice)">Delete</button><button class="btn primary" data-a="open">Open</button>';li.querySelector('.n').innerHTML=q?markHit(n,q):esc(n);
+    li.innerHTML='<span class="n"></span>'+(folderM&&syncOn()?'<button class="btn" data-a="tosync" title="Copy this matter into this browser\'s storage, which syncs with Google Drive and the iPad">Move to synced storage</button>':'')+'<button class="btn" data-a="share" title="Share this matter by WhatsApp, Gmail or Mail, or export it to this device">📤 Share / Export</button><button class="btn" data-a="pin" title="Put this matter on a day list (with its serial number)">📌 Pin to a day</button><button class="btn" data-a="ren">Rename</button><button class="btn del" data-a="del" title="Delete this matter (asks twice)">Delete</button><button class="btn primary" data-a="open">Open</button>';li.querySelector('.n').innerHTML=q?markHit(n,q):esc(n);
     if(pp){const s=document.createElement('span');s.className='pinsr';s.title='Pinned for '+dayFmt(pd)+(pp.x.st?' · '+pp.x.st:'');s.textContent=pp.x.sr?'Sr. '+pp.x.sr:'📌';li.prepend(s)}
     {const sm=document.createElement('small');sm.className='sy';const up=libUpd[n];
       const syt=!folderM&&syncOn()?(!sy||(!sy.ok&&!sy.err)?'☁ not synced yet':sy.err?'☁ ⚠ not synced: '+sy.err:'☁ synced '+whenTxt(sy.ok)):folderM?'kept in the PC folder':'☁ Google Drive sync is off';
@@ -4335,7 +4428,7 @@ function renderLibList(){
     li.querySelector('[data-a=open]').onclick=async()=>{$('#libPanel').hidden=true;await openProject(libStore,n);
       if(fileHits.length){const d=P.docs.find(x=>x.file===fileHits[0]);if(d&&V().doc!==d.id)viewShow(V(),d.id)}};
     li.querySelector('[data-a=ren]').onclick=()=>startRename(li,n);li.querySelector('[data-a=del]').onclick=()=>deleteMatter(libStore,n);
-    li.querySelector('[data-a=pin]').onclick=()=>dayPin(n);list.append(li)});
+    li.querySelector('[data-a=pin]').onclick=()=>dayPin(n);li.querySelector('[data-a=share]').onclick=()=>shareMatter(n);list.append(li)});
 }
 $('#libQ').addEventListener('input',renderLibList);
 $('#libQ').addEventListener('keydown',e=>{if(e.key==='Enter'){const b=$('#projList [data-a=open]');if(b)b.click()}});
@@ -4382,6 +4475,8 @@ $('#setBtn').onclick=()=>{
   openPanel('setPanel');
 };
 $('#sStart').addEventListener('change',e=>{settings.startup=e.target.value;applySettings()});
+$('#shCopyUrl').onclick=async()=>{const v=(syncCfg&&syncCfg.url)||$('#sUrl').value;if(!v){toast('Set up Google Drive sync first.');return}if(await copyText(v))toast('Address copied.')};
+$('#shCopyKey').onclick=async()=>{const v=(syncCfg&&syncCfg.key)||$('#sKey').value;if(!v){toast('Set up Google Drive sync first.');return}if(await copyText(v))toast('Sync key copied.')};
 try{$('#sTopGap').value=localStorage.getItem('xd_topgap')==='1'?'1':'0'}catch(e){}
 $('#sTopGap').addEventListener('change',e=>{const on=e.target.value==='1';try{localStorage.setItem('xd_topgap',on?'1':'0')}catch(x){}document.documentElement.classList.toggle('topgap',on);setTimeout(()=>{try{views.forEach(relayoutIfNeeded);drawLinks()}catch(x){}},100);toast(on?'A thin blank strip is left at the top.':'Buttons are back right at the top.')});
 $('#prCopy').onclick=async()=>{const t=await problemReport();if(await copyText(t))toast('Problem report copied. Paste it in your chat with Claude.');else{$('#copyTitle').textContent='Problem report';$('#copyText').value=t;openPanel('copyPanel');setTimeout(()=>$('#copyText').select(),50)}};
@@ -4823,7 +4918,7 @@ async function runSync(manual){
       try{await idb.set('kv','sync:pendingDel',pd)}catch(e){}}
     else if(pd.matters.length&&manual)toast('To delete matters from Google Drive too, update the Google script to version 2.');
     let todo,goneRemote=new Set();
-    if(full){pendingFull=false;pendingNames.clear();const lr=await driveCall({op:'list'});goneRemote=new Set(lr.deleted||[]);const rem=lr.matters||[];const RM={};rem.forEach(m=>RM[m.name]=m);
+    if(full){pendingFull=false;pendingNames.clear();const lr=await driveCall({op:'list'});goneRemote=new Set(lr.deleted||[]);const rem=(lr.matters||[]).filter(m=>m&&!/^~/.test(m.name||''));const RM={};rem.forEach(m=>RM[m.name]=m);
       const locals=await BrowserStore.list();todo=[...new Set([...(proj&&proj.store===BrowserStore?[proj.name]:[]),...locals,...rem.map(m=>m.name)])].map(n=>[n,RM[n]]);lastFull=Date.now()}
     else{const names=[...pendingNames];pendingNames.clear();todo=[];for(const n of names){const lr=await driveCall({op:'list',matter:n});(lr.deleted||[]).forEach(x=>goneRemote.add(x));const r=lr.matters||[];todo.push([n,r[0]||null])}}
     for(const [name,R] of todo){
