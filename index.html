@@ -191,12 +191,12 @@ html.topgap body{background:var(--surface)}
 .npad button.go{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-size:18px}
 .npad button.sm{font-size:15px;color:var(--muted)}
 /* Dec 2026: small letter pad for the Library search box, at the bottom right of the screen */
-.lpad{position:fixed;z-index:95;right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));box-sizing:border-box;width:min(430px,calc(100vw - 16px));background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.28);padding:8px;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.lpad button{height:42px;min-width:0;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--bg,var(--surface));color:var(--ink);font:600 18px/1 var(--f-ui);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.lpad button.nu{height:36px;font-size:16px;color:var(--muted)}
-.lpad button.sm{font-size:14px;color:var(--muted)}
+.lpad{position:fixed;z-index:95;right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));box-sizing:border-box;width:min(301px,calc(100vw - 16px));background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 34px rgba(0,0,0,.28);padding:5.5px;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3.5px;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.lpad button{height:29.5px;min-height:0;min-width:0;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--bg,var(--surface));color:var(--ink);font:600 14px/1 var(--f-ui);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.lpad button.nu{height:25px;font-size:12.5px;color:var(--muted)}
+.lpad button.sm{font-size:11.5px;color:var(--muted)}
 .lpad button.bk{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,var(--line))}
-.lpad button.go{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-size:16px}
+.lpad button.go{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-size:12.5px}
 .lpad button.dn{background:color-mix(in srgb,var(--accent) 24%,var(--surface))}
 .lpad button.go.dn{background:color-mix(in srgb,var(--accent) 75%,var(--surface))}
 #libPanel.lpon{align-items:start}
@@ -2737,7 +2737,7 @@ function tapHint(mouse){clearTimeout(tapHintT);tapHintT=setTimeout(()=>{if(Date.
   toast(mouse?'Double-click on the worksheet to type there.':'Press and hold on the worksheet to type there. A quick tap is ignored.')},380)}
 
 /* ================= problem recorder: a short diary of recent actions, kept on this device only ================= */
-const APPV='2026-12-17a';
+const APPV='2026-12-17b';
 let crumbs=[];try{crumbs=JSON.parse(localStorage.getItem('xdesk:log')||'[]')}catch(e){crumbs=[]}
 function crumb(m){try{crumbs.push([Date.now(),String(m).slice(0,160)]);if(crumbs.length>90)crumbs=crumbs.slice(-90);localStorage.setItem('xdesk:log',JSON.stringify(crumbs))}catch(e){}}
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
