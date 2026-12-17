@@ -190,6 +190,18 @@ html.topgap body{background:var(--surface)}
 .npad button:active{background:color-mix(in srgb,var(--accent) 18%,var(--bg,#fff))}
 .npad button.go{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-size:18px}
 .npad button.sm{font-size:15px;color:var(--muted)}
+/* Dec 2026: small letter pad for the Library search box, at the bottom right of the screen */
+.lpad{position:fixed;z-index:95;right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));box-sizing:border-box;width:min(430px,calc(100vw - 16px));background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.28);padding:8px;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.lpad button{height:42px;min-width:0;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--bg,var(--surface));color:var(--ink);font:600 18px/1 var(--f-ui);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.lpad button.nu{height:36px;font-size:16px;color:var(--muted)}
+.lpad button.sm{font-size:14px;color:var(--muted)}
+.lpad button.bk{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,var(--line))}
+.lpad button.go{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-size:16px}
+.lpad button.dn{background:color-mix(in srgb,var(--accent) 24%,var(--surface))}
+.lpad button.go.dn{background:color-mix(in srgb,var(--accent) 75%,var(--surface))}
+#libPanel.lpon{align-items:start}
+#libPanel.lpon>.pc{max-height:max(220px,calc(100% - var(--lph,260px)))}
+#libPanel.lpon #libQ{outline:2px solid var(--accent);outline-offset:1px}
 /* day list strip under the header */
 .daybar{display:flex;align-items:center;gap:6px;padding:5px 12px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--accent) 6%,var(--surface));overflow-x:auto;scrollbar-width:thin}
 .daybar:empty{display:block;padding:0;border:0}
@@ -2725,7 +2737,7 @@ function tapHint(mouse){clearTimeout(tapHintT);tapHintT=setTimeout(()=>{if(Date.
   toast(mouse?'Double-click on the worksheet to type there.':'Press and hold on the worksheet to type there. A quick tap is ignored.')},380)}
 
 /* ================= problem recorder: a short diary of recent actions, kept on this device only ================= */
-const APPV='2026-12-13c';
+const APPV='2026-12-17a';
 let crumbs=[];try{crumbs=JSON.parse(localStorage.getItem('xdesk:log')||'[]')}catch(e){crumbs=[]}
 function crumb(m){try{crumbs.push([Date.now(),String(m).slice(0,160)]);if(crumbs.length>90)crumbs=crumbs.slice(-90);localStorage.setItem('xdesk:log',JSON.stringify(crumbs))}catch(e){}}
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
@@ -4687,7 +4699,7 @@ async function newMatter(raw,files,combine){
 
 /* Library */
 $('#libBtn').onclick=openLibrary;$('#projBtn').onclick=openLibrary;
-async function openLibrary(){openPanel('libPanel');$('#libQ').value='';await refreshLibrary();setTimeout(()=>$('#libQ').focus(),30)}
+async function openLibrary(){openPanel('libPanel');$('#libQ').value='';await refreshLibrary();if(!NP_TOUCH)setTimeout(()=>$('#libQ').focus(),30)}
 async function refreshLibrary(){
   const folder=libStore===FolderStore;
   $('#stLabel').textContent=folder?'Folder on this PC: '+(rootHandle?rootHandle.name:''):(fsSupported?'Saved in this browser':'Saved on this device')+(syncOn()?' · synced with Google Drive':'');
@@ -5434,6 +5446,56 @@ function npLock(){document.querySelectorAll('.pf-in,.pf-p1').forEach(i=>{if(i.ge
 if(NP_TOUCH){npLock();new MutationObserver(npLock).observe(document.body,{childList:true,subtree:true});
   ['touchend','mousedown','click','focusin'].forEach(t=>document.addEventListener(t,e=>{const i=e.target.closest&&e.target.closest('.pf-in,.pf-p1');if(!i)return;
     if(t==='focusin'){i.blur();return}if(e.cancelable)e.preventDefault()},true))}
+
+/* ================= letter pad for the Library search (Dec 2026) =================
+   On a touch screen, tapping "Search by matter or PDF file name" opens a small pad at the bottom right of the screen
+   instead of the full keyboard: letters, numbers, ⌫ (hold to keep deleting), space and Enter (opens the first match,
+   as Enter always did). ⌨ brings the full keyboard, e.g. for Marathi. With a mouse the box works as before. */
+(()=>{
+  const q=$('#libQ'),lib=$('#libPanel');let el=null,rep=0,full=false;
+  const lock=on=>{q.readOnly=on;if(on)q.setAttribute('inputmode','none');else q.removeAttribute('inputmode')};
+  const stopRep=()=>{clearTimeout(rep);rep=0};
+  const keepInView=()=>{const pc=lib.querySelector('.pc'),b=q.closest('.libsearch');pc.scrollTop+=b.getBoundingClientRect().top-pc.getBoundingClientRect().top-12};
+  const fitPad=()=>{if(el)lib.style.setProperty('--lph',(el.offsetHeight+14)+'px')};
+  const put=v=>{if(v===q.value)return;q.value=v;q.dispatchEvent(new Event('input',{bubbles:true}));keepInView()};
+  const back=()=>put(Array.from(q.value).slice(0,-1).join(''));
+  function close(){stopRep();if(el){el.remove();el=null}lib.classList.remove('lpon')}
+  function enter(){if(!q.value.trim()){close();return}q.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}))}
+  function press(k){if(k==='B')back();else if(k==='S')put(q.value+' ');else if(k==='X')close();else if(k==='E')enter();else if(k.length===1)put(q.value+k)}
+  function open(){
+    if(el)return;
+    const key=(k,t,c,w,a)=>'<button type="button" data-k="'+k+'"'+(c?' class="'+c+'"':'')+(w?' style="grid-column:span '+w+'"':'')+(a?' aria-label="'+a+'"':'')+'>'+t+'</button>';
+    const ks=(x,c)=>[...x].map(k=>key(k,k.toUpperCase(),c)).join('');
+    el=document.createElement('div');el.className='lpad';el.setAttribute('role','group');el.setAttribute('aria-label','Letter pad');
+    el.innerHTML=ks('1234567890','nu')+ks('qwertyuiop')+ks('asdfghjkl')+key('B','⌫','bk',0,'Backspace')+ks('zxcvbnm-.,')+
+      key('K','⌨','sm',0,'Full keyboard')+key('X','Hide','sm',2)+key('S','space','sm',4)+key('E','Enter','go',3);
+    document.body.append(el);lib.classList.add('lpon');fitPad();keepInView();
+    const off=()=>{stopRep();if(el)el.querySelectorAll('.dn').forEach(b=>b.classList.remove('dn'))};
+    el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;b.classList.add('dn');
+      /* Enter, Hide and ⌨ act when the finger lifts, so that lift cannot land on what is behind the pad */
+      if('EXK'.includes(k))return;
+      press(k);if(k==='B'){stopRep();const go=()=>{back();rep=setTimeout(go,70)};rep=setTimeout(go,450)}});
+    ['pointerup','pointercancel','pointerleave'].forEach(t=>el.addEventListener(t,off));
+    el.addEventListener('contextmenu',e=>e.preventDefault());
+    el.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+      if(k==='K'){full=true;close();lock(false);q.focus()}
+      else if('EX'.includes(k)||e.detail===0)press(k)});
+  }
+  document.addEventListener('pointerdown',e=>{if(e.target!==q)return;
+    if(e.pointerType==='mouse'){close();lock(false);return}
+    if(full)return;
+    lock(true);if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur()},true);
+  /* the pad opens on the tap itself, not while a finger is only scrolling past the box */
+  q.addEventListener('click',()=>{if(q.readOnly){q.blur();open()}});
+  q.addEventListener('focus',()=>{if(q.readOnly&&el)q.blur()});
+  /* a keyboard attached to the iPad keeps working while the pad is open */
+  document.addEventListener('keydown',e=>{if(!el||!e.isTrusted||e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.key==='Backspace')back();else if(e.key==='Enter')enter();else if(e.key==='Escape')close();else if(e.key.length===1)put(q.value+e.key);else return;
+    e.preventDefault();e.stopPropagation()},true);
+  document.addEventListener('focusin',e=>{if(el&&e.target!==q&&e.target.matches&&e.target.matches('input,textarea,select,[contenteditable=true]'))close()});
+  new MutationObserver(()=>{close();full=false}).observe(lib,{attributes:true,attributeFilter:['hidden']});
+  window.addEventListener('resize',fitPad);
+})();
 
 /* ================= Search the PDFs (Ctrl+F) and OCR for scanned PDFs (Oct 2026) =================
    Searches the text inside every PDF of the matter (and the worksheet notes). A scanned PDF has
