@@ -1799,7 +1799,7 @@ const idb={p:null,
 const blankJson=name=>({format:FMT,name,docs:[],items:[],links:[],marks:[]});
 const toBuf=data=>typeof data==='string'?new TextEncoder().encode(data).buffer:(ArrayBuffer.isView(data)?data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength):data);
 const BrowserStore={kind:'browser',
-  async list(){const ks=await idb.keys('kv');return ks.filter(k=>typeof k==='string'&&k.startsWith('proj:')).map(k=>k.slice(5)).sort((a,b)=>a.localeCompare(b))},
+  async list(){const ks=await idb.keys('kv');return ks.filter(k=>typeof k==='string'&&k.startsWith('proj:')).map(k=>k.slice(5)).filter(n=>!/^~/.test(n)).sort((a,b)=>a.localeCompare(b))}, /* names starting with ~ are the app's own folders, never cases */
   async create(name){if(!(await idb.get('kv','proj:'+name)))await idb.set('kv','proj:'+name,JSON.stringify(blankJson(name)))},
   async readJson(p){const v=await idb.get('kv','proj:'+p);return v?JSON.parse(v):null},
   async writeJson(p,o){await idb.set('kv','proj:'+p,JSON.stringify(o));try{await idb.set('kv','upd:'+p,Date.parse(o&&o.updated)||Date.now())}catch(e){}},
@@ -2736,7 +2736,7 @@ function tapHint(mouse){clearTimeout(tapHintT);tapHintT=setTimeout(()=>{if(Date.
   toast(mouse?'Double-click on the worksheet to type there.':'Press and hold on the worksheet to type there. A quick tap is ignored.')},380)}
 
 /* ================= problem recorder: a short diary of recent actions, kept on this device only ================= */
-const APPV='2026-12-17c';
+const APPV='2026-12-25a';
 let crumbs=[];try{crumbs=JSON.parse(localStorage.getItem('xdesk:log')||'[]')}catch(e){crumbs=[]}
 function crumb(m){try{crumbs.push([Date.now(),String(m).slice(0,160)]);if(crumbs.length>90)crumbs=crumbs.slice(-90);localStorage.setItem('xdesk:log',JSON.stringify(crumbs))}catch(e){}}
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
@@ -3287,6 +3287,7 @@ $('#czPanel').addEventListener('click',e=>{const p=$('#czPanel');
   if(czRes){const r=czRes;czRes=null;r(null)}},true);
 function czGate(pdfs){
   if(!pdfs.length)return Promise.resolve([]);
+  if(czRes){const r=czRes;czRes=null;r(null)}
   const ul=$('#czList');ul.innerHTML='';
   const total=pdfs.reduce((a,f)=>a+(f.size||0),0);
   pdfs.forEach(f=>{const li=document.createElement('li');li.innerHTML='<span class="n"></span><span class="mb"></span>';li.querySelector('.n').textContent=f.name;li.querySelector('.n').title=f.name;li.querySelector('.mb').textContent=mb(f.size||0);ul.append(li)});
@@ -3503,15 +3504,15 @@ async function addPdfs(files){try{return await addPdfs0(files)}finally{try{setTi
 async function addPdfs0(files){
   if(!proj)return;
   let pdfs=files.filter(isDocFile);if(!pdfs.length){toast('Only PDF and Word (.docx) files can be added.');return}
-  {const plain=pdfs.filter(isPdf),gated=await czGate(plain);if(gated===null){toast('Nothing was added.');return}
+  {const plain=pdfs.filter(isPdf),gated=await czGate(plain);if(gated===null){toast('Nothing was added.');return false}
    let g=0;pdfs=pdfs.map(f=>isPdf(f)?gated[g++]:f)}
-  const taken=await takenNames();let last=null,loaded=0,cases=0;
+  const taken=await takenNames();let last=null,loaded=0,cases=0,failed=0;
   for(const f of pdfs){
     const bytes=new Uint8Array(await f.arrayBuffer());
     const ws=isWordFile(f)?null:await readAttachedWs(bytes);
-    if(ws&&ws.case){try{const r=await importCaseFile(bytes,ws,f.name);cases++;loaded+=r.items;if(r.docs.length)last=r.docs[0]}catch(e){console.error(e);toast('Could not open the case file '+f.name)}continue}
+    if(ws&&ws.case){try{const r=await importCaseFile(bytes,ws,f.name);cases++;loaded+=r.items;if(r.docs.length)last=r.docs[0]}catch(e){failed++;console.error(e);toast('Could not open the case file '+f.name)}continue}
     const name=uniqueFile(f.name,taken);
-    try{await proj.store.writeFile(proj.name,name,bytes)}catch(e){console.error(e);toast('Could not save '+f.name+' into the matter. Reconnect the folder in Library.');continue}
+    try{await proj.store.writeFile(proj.name,name,bytes)}catch(e){failed++;console.error(e);toast('Could not save '+f.name+' into the matter. Reconnect the folder in Library.');continue}
     taken.push(name);P.hiddenFiles=(P.hiddenFiles||[]).filter(h=>h!==name);P.deletedFiles=(P.deletedFiles||[]).filter(h=>h!==name);
     const doc={id:uid(),file:name,title:stripExt(name).replace(/\s*\(annotated\)$/i,'')};P.docs.push(doc);rebindAnchors(doc);last=doc;
     if(ws)loaded+=importEmbeddedSingle(ws,doc);
@@ -3521,6 +3522,7 @@ async function addPdfs0(files){
   else if(loaded)toast('Loaded '+loaded+' saved notes from inside the PDF');
   else if(untitled()&&last)toast('Not saved yet. Press Save and give it a name to keep it.',{label:'Save',run:openSaveAs});
   else if(pdfs.length>1)toast('Added '+pdfs.length+' PDFs to '+P.name);
+  return !failed;
 }
 function importEmbeddedSingle(src,doc){
   const sd=(src.docs||[]).find(d=>eqName(d.file,doc.file)||eqName(d.title,doc.title))||(src.docs||[])[0];if(!sd)return 0;
@@ -4412,6 +4414,19 @@ $('#shSave').onclick=async()=>{const fs=SH.ready;if(!fs)return;
    The list opens from Library › 📥 Shared files and comes up by itself when new files arrive. */
 const SHIN='~Shared inbox';let shinBusy=false,shinNext=0,SHR=[],shinLoaded=false;
 let shinSeen=new Set();try{shinSeen=new Set(JSON.parse(localStorage.getItem('xdesk:shinSeen')||'[]'))}catch(e){}
+/* files already added (or removed) on this device: never listed again, even if Google fails to clear them the first time */
+let shinDone=new Set();try{shinDone=new Set(JSON.parse(localStorage.getItem('xdesk:shinDone')||'[]'))}catch(e){}
+function shinDoneSave(){try{localStorage.setItem('xdesk:shinDone',JSON.stringify([...shinDone]))}catch(e){}}
+async function shinTrash(name){try{await driveCall({op:'trash',matter:SHIN,name},2);return true}catch(x){console.warn('inbox trash',x);return false}}
+/* Until 25 Dec 2026 the sync also treated the inbox as a case: each device kept its own copy of it and sent a file
+   back to Google Drive after it had been added to a case. Clear that copy (kept as a case only if it has notes). */
+async function shinPurge(){
+  try{const j=await BrowserStore.readJson(SHIN),fs=(await idb.keys('files')).some(k=>String(k).startsWith(SHIN+'/'));if(!j&&!fs)return;
+    if(proj&&proj.store===BrowserStore&&proj.name===SHIN)return;
+    if(j&&['items','marks','ink'].some(k=>(j[k]||[]).length)){await BrowserStore.rename(SHIN,await uniqueName('Shared files (with notes)'));}
+    await BrowserStore.delMatter(SHIN)}
+  catch(e){console.warn('inbox copy',e)}
+}
 const SHL={items:[]};  /* files kept on this device: meta in kv 'shq', bytes in files '~shq/<id>' */
 async function shqLoad(){try{SHL.items=(await idb.get('kv','shq'))||[]}catch(e){SHL.items=[]}}
 async function shqSave(){try{await idb.set('kv','shq',SHL.items)}catch(e){}}
@@ -4429,7 +4444,11 @@ async function shinList(){
   let m=await listIt();
   /* the Google script lists a folder as a matter only once it has a worksheet; give the inbox a blank one */
   if(!m){try{await driveCall({op:'write',matter:SHIN,name:WS,text:JSON.stringify({format:FMT,name:SHIN,docs:[],items:[],marks:[],links:[]})},1);m=await listIt()}catch(e){console.warn('inbox init',e)}}
-  SHR=((m&&m.files)||[]).filter(f=>f&&f.name&&f.id&&f.name!==WS&&!/\.json$/i.test(f.name));shinLoaded=true;
+  const all=((m&&m.files)||[]).filter(f=>f&&f.name&&f.id&&f.name!==WS&&!/\.json$/i.test(f.name));
+  if(m){let ch=false;for(const id of [...shinDone])if(!all.some(f=>f.id===id)){shinDone.delete(id);ch=true}if(ch)shinDoneSave()}
+  SHR=all.filter(f=>!shinDone.has(f.id));shinLoaded=true;
+  /* already added or removed here, but Google did not take it off the inbox then: do it now */
+  for(const f of all.filter(f=>shinDone.has(f.id)))if(!SHR.some(x=>x.name===f.name))await shinTrash(f.name);
   return SHR;
 }
 async function shinPoll(force,say){
@@ -4534,18 +4553,21 @@ async function shFile(e){
 }
 async function shDone(e){
   if(e.src==='local')await shqDel(e.id);
-  else{try{await driveCall({op:'trash',matter:SHIN,name:e.name},1)}catch(x){console.warn('inbox trash',x)}SHR=SHR.filter(f=>f.id!==e.id)}
+  else{const rf=SHR.find(f=>f.id===e.id);shinDone.add(e.id);shinDoneSave();SHR=SHR.filter(f=>f.id!==e.id);
+    if(!SHR.some(f=>f.name===(rf?rf.name:e.name)))await shinTrash(rf?rf.name:e.name)}
   delete SHS.busy[e.key];delete SHS.edit[e.key];if(SHS.pick===e.key)SHS.pick=null;shBadge();
 }
 /* ---- put one file into a case without leaving the list ---- */
-async function shPlace(name,f){
-  if(proj&&proj.store===libStore&&proj.name===name&&!scratch()){await addPdfs([f]);return true}
+/* make: for a new case, creates it — only once the file is ready, so a cancelled file leaves no empty case behind */
+async function shPlace(name,f,make){
+  if(proj&&proj.store===libStore&&proj.name===name&&!scratch())return (await addPdfs([f]))===true;
   if(isPdf(f)){const bytes=new Uint8Array(await f.arrayBuffer());
     if(await readAttachedWs(bytes)){  /* a case file with notes inside: open the case and add it there */
       if(untitled()&&P&&(P.docs.length||P.items.length)){toast('The open work is not saved yet. Save it first, then add the file.',{label:'Save',run:openSaveAs});return false}
-      if(proj&&!scratch()){clearTimeout(saveT);await saveNow()}await openProject(libStore,name);await addPdfs([f]);return true}
+      if(proj&&!scratch()){clearTimeout(saveT);await saveNow()}if(make)await make();await openProject(libStore,name);return (await addPdfs([f]))===true}
     const box=shBox();box.hidden=true;let g;try{g=await czGate([f])}finally{box.hidden=false}
-    if(!g||!g.length)return false;f=g[0]}
+    if(!g||!g.length){toast('Not added. The file is still in the list.');return false}f=g[0]}
+  if(make)await make();
   const bytes=new Uint8Array(await f.arrayBuffer());
   const j=(await libStore.readJson(name))||blankJson(name);let taken=[];try{taken=await libStore.files(name)}catch(x){}
   taken=taken.concat((j.docs||[]).map(d=>d.file));const fn=uniqueFile(f.name,taken);
@@ -4569,8 +4591,8 @@ async function shNew(e){
   const def=String(SHS.edit[e.key]!=null?SHS.edit[e.key]:e.name.replace(/\.(pdf|docx|jpe?g|png)\s*$/i,'')).slice(0,90);
   const nm=prompt('Name of the new case (put the case number in it, e.g. OA 297-2026 Manish Kumar)',def);if(!nm||!nm.trim())return;
   return shRun(e,'Making the new case…',async f=>{const name=await uniqueName(safeName(nm).replace(/\.+$/,'')||'Untitled matter');
-    try{await libStore.create(name)}catch(x){throw new Error('the case could not be made'+(libStore===FolderStore?' — open Library and reconnect the folder':''))}
-    return (await shPlace(name,f))?name:null});
+    const make=async()=>{try{await libStore.create(name)}catch(x){throw new Error('the case could not be made'+(libStore===FolderStore?' — open Library and reconnect the folder':''))}};
+    return (await shPlace(name,f,make))?name:null});
 }
 async function shRemove(e){
   if(!confirm('Remove “'+e.name+'” from the shared files without adding it to any case?'))return;
@@ -4579,6 +4601,7 @@ async function shRemove(e){
 }
 $('#libShin').onclick=()=>{shinNext=0;shinPoll(true,true)};
 shqLoad().then(shBadge);
+setTimeout(shinPurge,1500);
 setTimeout(()=>shinPoll(true),2500);window.addEventListener('focus',()=>setTimeout(()=>shinPoll(true),600));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>shinPoll(true),600)});setInterval(()=>shinPoll(false),20000);
 
@@ -5228,7 +5251,7 @@ async function syncMatter(name,R,quiet,goneRemote){
 
 /* ---- scheduling: your changes go up about 2 seconds after you stop; the other device checks every 10 seconds ---- */
 const pendingNames=new Set();let pendingFull=false,busySince=0,syncUrgent=false;
-function requestSync(name,ms){if(!syncOn())return;if(name)pendingNames.add(name);else pendingFull=true;clearTimeout(syncTimer);syncTimer=setTimeout(()=>runSync(false),ms||0)}
+function requestSync(name,ms){if(!syncOn()||/^~/.test(name||''))return;if(name)pendingNames.add(name);else pendingFull=true;clearTimeout(syncTimer);syncTimer=setTimeout(()=>runSync(false),ms||0)}
 function scheduleSync(ms){requestSync(null,ms)}
 async function detectServer(){if(srvV)return srvV;try{const r=await driveCall({op:'ping'});srvV=r.v||1}catch(e){if(/key/.test(e.message))throw e;throw e}return srvV}
 async function runSync(manual){
@@ -5251,7 +5274,7 @@ async function runSync(manual){
     let todo,goneRemote=new Set();
     if(full){pendingFull=false;pendingNames.clear();const lr=await driveCall({op:'list'});goneRemote=new Set(lr.deleted||[]);const rem=(lr.matters||[]).filter(m=>m&&!/^~/.test(m.name||''));const RM={};rem.forEach(m=>RM[m.name]=m);
       const locals=await BrowserStore.list();todo=[...new Set([...[...unsent].filter(n=>locals.includes(n)),...(proj&&proj.store===BrowserStore?[proj.name]:[]),...locals,...rem.map(m=>m.name)])].map(n=>[n,RM[n]]);lastFull=Date.now()}
-    else{const names=[...pendingNames];pendingNames.clear();todo=[];for(const n of names){const lr=await driveCall({op:'list',matter:n});(lr.deleted||[]).forEach(x=>goneRemote.add(x));const r=lr.matters||[];todo.push([n,r[0]||null])}}
+    else{const names=[...pendingNames].filter(n=>!/^~/.test(n));pendingNames.clear();todo=[];for(const n of names){const lr=await driveCall({op:'list',matter:n});(lr.deleted||[]).forEach(x=>goneRemote.add(x));const r=lr.matters||[];todo.push([n,r[0]||null])}}
     for(const [name,R] of todo){
       if(pd.matters.includes(name))continue;
       if(!R&&!(await BrowserStore.list()).includes(name))continue;
@@ -5275,7 +5298,8 @@ async function pollChanges(){
   if(Date.now()-lastFull>300000){requestSync(null,0);return}
   if(srvV<2){if(Date.now()-lastSync>60000)requestSync(null,0);return}
   pollBusy=true;try{const s=await driveCall({op:'state'},1);const marks=s.marks||{};const changed=[];
-    for(const [n,m] of Object.entries(marks)){const st=await getSt(n);if(st.mark!==m)changed.push(n)}
+    for(const [n,m] of Object.entries(marks)){if(/^~/.test(n))continue; /* the shared inbox is not a case */
+      const st=await getSt(n);if(st.mark!==m)changed.push(n)}
     for(const n of (s.deleted||[])){if((await BrowserStore.list()).includes(n))changed.push(n)}
     changed.forEach(n=>pendingNames.add(n));if(changed.length)requestSync(changed[0],0)}
   catch(e){}finally{pollBusy=false}
