@@ -938,7 +938,7 @@ html.paper .rcvbox{background:rgba(60,60,58,.35)}
 #penBtn{display:none!important}
 .app.reading .bar .brand,.app.reading #hlBtn,.app.reading #erBtn,.app.reading #gbChip,.app.reading #penBtn,.app.reading #drawBtn,.app.reading #typeBtn,.app.reading #sheetDel,.app.reading #sheetUndo,.app.reading #bfAddBtn,.app.reading .bar .tbseg,
 .app.reading #saveBtn,.app.reading #syncBtn,.app.reading #daybar,.app.reading #bkPill,
-.app.reading #addBtn,.app.reading #ngBtn,.app.reading #xoBtn,.app.reading #cmbBtn,.app.reading #rotBtn,.app.reading #pdelBtn,
+.app.reading #addBtn,.app.reading #ngBtn,.app.reading #xoBtn,.app.reading #cmbBtn,.app.reading #wdBtn,.app.reading #rotBtn,.app.reading #pdelBtn,
 .app.reading #cropBtn,.app.reading #spotBtn,.app.reading #addSheet,.app.reading .desk-tools,.app.reading .dxbtn,.app.reading #moreBtn,.app.reading #tbMore,.app.reading #dirBtn{display:none!important}
 /* keep the PDF and worksheet in the last grid row even when bars above are hidden */
 .app.reading .dtools>*,.app.reading .dtools .drow>*{flex-shrink:0}.app.reading .dtools .grp{flex-wrap:nowrap}
@@ -1122,6 +1122,7 @@ html.modern.paper .bar,html.modern.paper .dtools,html.modern.paper .sheetbar{bac
           <button class="btn" id="ngBtn" title="Generate notes from this PDF with Gemini or Claude: your default notes, or notes as you instruct"><span class="ngi" aria-hidden="true">✦</span><span class="bt"> Notes</span></button>
           <button class="btn" id="xoBtn" title="For whom you appear, and the orders of this case from Charpe Suite">⚖<span class="bt"> Case</span></button>
           <button class="btn" id="cmbBtn" title="Join this matter's PDFs (OA, reply, rejoinder…) into one PDF, in the order you choose">⧉<span class="bt"> Combine</span></button>
+          <button class="btn" id="wdBtn" title="Share this PDF as a Word file (WhatsApp, Gmail, Mail…)" aria-label="Share as Word file"><b aria-hidden="true" style="color:#185abd">W</b><span aria-hidden="true">⤴</span><span class="bt"> Share as Word</span></button>
           <input class="sr" type="file" id="pdfIn" multiple accept="application/pdf,.pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
           <input class="sr" type="file" id="appendIn" multiple accept="application/pdf,.pdf">
         </div>
@@ -1267,6 +1268,17 @@ html.modern.paper .bar,html.modern.paper .dtools,html.modern.paper .sheetbar{bac
   </div>
   <p id="shInfo" class="muted" style="font-size:13px;min-height:1.2em"></p>
   <div class="row end" style="gap:8px;flex-wrap:wrap"><button class="btn" data-close>Close</button><button class="btn" id="shSave">💾 Export (save to this device)</button><button class="btn primary" id="shGo">📤 Share — WhatsApp, Gmail, Mail…</button></div>
+</div></div>
+
+<!-- A Word file from a PDF, straight to the share sheet (Dec 2026) -->
+<div class="panel" id="wdPanel" hidden><div class="pc" role="dialog" aria-labelledby="wdTitle" style="width:min(560px,100%)">
+  <h2 id="wdTitle">Share as Word file</h2>
+  <div class="field"><label for="wdName">Name of the Word file</label><input type="text" id="wdName" maxlength="110" style="flex:none"></div>
+  <div class="row" style="gap:8px;align-items:center"><span>Pages</span><input type="number" id="wdFrom" min="1" style="width:80px" aria-label="From page"><span>to</span><input type="number" id="wdTo" min="1" style="width:80px" aria-label="To page"><span class="muted" id="wdTot"></span></div>
+  <label class="chk"><input type="checkbox" id="wdAll"> <span>Read every page with Gemini. Better for complicated tables; uses your Gemini balance.</span></label>
+  <p class="muted" id="wdHow" style="margin:0;font-size:12.5px"></p>
+  <p id="wdMsg" aria-live="polite" style="margin:0;font-weight:600;min-height:1.3em"></p>
+  <div class="row end" style="gap:8px;flex-wrap:wrap"><button class="btn" data-close>Close</button><button class="btn" id="wdKeep" hidden>＋ Keep in this matter</button><button class="btn" id="wdSave" hidden>💾 Save</button><button class="btn primary" id="wdGo">Make and share</button></div>
 </div></div>
 
 <!-- Export -->
@@ -2290,6 +2302,7 @@ function caseMenu(btn){
   if(!popMenuEl.hidden&&popMenuEl.dataset.for==='case'){popMenuEl.hidden=true;return}
   const curId=(V()&&V().doc)||active;
   const items=P.docs.map((d,i)=>({label:(d.id===curId?'● ':'')+(i+1)+'. '+(isWordDoc(d)?'W · ':'')+d.title,hint:d.id===curId?'Open now':'',side:docDel(d),run:()=>{showPane('doc');if(d.id!==V().doc)viewShow(V(),d.id)}}));
+  {const c=docById(curId);if(c)items.push({label:'📤 Share the open PDF as a Word file…',hint:'',run:()=>window.shareWord(c)})}
   items.push({label:'＋ Add PDF…',hint:'',run:()=>$('#addBtn').click()});
   if(!scratch())items.push({label:'🔗 Connect a matter…',hint:'',run:openConnect});
   items.push({label:'▤ Open the Library',hint:'',run:openLibrary});
@@ -2298,6 +2311,7 @@ function caseMenu(btn){
 function docMenu(btn){
   if(!P||!P.docs.length)return;if(!popMenuEl.hidden&&popMenuEl.dataset.for==='docs'){popMenuEl.hidden=true;return}const curId=(V()&&V().doc)||active;const shown=new Set(views.map(v=>v.doc));
   const items=P.docs.map((d,i)=>({label:(d.id===curId?'● ':(views.length>1&&shown.has(d.id)?'◦ ':''))+(i+1)+'. '+(isWordDoc(d)?'W · ':'')+d.title,hint:d.id===curId?'Open now':(views.length>1&&shown.has(d.id)?'Open in another view':''),side:docDel(d),run:()=>{if(d.id!==V().doc)viewShow(V(),d.id)}}));
+  {const c=docById(curId);if(c)items.push({label:'📤 Share as Word file…',hint:isWordDoc(c)?'Sends this Word file':'Makes a Word file from the open PDF and shares it',run:()=>window.shareWord(c)})}
   items.push({label:'＋ Add PDF…',hint:'Add another PDF to this matter',run:()=>$('#addBtn').click()});
   const tab=btn.closest&&btn.closest('.dtab');if(tab)items.push({label:'✎ Rename this PDF…',hint:'Change the name shown here',run:()=>renameTab(tab)});
   popMenu(btn,items);popMenuEl.dataset.for='docs';
@@ -2814,7 +2828,7 @@ function tapHint(mouse){clearTimeout(tapHintT);tapHintT=setTimeout(()=>{if(Date.
   toast(mouse?'Double-click on the worksheet to type there.':'Press and hold on the worksheet to type there. A quick tap is ignored.')},380)}
 
 /* ================= problem recorder: a short diary of recent actions, kept on this device only ================= */
-const APPV='2026-12-26a';
+const APPV='2026-12-26b';
 let crumbs=[];try{crumbs=JSON.parse(localStorage.getItem('xdesk:log')||'[]')}catch(e){crumbs=[]}
 function crumb(m){try{crumbs.push([Date.now(),String(m).slice(0,160)]);if(crumbs.length>90)crumbs=crumbs.slice(-90);localStorage.setItem('xdesk:log',JSON.stringify(crumbs))}catch(e){}}
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
@@ -8281,7 +8295,7 @@ function noNotes(html){if(!html||!/notes?|to (check|confirm|verify)/i.test(html)
   return d.innerHTML}
 function docxBlob(st){
   const mg=marginsOf(st.margins),tw=v=>Math.round(v*1440);
-  const st2={html:noNotes(st.html||''),font:st.font||cfg.font,size:+st.size||cfg.size,line:+st.line||cfg.line,textW:11906-tw(mg.left)-tw(mg.right)};
+  const st2={html:st.raw?st.html||'':noNotes(st.html||''),font:st.font||cfg.font,size:+st.size||cfg.size,line:+st.line||cfg.line,textW:11906-tw(mg.left)-tw(mg.right)};
   const W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
   const body=docxBody(st2);const f=xe(st2.font),sz=Math.round(st2.size*2);
   const doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document '+W+'><w:body>'+body+
@@ -8308,6 +8322,178 @@ async function writeDocx(m,st,quiet){ /* into the PC folder, under the name give
   if(!fn){const base=fileSafe(m.name);fn=base+'.docx';let k=2;while(await dExists('Documents/'+fn)&&k<100)fn=base+' ('+(k++)+').docx';m.docFile=fn;await saveMeta(m,true)}
   return (await dWrite('Documents/'+fn,docxBlob(st)))?'Documents\\'+fn:''}
 function downloadDocx(m,st){const b=docxBlob(st);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fileSafe(m.name)+'.docx';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+
+/* ================= A Word file from a PDF (Dec 2026) =================
+   Typed pages: their own text is taken from the PDF, word for word, nothing leaves the device.
+   Scanned pages (also those with an OCR layer under the picture) and old non-Unicode Marathi fonts are read by
+   Gemini, or by the OCR engine on this device when there is no Gemini key. The PDF itself is never changed. */
+(()=>{
+  const OLD=/kruti|devlys|shivaji|dvb|dv_|akruti|shree-?(dev|lipi)|\baps|walkman|chanakya|mangal-?old|kiran/i;
+  const NUM=/^\(?(\d{1,3}(\.\d{1,3})*|[A-Za-z]|[ivxl]{1,5})[.)]{0,2}$/,NUM1=/^\(?(\d{1,3}(\.\d{1,3})*|[A-Z]|[ivxl]{1,5})[.)]\s/;
+  const med=a=>{if(!a.length)return 0;const b=[...a].sort((x,y)=>x-y);return b[b.length>>1]};
+  const mode=(a,q)=>{const m=new Map();a.forEach(([v,w])=>{const k=Math.round(v/q)*q;m.set(k,(m.get(k)||0)+w)});let k=null,b=-1;m.forEach((w,v)=>{if(w>b){b=w;k=v}});return k};
+  /* one page: is it a scan, and its lines of text */
+  async function readPage(pg,rot){
+    const vp=pg.getViewport({scale:1,rotation:(pg.rotate+(rot||0))%360}),O=pdfjsLib.OPS,tc=await pg.getTextContent();
+    const chars=tc.items.reduce((a,t)=>a+(t.str||'').replace(/\s/g,'').length,0);
+    if(chars<15)return {scan:true,chars};
+    /* Marathi/Hindi copied out of a PDF often has broken or misplaced letters: read the page instead */
+    if((tc.items.map(t=>t.str).join('').match(/[\u0900-\u097F]/g)||[]).length>chars*.15)return {scan:true,chars};
+    const ol=await pg.getOperatorList(),mul=pdfjsLib.Util.transform;let m=[1,0,0,1,0,0],st=[],img=0,hid=0,shown=0,inv=false,rules=0;
+    ol.fnArray.forEach((f,i)=>{const a=ol.argsArray[i];
+      if(f===O.save)st.push([m,inv]);else if(f===O.restore){const x=st.pop();if(x){m=x[0];inv=x[1]}}
+      else if(f===O.transform)m=mul(m,a);
+      else if(f===O.paintFormXObjectBegin){st.push([m,inv]);if(a&&a[0])m=mul(m,a[0])}else if(f===O.paintFormXObjectEnd){const x=st.pop();if(x){m=x[0];inv=x[1]}}
+      else if(f===O.setTextRenderingMode)inv=a[0]===3;
+      else if(f===O.showText||f===O.nextLineShowText){if(inv)hid++;else shown++}
+      else if(f===O.constructPath)rules+=(a[0]||[]).length;
+      else if(f===O.paintImageXObject||f===O.paintInlineImageXObject||f===O.paintJpegXObject||f===O.paintImageMaskXObject)img=Math.max(img,Math.abs(m[0]*m[3]-m[1]*m[2]))});
+    const area=(pg.view[2]-pg.view[0])*(pg.view[3]-pg.view[1])||1;
+    if(img/area>.55||hid>shown)return {scan:true,chars};
+    const fonts={},font=n=>{if(fonts[n])return fonts[n];let nm='';try{const o=pg.commonObjs.get(n);nm=o&&o.name||''}catch(e){}
+      return fonts[n]={nm,b:/bold|black|heavy|demi/i.test(nm),i:/italic|oblique/i.test(nm)}};
+    let old=0;const its=[];
+    for(const t of tc.items){if(!t.str)continue;const q=mul(vp.transform,t.transform),h=Math.hypot(q[2],q[3]);if(!h)continue;const f=font(t.fontName);
+      if(OLD.test(f.nm))old+=t.str.length;if(Math.abs(q[1])>Math.abs(q[0])*.2)continue; /* text running up the margin */
+      if(!t.str.trim())continue;its.push({s:t.str,x:q[4],y:q[5],w:t.width,h,f})}
+    if(old>chars*.2)return {scan:true,chars};
+    its.sort((a,b)=>a.y-b.y||a.x-b.x);const L=[];
+    for(const t of its){const l=L.find(l=>Math.abs(l.y-t.y)<Math.min(l.h,t.h)*.45);if(l){l.t.push(t);l.h=Math.max(l.h,t.h)}else L.push({y:t.y,h:t.h,t:[t]})}
+    L.sort((a,b)=>a.y-b.y);
+    for(const l of L){l.t.sort((a,b)=>a.x-b.x);l.g=[];let g=null,e=0;
+      for(const t of l.t){const gap=t.x-e;
+        if(!g||gap>l.h*1.8){g={x:t.x,r:[]};l.g.push(g)}else if(gap>l.h*.16&&!/\s$/.test(g.r[g.r.length-1].s)&&!/^\s/.test(t.s))g.r.push({s:' ',f:g.r[g.r.length-1].f,h:t.h});
+        g.r.push({s:t.s,f:t.f,h:t.h});e=Math.max(g===l.g[l.g.length-1]&&g.r.length>1?e:0,t.x+t.w);g.e=e}
+      l.x=l.g[0].x;l.e=e;l.s=l.g.map(g=>g.r.map(r=>r.s).join('').trim()).join('\t')}
+    return {scan:false,L,W:vp.width,H:vp.height,rules,fam:its.map(t=>[t.f.nm,t.s.length])};
+  }
+  function runs(g,size){let o='';for(const r of g.r){let x=xe(r.s);if(r.f.i)x='<i>'+x+'</i>';if(r.f.b)x='<b>'+x+'</b>';
+      if(r.s.trim()&&Math.abs(r.h-size)>1.2)x='<span style="font-size:'+Math.round(r.h*2)/2+'pt">'+x+'</span>';o+=x}
+    return o.replace(/<\/b>(\s*)<b>/g,'$1').replace(/<\/i>(\s*)<i>/g,'$1')}
+  const line=(l,size)=>l.g.map(g=>runs(g,size)).join('\t');
+  /* lines of one page → paragraphs and tables. G: what is common to the whole document */
+  function pageHtml(p,G){
+    const L=p.L.filter(l=>!(/^[-–—\s]*(page\s*)?\d{1,4}(\s*(of|\/)\s*\d{1,4})?[-–—\s]*$/i.test(l.s)&&(l.y<p.H*.09||l.y>p.H*.93)));
+    const S=G.size,x0=G.x0,x1=G.x1,W=Math.max(60,x1-x0),out=[];let cur=null;
+    const flush=()=>{if(cur){out.push(cur);cur=null}};
+    const near=(a,b)=>Math.abs(a-b)<S*1.1,numd=l=>l.g.length===2&&NUM.test(l.g[0].r.map(r=>r.s).join('').trim());
+    const mid=l=>{const a=l.x-x0,b=x1-l.e;return (a>W*.08&&b>W*.08&&Math.abs(a-b)<W*.07)||(a>W*.02&&b>W*.02&&Math.abs(a-b)<S*1.3)};
+    const tabular=l=>l&&l.g.length>1&&!numd(l)&&!(l.g.length===2&&mid(l));
+    for(let i=0;i<L.length;i++){const l=L[i];
+      /* a table, or side-by-side blocks such as the parties or the signatures */
+      if(tabular(l)){let j=i+1,k=0;const cand=[l];
+        for(;j<L.length;j++){const n=L[j];if(n.y-L[j-1].y>G.lead*2.6+S)break;
+          if(n.g.length===1&&near(n.x,x0)&&n.e-n.x>W*.62)break;if(!tabular(n)&&++k>12)break;if(tabular(n))k=0;cand.push(n)}
+        while(cand.length&&!tabular(cand[cand.length-1])&&!cand[cand.length-1].g.some(g=>cand.some(c=>tabular(c)&&c.g.some((q,z)=>z>0&&near(q.x,g.x)))))cand.pop();
+        const st=[];cand.forEach(c=>c.g.forEach(g=>{const c0=st.find(z=>near(z.x,g.x));if(c0){c0.n++;c0.x=Math.min(c0.x,g.x)}else st.push({x:g.x,n:1})}));
+        const tl=cand.filter(tabular).length,cols=st.filter(c=>c.n>1||tl===1).map(c=>c.x).sort((a,b)=>a-b);
+        if((tl>1||(l.g.length>2&&p.rules>=4))&&cols.length>1){flush();const rows=[];
+          for(const c of cand){const cells=cols.map(()=>null);c.g.forEach(g=>{let q=0;cols.forEach((x,z)=>{if(g.x>=x-S*1.1)q=z});cells[q]=(cells[q]?cells[q]+' ':'')+runs(g,S)});
+            const last=rows[rows.length-1],gap=last?c.y-last.y:0;
+            if(last&&!cells[0]&&gap<(p.rules>=6?G.lead*1.7+2:S*1.9)){cells.forEach((t,z)=>{if(t)last.c[z]=(last.c[z]?last.c[z]+(p.rules>=6?' ':'<br>'):'')+t});last.y=c.y}else rows.push({c:cells,y:c.y})}
+          out.push({k:'t',n:cols.length,nb:p.rules<4,h:'<table style="line-height:1.15"'+(p.rules>=4?'':' data-nb="1"')+'>'+rows.map(r=>'<tr>'+r.c.map(t=>'<td>'+(t||'')+'</td>').join('')+'</tr>').join('')+'</table>'});
+          i+=cand.length-1;continue}}
+      const li=l.x-x0,ri=x1-l.e,prev=i?L[i-1]:null,gap=prev?l.y-prev.y:0;
+      const al=mid(l)?'center':li>W*.42&&ri<W*.06?'right':'';
+      const num=numd(l)||NUM1.test(l.s),big=cur&&gap>G.lead*1.38+1;
+      const h=line(l,S);
+      const same=cur&&cur.k==='p'&&cur.al===al&&!big&&!num;
+      if(same&&al){cur.h+='<br>'+h;cur.gap=gap}
+      else if(same&&cur.full&&(li<S*1.2||li<=cur.li+S)){cur.h=/[A-Za-z]-$/.test(cur.txt)&&/^[a-z]/.test(l.s)?cur.h.replace(/-((?:<\/\w+>)*)$/,'$1')+h:cur.h+(/\s$/.test(cur.txt)?'':' ')+h;cur.li=Math.max(cur.li,li)}
+      else if(same&&!cur.full&&near(l.x,cur.x)&&!al){cur.h+='<br>'+h;cur.br=true;cur.gap=gap}
+      else{flush();cur={k:'p',al,h,li,x:l.x,ind:!al&&li>S*1.6&&!num?li:0}}
+      if(cur){cur.x=l.x;cur.full=!al&&ri<W*.13;cur.txt=l.s}}
+    flush();return out}
+  function toHtml(blocks,S){return blocks.map(b=>{if(b.k!=='p')return b.h;const st=[];
+      if(b.al)st.push('text-align:'+b.al);else if(b.br)st.push('text-align:left');
+      if(b.ind)st.push(b.li>b.ind-2&&b.br?'margin-left:'+Math.round(b.ind/.75)+'px':'text-indent:'+Math.round(b.ind/.75)+'px');
+      if(b.gap)st.push('line-height:'+Math.max(1,Math.min(2.2,Math.round(b.gap/S/1.15*20)/20)));
+      return '<p'+(st.length?' style="'+st.join(';')+'"':'')+'>'+b.h+'</p>'}).join('\n')}
+  const FAM=[[/georgia/i,'Georgia'],[/times|tinos|nimbusrom|liberationserif/i,'Times New Roman'],[/bookman/i,'Bookman Old Style'],[/trebuc/i,'Trebuchet MS'],[/calibri|carlito/i,'Calibri'],[/arial|helvet|liberationsans/i,'Arial'],[/cambria|caladea/i,'Cambria'],[/garamond/i,'Garamond'],[/verdana/i,'Verdana'],[/mangal/i,'Mangal'],[/kokila/i,'Kokila'],[/nirmala/i,'Nirmala UI']];
+  /* the whole job → {st (for docxBlob), typed, read} */
+  async function convert(d,name,from,to,all,ctl,say){
+    const bytes=new Uint8Array(await proj.store.readFile(proj.name,d.file)),rot=d.rot||{},gem=hasKey();
+    const stop=()=>{if(ctl.cancel)throw gErr(null,null,ctl)};
+    const pdf=await pdfjsLib.getDocument({data:bytes.slice()}).promise,N=to-from+1,pages=[];let src=null,worker=null;
+    try{
+      for(let n=from;n<=to;n++){stop();say('Looking at page '+n+' of '+to+'…');const pg=await pdf.getPage(n);
+        const p=all&&gem?{scan:true}:await readPage(pg,rot[n]);p.n=n;pages.push(p);pg.cleanup()}
+      const T=pages.filter(p=>!p.scan),SC=pages.filter(p=>p.scan);
+      let G=null,fam=null;
+      if(T.length){const ls=T.flatMap(p=>p.L),lead=[],big=ls.filter(l=>l.e-l.x>150);
+        const size=mode(ls.map(l=>[l.h,l.s.length]),.5)||12;
+        T.forEach(p=>p.L.forEach((l,i)=>{if(i){const g=l.y-p.L[i-1].y;if(g>size*.8&&g<size*3.2)lead.push(g)}}));
+        const u=big.length?big:ls,xs=u.map(l=>l.x).sort((a,b)=>a-b),es=u.map(l=>l.e).sort((a,b)=>a-b);
+        const xE=es[Math.floor(es.length*.93)],cont=[];T.forEach(p=>p.L.forEach((l,i)=>{const q=p.L[i-1];if(q&&q.g.length===1&&l.g.length===1&&xE-q.e<size*3&&q.e-q.x>(xE-xs[0])*.8){const g=l.y-q.y;if(g>size*.8&&g<size*3.2)cont.push(g)}}));
+        lead.sort((a,b)=>a-b);
+        G={size,lead:med(cont)||lead[Math.floor(lead.length*.3)]||size*1.2,x0:mode(u.map(l=>[l.x,1]),2)||xs[0],x1:es[Math.floor(es.length*.93)]};
+        if(xs[Math.floor(xs.length*.1)]<G.x0-size)G.x0=xs[Math.floor(xs.length*.1)];
+        const c={};T.forEach(p=>p.fam.forEach(([n,w])=>{const f=FAM.find(f=>f[0].test(n));if(f)c[f[1]]=(c[f[1]]||0)+w}));fam=Object.entries(c).sort((a,b)=>b[1]-a[1])[0]}
+      T.forEach(p=>{p.b=pageHtml(p,G)});
+      /* scanned pages, in runs of up to 5 */
+      const groups=[];SC.forEach(p=>{const g=groups[groups.length-1];if(g&&g[g.length-1].n===p.n-1&&g.length<5)g.push(p);else groups.push([p])});let done=0;
+      if(SC.length&&gem){if(!window.PDFLib)throw new Error('The PDF tools did not load; check the internet and reload.');
+        src=await PDFLib.PDFDocument.load(bytes,{ignoreEncryption:true});
+        const cut=async g=>{const o=await PDFLib.PDFDocument.create(),c=await o.copyPages(src,g.map(p=>p.n-1));c.forEach((x,i)=>{const a=rot[g[i].n];if(a)x.setRotation(PDFLib.degrees((x.getRotation().angle+a)%360));o.addPage(x)});return new Blob([await o.save()],{type:'application/pdf'})};
+        const ask=async g=>{stop();const b=await cut(g);
+          if(b.size>14e6){if(g.length>1){for(const p of g)await ask([p]);return}if(b.size>18e6)throw new Error('Page '+g[0].n+' is too large to send. Compress this PDF first')}
+          const lab='Gemini is reading page'+(g.length>1?'s '+g[0].n+'–'+g[g.length-1].n:' '+g[0].n)+' ('+(done+1)+' of '+SC.length+')…';say(lab);
+          const h=await gText(cfg.docModel||cfg.model,[{inline_data:{mime_type:'application/pdf',data:await b64(b)}},{text:docPrompt({task:'type'},g[0].n,g[g.length-1].n,pdf.numPages)}],{ctl});
+          g[0].b=[{k:'h',h:clean(h)}];g.slice(1).forEach(p=>p.b=[]);done+=g.length};
+        for(const g of groups)await ask(g)}
+      else if(SC.length){say('Preparing the OCR engine (first time: about 15 MB)…');await loadTess();worker=await Tesseract.createWorker(['eng','mar'],1,{logger:()=>{}});
+        for(const p of SC){stop();say('Reading page '+p.n+' ('+(++done)+' of '+SC.length+')…');const pg=await pdf.getPage(p.n),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:Math.min(3,Math.sqrt(9e6/Math.max(1,v0.width*v0.height))),rotation:(pg.rotate+(rot[p.n]||0))%360}),cv=document.createElement('canvas');
+          cv.width=Math.ceil(v.width);cv.height=Math.ceil(v.height);const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);await pg.render({canvasContext:cx,viewport:v}).promise;
+          const {data}=await worker.recognize(cv);cv.width=cv.height=0;pg.cleanup();
+          p.b=((data.paragraphs&&data.paragraphs.length?data.paragraphs.map(x=>x.text):String(data.text||'').split(/\n\s*\n/))).map(t=>t.replace(/\s*\n\s*/g,' ').trim()).filter(Boolean).map(t=>({k:'p',al:'',h:xe(t),txt:t}))}}
+      stop();
+      /* a paragraph running over the page end is joined again */
+      const all1=[];for(const p of pages)(p.b||[]).forEach((b,i)=>{const a=all1[all1.length-1];
+        if(i===0&&a&&a.k==='p'&&b.k==='p'&&!a.al&&!b.al&&!a.br&&a.full&&!/[.:;?!।]["”’')]*\s*$/.test(a.txt)&&!NUM1.test((b.h||'').replace(/<[^>]+>/g,'').replace('\t',' '))&&!b.ind){a.h+=' '+b.h;a.txt=b.txt;a.full=b.full;a.br=b.br}
+        else if(i===0&&a&&a.k==='t'&&b.k==='t'&&a.n===b.n&&a.nb===b.nb)a.h=a.h.replace(/<\/table>$/,'')+b.h.replace(/^<table[^>]*>/,''); /* a table running on to the next page */
+        else all1.push(b)});
+      const html=toHtml(all1,G?G.size:12);if(!html.replace(/<[^>]+>/g,'').trim())throw new Error('No text could be read on these pages.');
+      const f=v=>Math.max(.6,Math.min(2.5,v)).toFixed(2),A=8.27;let st;
+      if(G&&T.length>=SC.length){const p=T[0],top=med(T.map(p=>p.L[0]?p.L[0].y-p.L[0].h:72));
+        st={font:fam?fam[0]:cfg.font,size:Math.max(9,Math.min(16,G.size)),line:Math.max(1,Math.min(2.2,Math.round(G.lead/G.size/1.15*20)/20)),margins:'left '+f(G.x0/p.W*A)+'in; right '+f((p.W-G.x1)/p.W*A)+'in; top '+f(top/p.H*11.69)+'in; bottom 1in'}}
+      else st={font:cfg.font,size:cfg.size,line:cfg.line};
+      st.html=html;st.raw=true;return {st,typed:T.length,read:SC.length,gem};
+    }finally{try{pdf.destroy()}catch(e){}if(worker)try{await worker.terminate()}catch(e){}}
+  }
+  const TYPE='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  let D=null,F=null,ctl=null,N=0;
+  async function send(f){
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:f.name});toast('Shared.');return}
+      catch(e){if(e&&e.name==='AbortError')return;if(e&&e.name==='NotAllowedError'){toast('The Word file is ready. Press Share.');return}console.warn(e)}}
+    downloadBlob(f,f.name,TYPE);toast('This browser cannot open the share sheet. “'+f.name+'” is saved in Downloads; attach it from there.')}
+  const reset=()=>{if(ctl){ctl.cancel=true;try{ctl.ac&&ctl.ac.abort()}catch(e){}ctl=null}F=null;$('#wdMsg').textContent='';$('#wdMsg').style.color='';$('#wdGo').textContent='Make and share';$('#wdSave').hidden=$('#wdKeep').hidden=true;paint()};
+  const paint=()=>{$('#wdHow').textContent=$('#wdAll').checked?'These pages will be sent to Gemini.':'Typed English pages are copied word for word on this device. '+(hasKey()?'Scanned pages, and pages in Marathi or Hindi, are sent to Gemini to be read (uses your Gemini balance).':'Scanned pages, and pages in Marathi or Hindi, are read by the OCR engine on this device; add a Gemini key in Dictation settings for better results.')};
+  window.shareWord=async d=>{
+    if(!d||!proj){toast('Open a PDF first.');return}
+    if(isWordDoc(d)){try{const b=await proj.store.readFile(proj.name,d.file);await send(new File([b],fileSafe(d.title)+'.docx',{type:TYPE}))}catch(e){toast('Could not read that Word file.')}return}
+    D=d;reset();$('#wdName').value=d.title;$('#wdAll').checked=false;$('#wdAll').closest('label').hidden=!hasKey();N=0;$('#wdTot').textContent='';$('#wdFrom').value=1;$('#wdTo').value='';$('#wdGo').disabled=true;paint();openPanel('wdPanel');
+    try{const rt=await ensureRT(d);if(D!==d)return;N=rt.pdf.numPages;$('#wdTo').value=N;$('#wdFrom').max=$('#wdTo').max=N;$('#wdTot').textContent='of '+N;$('#wdGo').disabled=false}
+    catch(e){$('#wdMsg').textContent='This PDF could not be opened.'}};
+  $('#wdBtn').onclick=()=>window.shareWord(docById((V()&&V().doc)||active));
+  ['#wdFrom','#wdTo','#wdAll'].forEach(k=>$(k).addEventListener('change',reset));
+  $('#wdName').addEventListener('input',()=>{if(F)F=new File([F],fileSafe($('#wdName').value)+'.docx',{type:TYPE})});
+  $('#wdPanel').addEventListener('keydown',e=>{if(e.key!=='Escape')e.stopPropagation()});
+  new MutationObserver(()=>{if($('#wdPanel').hidden)reset()}).observe($('#wdPanel'),{attributes:true,attributeFilter:['hidden']});
+  $('#wdGo').onclick=async()=>{
+    if(F){send(F);return}if(ctl){reset();$('#wdMsg').textContent='Stopped.';return}
+    const a=Math.max(1,Math.min(N,parseInt($('#wdFrom').value,10)||1)),z=Math.max(a,Math.min(N,parseInt($('#wdTo').value,10)||N));$('#wdFrom').value=a;$('#wdTo').value=z;
+    const my=ctl={cancel:false},msg=$('#wdMsg'),say=t=>{if(ctl===my)msg.textContent=t};msg.style.color='';$('#wdGo').textContent='■ Stop';
+    try{const r=await convert(D,$('#wdName').value,a,z,$('#wdAll').checked,my,say);if(ctl!==my)return;
+      say('Making the Word file…');F=new File([docxBlob(r.st)],fileSafe($('#wdName').value||D.title)+'.docx',{type:TYPE});ctl=null;
+      msg.textContent='✓ Word file ready'+(r.read?'. '+r.read+' page'+(r.read===1?' was':'s were')+' read by '+(r.gem?'Gemini':'OCR')+': check '+(r.read===1?'it':'them')+' against the PDF.':'.');
+      $('#wdGo').textContent='📤 Share';$('#wdSave').hidden=$('#wdKeep').hidden=false;
+      /* straight to the share sheet while the first tap still counts; otherwise one more tap on Share */
+      if(navigator.canShare&&navigator.canShare({files:[F]})&&navigator.userActivation&&navigator.userActivation.isActive)send(F)}
+    catch(e){if(ctl!==my)return;ctl=null;console.warn('pdf to word',e);msg.style.color='var(--danger)';msg.textContent='Could not make the Word file: '+(e.message||e)+'.';$('#wdGo').textContent='Try again'}};
+  $('#wdSave').onclick=()=>{if(F){downloadBlob(F,F.name,TYPE);toast('Saved “'+F.name+'”.')}};
+  $('#wdKeep').onclick=async()=>{if(!F)return;const f=F;$('#wdPanel').hidden=true;await addPdfs([f])};
+  window.__pdfWord=convert;
+})();
 
 /* ---------- start-up: anything that was recording when the app closed is kept and offered back ---------- */
 (async()=>{
