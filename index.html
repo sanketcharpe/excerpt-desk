@@ -590,7 +590,7 @@ details.drive ol b{color:var(--ink)}
 .bar .btn.tb,.tbmore .btn{height:34px;padding:0 10px;border-radius:9px;gap:5px}
 .bar .ico{font-size:15px;line-height:1;display:inline-block;min-width:1em;text-align:center}
 .tbseg{display:inline-flex}.tbseg .btn{border-radius:0}.tbseg .btn:first-child{border-radius:9px 0 0 9px}.tbseg .btn:last-child{border-radius:0 9px 9px 0;border-left:0}
-#syncBtn{width:128px;max-width:128px;overflow:hidden;text-overflow:ellipsis;justify-content:flex-start;flex:none}
+#syncBtn{width:150px;max-width:150px;overflow:hidden;text-overflow:ellipsis;justify-content:flex-start;flex:none}
 #moreBtn[aria-expanded="true"]{background:color-mix(in srgb,var(--accent) 14%,var(--surface));border-color:var(--accent)}
 .tbmore{display:none;position:absolute;right:8px;top:calc(100% + 4px);z-index:70;flex-direction:column;gap:2px;padding:6px;min-width:200px;
   background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18)}
@@ -606,7 +606,7 @@ details.drive ol b{color:var(--ink)}
 .bar.wide .tbmore .btn{height:34px;font-size:inherit;width:auto;border-color:var(--line);background:var(--surface)}
 .bar.wide .tbmore .btn.primary{background:var(--accent);border-color:var(--accent)}
 @media (max-width:1250px){.bar .brand{display:none}}
-@media (max-width:1100px){.bar .btn.tb .bt{display:none}.bar .btn.tb{width:38px;padding:0;justify-content:center}.bar #syncBtn{width:104px;padding:0 8px;max-width:104px}}
+@media (max-width:1100px){.bar .btn.tb .bt{display:none}.bar .btn.tb{width:38px;padding:0;justify-content:center}.bar #syncBtn{width:138px;padding:0 6px;max-width:138px}}
 @media (max-width:700px){.bar{gap:5px;padding:5px 6px}.bar .btn.tb{width:34px}.dxbtn .dxt{display:none}}
 /* PDF tools: when the PDF pane is narrow (tablets, or a narrow split), icons only and tighter rows; nothing is hidden */
 .docwrap{container-type:inline-size;container-name:docpane}
@@ -968,7 +968,7 @@ html.modern .bar #drawBtn .bt,html.modern .bar #typeBtn .bt{display:inline}
 html.modern .bar .tbseg{background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:9px}
 html.modern .bar .tbseg .btn{border:0!important}
 html.modern .bar .gbchip,html.modern .bar .dxbtn{height:32px;border:0;border-radius:999px;background:color-mix(in srgb,var(--ink) 5%,transparent);font-size:12.5px}
-html.modern .bar #syncBtn{width:112px;max-width:112px;font-size:12.5px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+html.modern .bar #syncBtn{width:144px;max-width:144px;font-size:12.5px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
 html.modern #drawBtn[aria-pressed="true"],html.modern #typeBtn[aria-pressed="true"],html.modern .app.reading #readBtn{background:var(--accent)!important;color:var(--accent-ink)!important}
 /* the More items always stay in the More menu, so the bar keeps one short line */
 html.modern .bar.wide #moreBtn{display:inline-flex}
@@ -1363,11 +1363,20 @@ html.modern.paper .bar,html.modern.paper .dtools,html.modern.paper .sheetbar{bac
       <li>From then on notes, highlights, drawings, sheets and PDFs sync by themselves. The <b>☁</b> button shows when it last synced.</li>
     </ol>
   </details>
-  <div class="row"><h3 style="flex:1">Matters</h3><button class="btn" id="libDay" title="List the matters on board for a date, with their serial numbers; they show as a strip at the top">📅 Day list</button><button class="btn" id="libBoard" title="Read the day's board (cause list) and pin your matters from it automatically">📥 Upload board</button><button class="btn" id="libShin" title="Get the files sent from WhatsApp, Gmail or Files through the Excerpt Desk shortcut">📥 Shared files</button><button class="btn" id="libRcv" title="Add a PDF or photo you received (WhatsApp, e-mail, Files) to a matter">📎 Add a received file</button><input class="sr" type="file" id="rcvIn" multiple accept="application/pdf,.pdf,image/jpeg,image/png,.jpg,.jpeg,.png,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><button class="btn" id="libCz" title="Compress the PDFs already in your matters — all at one go, or only the matters and files you pick — at the same setting as Accept compressed">🗜 Compress PDFs</button><button class="btn primary" id="libNew">New matter</button></div>
+  <div class="row"><h3 style="flex:1">Matters</h3><button class="btn" id="libDay" title="List the matters on board for a date, with their serial numbers; they show as a strip at the top">📅 Day list</button><button class="btn" id="libBoard" title="Read the day's board (cause list) and pin your matters from it automatically">📥 Upload board</button><button class="btn" id="libShin" title="Get the files sent from WhatsApp, Gmail or Files through the Excerpt Desk shortcut">📥 Shared files</button><button class="btn" id="libRcv" title="Add a PDF or photo you received (WhatsApp, e-mail, Files) to a matter">📎 Add a received file</button><input class="sr" type="file" id="rcvIn" multiple accept="application/pdf,.pdf,image/jpeg,image/png,.jpg,.jpeg,.png,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><button class="btn" id="libSyn" hidden title="See whether every matter and PDF is in Google Drive, and what is still waiting">☁ Sync status</button><button class="btn" id="libCz" title="Compress the PDFs already in your matters — all at one go, or only the matters and files you pick — at the same setting as Accept compressed">🗜 Compress PDFs</button><button class="btn primary" id="libNew">New matter</button></div>
   <div class="libsearch"><input type="text" id="libQ" placeholder="Search by matter or PDF file name" aria-label="Search matters and PDF file names" autocomplete="off"></div>
   <ul class="plist" id="projList"></ul>
   <div class="libjump"><button class="btn" id="libUp" title="Back to the top" aria-label="Scroll to the top">▲</button><button class="btn" id="libDown" title="Scroll down" aria-label="Scroll down">▼</button></div>
   <div class="row end"><button class="btn" id="openSample">Open the sample</button><button class="btn" data-close>Close</button></div>
+</div></div>
+
+<!-- What is, and is not yet, in Google Drive (Dec 2026) -->
+<div class="panel" id="synPanel" hidden><div class="pc" role="dialog" aria-labelledby="synTitle">
+  <h2 id="synTitle">Google Drive sync status</h2>
+  <p id="synHead" aria-live="polite" style="margin:0;font-weight:600"></p>
+  <p class="muted" id="synNote" style="margin:0"></p>
+  <ul class="plist" id="synList"></ul>
+  <div class="row end"><button class="btn" id="synBack">Back to Library</button><button class="btn" id="synCheck">Check again</button><button class="btn primary" id="synGo">Sync now</button><button class="btn" data-close>Close</button></div>
 </div></div>
 
 <!-- PDF size: accept as it is, or compressed -->
@@ -5084,14 +5093,18 @@ const syncOn=()=>!!(syncCfg&&syncCfg.url&&syncCfg.key);
 async function loadSyncCfg(){try{syncCfg=(await idb.get('kv','sync:cfg'))||null}catch(e){syncCfg=null}updSyncBtn()}
 async function saveSyncCfg(){try{await idb.set('kv','sync:cfg',syncCfg)}catch(e){}srvV=0;updSyncBtn()}
 const hhmm=t=>new Date(t).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+/* short enough for the button: the time today, else the date */
+const syncAt=t=>new Date(t).toDateString()===new Date().toDateString()?hhmm(t):new Date(t).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+function markSynced(){lastSync=Date.now();try{localStorage.setItem('xdesk:lastSync',lastSync)}catch(e){}}
 function updSyncBtn(msg){const b=$('#syncBtn');b.hidden=!syncOn();if(b.hidden)return;if(msg!=null)syncMsg=msg;
   const bad=Object.keys(syncErrs).length;
   const pc=syncing&&syncMsg&&/(\d+)%/.exec(syncMsg);
   const us=typeof unsent!=='undefined'?unsent.size:0;
-  const txt=syncing?(pc?'☁ Syncing '+pc[1]+'%':'☁ Syncing…'):syncMsg==='☁ Offline'||syncMsg==='☁ Not synced'?(us?syncMsg+' · '+us+' to send':syncMsg):bad?'☁ ⚠ '+bad+' not synced':us?'☁ ⬆ '+us+' to send':('☁ '+(lastSync?'Synced '+hhmm(lastSync):'Sync'));
+  const txt=syncing?(pc?'☁ Syncing '+pc[1]+'%':'☁ Syncing…'):syncMsg==='☁ Offline'||syncMsg==='☁ Not synced'?(us?syncMsg+' · '+us+' to send':syncMsg):bad?'☁ ⚠ '+bad+' not synced':us?'☁ ⬆ '+us+' to send':lastSync?'✓ Synced '+syncAt(lastSync):'☁ Sync';
   if(b.textContent!==txt)b.textContent=txt;
   b.classList.toggle('warn',!syncing&&(!!bad||!!us));
   b.title=(syncing&&syncMsg?syncMsg.replace(/^☁ /,'')+'\n':'')+(bad?'Not synced: '+Object.entries(syncErrs).map(([n,e])=>n+' ('+e+')').join('; ')+'\n':'')+(us?'Not yet in Google Drive: '+[...unsent].join('; ')+'. Keep Excerpt Desk open and online until this clears; then your other devices can get it even if this one is switched off.\n':'')+(lastSync?'Last synced with Google Drive at '+new Date(lastSync).toLocaleString('en-IN')+'. Click to sync now.':'Sync with Google Drive now');
+  const lb=$('#libSyn');if(lb){lb.hidden=false;lb.textContent=bad?'☁ ⚠ '+bad+' not synced':us?'☁ ⬆ '+us+' to send':syncing?'☁ Syncing…':'☁ Sync status'}
   const i=$('#sInfo');if(i)i.textContent=lastSync?'Last synced '+new Date(lastSync).toLocaleString('en-IN')+(srvV?' · Google script version '+srvV:''):''}
 function b64FromBuf(buf){const u=buf instanceof Uint8Array?buf:new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
 function bufFromB64(b){const s=atob(b);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
@@ -5115,8 +5128,15 @@ const isOpenLocal=n=>proj&&proj.store===BrowserStore&&proj.name===n;
    and shown on the sync button, so you can see when it is safe to switch this device off. */
 let unsent=new Set();try{unsent=new Set(JSON.parse(localStorage.getItem('xdesk:unsent')||'[]'))}catch(e){}
 function unsentSave(){try{localStorage.setItem('xdesk:unsent',JSON.stringify([...unsent]))}catch(e){}try{updSyncBtn()}catch(e){}}
-function unsentAdd(n){if(!n||unsent.has(n))return;unsent.add(n);unsentSave()}
+const unsentGen={};
+function unsentAdd(n){if(!n)return;unsentGen[n]=(unsentGen[n]||0)+1;if(unsent.has(n))return;unsent.add(n);unsentSave()}
 function unsentDel(n){if(unsent.delete(n))unsentSave()}
+/* every change to a matter on this device — a new matter, a PDF added, a rename — is queued for Google Drive at once,
+   whichever screen it came from. What the sync itself brings in (syncOwn) is not queued again. */
+let ownWrite=false;const syncOwn=fn=>{ownWrite=true;try{return fn()}finally{ownWrite=false}};
+['create','writeJson','writeFile','delFile','rename'].forEach(op=>{const orig=BrowserStore[op];
+  BrowserStore[op]=async function(...a){const own=ownWrite;ownWrite=false;const r=await orig.apply(BrowserStore,a);
+    if(!own&&syncOn()){const n=op==='rename'?a[1]:a[0];if(!/^~/.test(n)){unsentAdd(n);requestSync(n,1800)}}return r}});
 const CH=2621440; /* 2.5 MB pieces */
 
 /* ---- three-way merge: keeps changes made on both devices, item by item ---- */
@@ -5160,7 +5180,7 @@ async function pullFile(name,rf){
   if(srvV>=2){data=new Uint8Array(rf.size);for(let off=0;off<rf.size;off+=CH){updSyncBtn('☁ Getting '+rf.name.slice(0,20)+'… '+Math.round(off/rf.size*100)+'%');
       const d=await driveCall({op:'readChunk',id:rf.id,start:off,len:Math.min(CH,rf.size-off)});const u=bufFromB64(d.b64);data.set(u.subarray(0,Math.min(u.length,rf.size-off)),off)}}
   else{if(rf.size>8e6)throw new Error(rf.name+' is large; update the Google script to version 2');updSyncBtn('☁ Getting '+rf.name.slice(0,24)+'…');data=bufFromB64((await driveCall({op:'readFile',id:rf.id})).b64)}
-  await BrowserStore.writeFile(name,rf.name,data);
+  await syncOwn(()=>BrowserStore.writeFile(name,rf.name,data));
 }
 async function pushFile(name,f){
   const buf=await BrowserStore.readFile(name,f),size=buf.byteLength;crumb('sending a PDF · '+Math.round(size/1024)+' KB');
@@ -5180,20 +5200,23 @@ async function syncFiles(name,R,st,M){
   const del=new Set(((M&&M.deletedFiles)||[]).map(f=>String(f).toLowerCase()));
   let loc=await localFiles(name),rem=(R&&R.files)||[];st.files=st.files||{};if(rem.some(x=>isWordName(x.name)))sawDocx();
   /* PDFs deleted on either device: remove them here and in Drive, never fetch them again */
-  for(const l of loc.filter(x=>del.has(x.name.toLowerCase()))){try{await BrowserStore.delFile(name,l.name)}catch(e){}if(isOpenLocal(name)){const d=P.docs.find(x=>x.file===l.name);if(d)dropRT(d.id)}delete st.files[l.name.toLowerCase()]}
+  for(const l of loc.filter(x=>del.has(x.name.toLowerCase()))){try{await syncOwn(()=>BrowserStore.delFile(name,l.name))}catch(e){}if(isOpenLocal(name)){const d=P.docs.find(x=>x.file===l.name);if(d)dropRT(d.id)}delete st.files[l.name.toLowerCase()]}
   for(const rf of rem.filter(x=>del.has(x.name.toLowerCase()))){if(srvV>=2){try{const r=await driveCall({op:'trash',matter:name,name:rf.name});if(r.mark)st.mark=r.mark}catch(e){console.warn(e)}}}
   loc=loc.filter(x=>!del.has(x.name.toLowerCase()));rem=rem.filter(x=>!del.has(x.name.toLowerCase()));
   const L={},RM={};loc.forEach(x=>L[x.name.toLowerCase()]=x);rem.forEach(x=>RM[x.name.toLowerCase()]=x);
   let got=[],sent=0;
-  for(const rf of rem){const k=rf.name.toLowerCase(),s=st.files[k],l=L[k];
-    const need=!l||(s&&rf.modified!==s.rmod&&l.size===s.lsize);
-    if(need){await pullFile(name,rf);st.files[k]={lsize:rf.size,rmod:rf.modified};await setSt(name,st);got.push(rf.name)}
-    else if(!s&&l&&l.size===rf.size)st.files[k]={lsize:l.size,rmod:rf.modified}}
+  /* Dec 2026: your files go up before anything comes down, so this device can be switched off sooner;
+     a PDF that fails is reported and tried again, and the other PDFs still go through */
+  const just=new Set(),bad=[];const failed=(n,e)=>{console.warn('sync file',name,n,e);if(/no connection|too long to answer|sync key/.test(e.message||''))throw e;bad.push(n+': '+(e.message||e))};
   for(const l of loc){const k=l.name.toLowerCase(),s=st.files[k],rf=RM[k];
     if(!docxOK()&&isWordName(l.name)&&s&&s.tried&&!rf){wordSrvTip();continue}  /* sent once and still not listed: the script cannot list Word files yet; do not send it again and again */
     const need=!rf||(s&&l.size!==s.lsize&&(!rf||rf.modified===s.rmod))||(!s&&rf&&l.size!==rf.size);
-    if(need){const r=await pushFile(name,l.name);st.files[k]={lsize:l.size,rmod:r&&r.modified};if(!docxOK()&&isWordName(l.name))st.files[k].tried=1;if(r&&r.mark)st.mark=r.mark;await setSt(name,st);sent++}}
-  return {got,sent};
+    if(need){try{const r=await pushFile(name,l.name);st.files[k]={lsize:l.size,rmod:r&&r.modified};if(!docxOK()&&isWordName(l.name))st.files[k].tried=1;if(r&&r.mark)st.mark=r.mark;await setSt(name,st);sent++;just.add(k)}catch(e){failed(l.name,e)}}}
+  for(const rf of rem){const k=rf.name.toLowerCase(),s=st.files[k],l=L[k];if(just.has(k))continue;
+    const need=!l||(s&&rf.modified!==s.rmod&&l.size===s.lsize);
+    if(need){try{await pullFile(name,rf);st.files[k]={lsize:rf.size,rmod:rf.modified};await setSt(name,st);got.push(rf.name)}catch(e){failed(rf.name,e)}}
+    else if(!s&&l&&l.size===rf.size)st.files[k]={lsize:l.size,rmod:rf.modified}}
+  return {got,sent,bad};
 }
 
 /* ---- one matter ---- */
@@ -5215,10 +5238,11 @@ async function syncMatter(name,R,quiet,goneRemote){
     if(!L||stableWs(L)===stableWs(base)){await BrowserStore.delMatter(name);if(open){saveT=null;await openUntitled(true)}toast('"'+name+'" was deleted on your other device, so it was deleted here too.');return {pulled:true}}
   }
   if(open&&saveT)await saveNow(true);
-  const seq=editSeq;let L=null;try{L=open?serial():await BrowserStore.readJson(name)}catch(e){}
+  const seq=editSeq,gen=unsentGen[name]||0;let L=null;try{L=open?serial():await BrowserStore.readJson(name)}catch(e){}
   const rws=R&&R.ws;let J=null;
   if(rws&&(!base||rws.modified!==st.wsModified)){const t=await driveCall({op:'readText',id:rws.id});J=JSON.parse(t.text)}
   let M=null,res={pulled:false,pushed:false};
+  if(!L&&!J&&base)return res; /* renamed on this device: the copy under its old name in Drive is not fetched again */
   if(L&&J)M=merge3(base,L,J);else if(J)M=J;else if(L)M=L;
   if(M){
     const Ms=stableWs(M),remoteS=J?stableWs(J):(rws&&base?stableWs(base):null),needLocal=!L||stableWs(L)!==Ms;
@@ -5236,7 +5260,7 @@ async function syncMatter(name,R,quiet,goneRemote){
       if(w.conflict){requestSync(name,300);return res}wsMod=w.modified;mark=w.mark||mark;res.pushed=true}
     if(needLocal){
       if(open&&(editSeq!==seq||busyHere())){requestSync(name,1500);return res} /* you typed meanwhile: merge again in a moment */
-      await BrowserStore.writeJson(name,M);if(open){applyRemote(M);res.applied=true}res.pulled=true}
+      await syncOwn(()=>BrowserStore.writeJson(name,M));if(open){applyRemote(M);res.applied=true}res.pulled=true}
     await setBase(name,JSON.stringify(M));st.wsModified=wsMod;st.mark=mark;await setSt(name,st);
   }
   const f=await syncFiles(name,R,st,M||L);
@@ -5245,7 +5269,8 @@ async function syncMatter(name,R,quiet,goneRemote){
       if(add.length&&!busyHere()){add.forEach(g=>P.docs.push({id:uid(),file:g,title:stripExt(g)}));touch({hist:false});renderTabs()}}}
     f.got.forEach(g=>{const d=P.docs.find(x=>x.file===g);if(d){dropRT(d.id);views.forEach(v=>{if(v.doc===d.id||!v.doc){v.doc=null;viewShow(v,d.id,{record:false})}})}})}}
   if(f.sent)res.pushed=true;
-  st.ok=Date.now();delete st.err;await setSt(name,st);delete syncErrs[name];if(!(open&&saveT))unsentDel(name);if(proj&&proj.name===name&&proj.store===BrowserStore){curSyncOk=st.ok;try{const u=await BrowserStore.updated(name);if(u>(proj.savedAt||0))proj.savedAt=u}catch(e){}if(!saveT)setStatus(savedLabel());else updateMeta()}
+  if(f.bad.length)throw new Error(f.bad.join(', '));
+  st.ok=Date.now();delete st.err;await setSt(name,st);delete syncErrs[name];if(!(open&&saveT)&&(unsentGen[name]||0)===gen)unsentDel(name);if(proj&&proj.name===name&&proj.store===BrowserStore){curSyncOk=st.ok;try{const u=await BrowserStore.updated(name);if(u>(proj.savedAt||0))proj.savedAt=u}catch(e){}if(!saveT)setStatus(savedLabel());else updateMeta()}
   return res;
 }
 
@@ -5280,11 +5305,12 @@ async function runSync(manual){
       if(!R&&!(await BrowserStore.list()).includes(name))continue;
       try{const r=await syncMatter(name,R,false,goneRemote.has(name));if(r.pulled)pulled++;if(r.pushed)pushed++;if(r.applied)toast('Updated from your other device')}
       catch(e){console.warn('sync',name,e);crumb('sync problem: '+(e.message||e));errs++;syncErrs[name]=e.message||'error';const st=await getSt(name);st.err=e.message;await setSt(name,st)}}
-    lastSync=Date.now();try{localStorage.setItem('xdesk:lastSync',lastSync)}catch(e){}
+    markSynced();
     if(errs&&(manual||full))toast(errs+' matter'+(errs===1?'':'s')+' could not sync fully: '+Object.entries(syncErrs).map(([n,e])=>'"'+n+'" ('+e+')').join('; ')+'. Your work is safe on this device; it will try again.');
     else if(manual)toast('Synced with Google Drive'+(pulled||pushed?' ('+(pulled?pulled+' received':'')+(pulled&&pushed?', ':'')+(pushed?pushed+' sent':'')+')':': everything is up to date'));
     if(manual&&srvV<2)toast('Tip: update the Google script to version 2 for faster sync and large PDFs (see the setup guide).');
     if($('#libPanel')&&!$('#libPanel').hidden)refreshLibrary();
+    if(!$('#synPanel').hidden)setTimeout(paintSyncStatus,0);
     if(pulled)try{buildDays()}catch(e){}
     if(untitled()&&P&&!P.docs.length&&!P.items.length)showWelcome();
   }catch(e){console.warn(e);updSyncBtn('☁ Not synced');if(manual)toast('Could not sync: '+e.message+'.');syncing=false;syncMsg='';if(!/key/.test(e.message))requestSync(null,30000);return}
@@ -5301,11 +5327,51 @@ async function pollChanges(){
     for(const [n,m] of Object.entries(marks)){if(/^~/.test(n))continue; /* the shared inbox is not a case */
       const st=await getSt(n);if(st.mark!==m)changed.push(n)}
     for(const n of (s.deleted||[])){if((await BrowserStore.list()).includes(n))changed.push(n)}
-    changed.forEach(n=>pendingNames.add(n));if(changed.length)requestSync(changed[0],0)}
+    changed.forEach(n=>pendingNames.add(n));if(changed.length)requestSync(changed[0],0);
+    else if(!syncing&&!pendingNames.size&&!pendingFull&&!unsent.size&&!Object.keys(syncErrs).length){markSynced();updSyncBtn('')}} /* checked just now: both sides are the same */
   catch(e){}finally{pollBusy=false}
 }
 setInterval(pollChanges,10000);
 $('#syncBtn').onclick=()=>syncAll(true);
+
+/* ---- Library › Sync status: compares this device with what Google Drive really holds ---- */
+let synTok=0;
+async function syncCompare(){
+  const lr=await driveCall({op:'list'}),RM={},names=await BrowserStore.list(),out=[];
+  (lr.matters||[]).forEach(m=>{if(m&&!/^~/.test(m.name||''))RM[m.name]=m});
+  for(const n of new Set([...names,...Object.keys(RM)])){const R=RM[n],here=names.includes(n),st=await getSt(n),up=[],down=[];
+    if(!here&&R&&R.ws&&R.ws.modified===st.wsModified&&await getBase(n))continue; /* renamed here: only its old name is left in Drive */
+    const J=here?await BrowserStore.readJson(n):null,del=new Set(((J&&J.deletedFiles)||[]).map(f=>String(f).toLowerCase()));
+    const loc=here?(await localFiles(n)).filter(f=>!del.has(f.name.toLowerCase())):[],rem=((R&&R.files)||[]).filter(f=>!del.has(f.name.toLowerCase()));
+    const rm=new Map(rem.map(f=>[f.name.toLowerCase(),f])),lm=new Set(loc.map(f=>f.name.toLowerCase()));
+    for(const f of loc){const k=f.name.toLowerCase(),r=rm.get(k),s=(st.files||{})[k];
+      if(!r){if(s&&s.tried&&!docxOK())continue;up.push(f.name)}else if(s&&s.rmod&&r.modified!==s.rmod)down.push(f.name);else if(r.size!==f.size)up.push(f.name)}
+    rem.forEach(f=>{if(!lm.has(f.name.toLowerCase()))down.push(f.name)});
+    if(here){const b=await getBase(n);if(!R||!R.ws||!b||stableWs(J)!==stableWs(JSON.parse(b)))up.unshift('notes and highlights');else if(R.ws.modified!==st.wsModified)down.unshift('notes and highlights')}
+    if(up.length||down.length||syncErrs[n])out.push({n,up,down,err:syncErrs[n]||''})}
+  return {out,total:names.length};
+}
+async function openSyncStatus(){openPanel('synPanel');await paintSyncStatus()}
+async function paintSyncStatus(){
+  const my=++synTok,head=$('#synHead'),note=$('#synNote'),list=$('#synList');
+  const extra=[];if(scratch()&&P&&P.docs.length)extra.push('The PDFs open now are not saved in a matter yet. Press Save and give a name, and they will go to Google Drive.');
+  if(libStore===FolderStore)extra.push('Matters kept in the PC folder are not sent by this app. In the Library use “Move to synced storage” on them.');
+  const say=(h,t)=>{head.textContent=h;note.textContent=[t,...extra].filter(Boolean).join(' ')};
+  list.innerHTML='';if(!syncOn()){say('Google Drive sync is off on this device.','Set it up in Settings › Google Drive sync.');return}
+  if(!navigator.onLine){say('No internet connection.',(unsent.size?'Waiting to be sent: '+[...unsent].join('; ')+'. ':'')+'It will sync when you are back online.');return}
+  say('Checking with Google Drive…','');let r;
+  try{r=await syncCompare()}catch(e){if(my===synTok)say('Could not check: '+(e.message||e)+'.','');return}
+  if(my!==synTok)return;
+  const nu=r.out.filter(x=>x.up.length).length,nd=r.out.filter(x=>x.down.length).length;
+  if(!r.out.length){say('✓ Everything is synchronised: all '+r.total+' matter'+(r.total===1?'':'s')+' and their PDFs are in Google Drive (checked '+hhmm(Date.now())+').','You can switch this device off. Your other devices take them straight from Google Drive.');return}
+  say([nu?nu+' matter'+(nu===1?'':'s')+' still to be sent':'',nd?nd+' matter'+(nd===1?'':'s')+' still to be received':'',!nu&&!nd?'Some matters had a problem':''].filter(Boolean).join(' · ')+(syncing?' (syncing now)':'')+'.',
+    nu?'Keep Excerpt Desk open and online until nothing is left to send. After that this device can be off.':'Everything on this device is already in Google Drive.');
+  const some=a=>a.slice(0,8).join(', ')+(a.length>8?' and '+(a.length-8)+' more':'');
+  r.out.forEach(x=>{const li=document.createElement('li'),b=document.createElement('span');b.className='n';b.textContent=x.n;li.append(b);
+    [[x.up.length,'⬆ To send: '+some(x.up)],[x.down.length,'⬇ To receive: '+some(x.down)],[x.err,'⚠ '+x.err]].forEach(([on,t],i)=>{if(!on)return;const s=document.createElement('small');s.className='sy'+(i===2?' bad':'');s.textContent=t;li.append(s)});list.append(li)});
+}
+$('#libSyn').onclick=openSyncStatus;$('#synCheck').onclick=paintSyncStatus;$('#synBack').onclick=openLibrary;
+$('#synGo').onclick=async()=>{if(!syncOn()){paintSyncStatus();return}$('#synHead').textContent='Syncing with Google Drive…';if(syncing)toast('Already syncing. The list refreshes when it finishes.');await syncAll(true);if(!syncing)paintSyncStatus()};
 
 $('#sUrl').addEventListener('change',e=>{syncCfg=Object.assign({},syncCfg,{url:e.target.value.trim()});saveSyncCfg()});
 $('#sKey').addEventListener('change',e=>{syncCfg=Object.assign({},syncCfg,{key:e.target.value.trim()});saveSyncCfg()});
@@ -5775,26 +5841,53 @@ $('#libRcv').onclick=()=>$('#rcvIn').click();
    iPad / Android browsers cannot write to a folder; there, use "Save a full backup file". */
 const BKDIR='Excerpt Desk Backup',BKMARK='excerpt-desk-backup.json';
 const bkSupported=fsSupported&&!inPreview;
-const BK={h:null,ok:false,dirty:new Map(),busy:false,again:false,t:null,last:0,restoring:false,err:''};
+const BK={h:null,ok:false,dirty:new Map(),busy:false,again:false,t:null,last:0,restoring:false,err:'',lost:false,fails:0,bad:new Map()};
 try{BK.last=+localStorage.getItem('xdesk:bk:last')||0}catch(e){}
 async function bkLoad(){if(!bkSupported)return;try{BK.h=(await idb.get('kv','bk:root'))||null}catch(e){BK.h=null}}
 async function bkPerm(ask){if(!BK.h)return false;let s='prompt';
   try{s=await BK.h.queryPermission({mode:'readwrite'});if(s!=='granted'&&ask)s=await BK.h.requestPermission({mode:'readwrite'})}catch(e){s='denied'}
   BK.ok=s==='granted';bkPill();return BK.ok}
 async function bkSub(name,create){return BK.h.getDirectoryHandle(name,{create:!!create})}
-async function bkMatterDir(p,create){return (await bkSub('Matters',create)).getDirectoryHandle(p,{create:!!create})}
-async function bkWrite(dir,n,data){const parts=String(n).split('/');n=parts.pop();for(const x of parts)if(x)dir=await dir.getDirectoryHandle(x,{create:true});const fh=await dir.getFileHandle(n,{create:true});const w=await fh.createWritable();await w.write(data);await w.close()}
+/* Dec 2026: Windows refuses some names (too long with the folder path, or ending in a full stop or space). Such a file or
+   matter folder is kept under a short name; ~names.json in the matter's folder remembers the real PDF names for a restore. */
+const BKNAMES='~names.json',BKSHORT=/~[0-9a-z]{7}(\.[a-z0-9]+)?$/;
+const bkBad=n=>/[\\/:*?"<>|\u0000-\u001f\u007f]|[. ]$|^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(n);
+function bkShort(n){let h=2166136261;for(const c of String(n))h=Math.imul(h^c.codePointAt(0),16777619)>>>0;const x=/\.(pdf|docx)$/i.exec(n);
+  return String(n).slice(0,x?-x[0].length:undefined).replace(/[^\p{L}\p{M}\p{N} ()_-]+/gu,'-').slice(0,32).trim()+'~'+h.toString(36).padStart(7,'0').slice(-7)+(x?x[0].toLowerCase():'')}
+/* a file held for a moment by OneDrive, an antivirus or a second window is tried again before it counts as a failure */
+async function bkRetry(fn){for(let k=0;;k++){try{return await fn()}catch(e){if(k>=2||(e&&['NotAllowedError','QuotaExceededError','TypeError','SecurityError'].includes(e.name)))throw e;await new Promise(r=>setTimeout(r,500*(k+1)))}}}
+async function bkMatterDir(p,create){const m=await bkSub('Matters',create),s=bkShort(p);
+  if(!bkBad(p)){try{return await m.getDirectoryHandle(p,{create:false})}catch(e){}}
+  try{return await m.getDirectoryHandle(s,{create:false})}catch(e){if(!create)throw e}
+  if(!bkBad(p)){try{return await m.getDirectoryHandle(p,{create:true})}catch(e){if(e&&e.name==='NotAllowedError')throw e}}
+  return m.getDirectoryHandle(s,{create:true})}
+async function bkNames(d){try{return JSON.parse(await (await (await d.getFileHandle(BKNAMES)).getFile()).text())||{}}catch(e){return {}}}
+async function bkPut(d,n,data,names){const s=bkShort(n);let real=names[n]||(bkBad(n)?s:n);
+  try{await bkRetry(()=>bkWrite(d,real,data))}
+  catch(e){if(real===s||n.length<=40||(e&&['NotAllowedError','QuotaExceededError'].includes(e.name)))throw e;real=s;await bkRetry(()=>bkWrite(d,real,data))}
+  if(real!==n&&names[n]!==real){names[n]=real;await bkRetry(()=>bkWrite(d,BKNAMES,JSON.stringify(names,null,1)))}}
+async function bkWrite(dir,n,data){const parts=String(n).split('/');n=parts.pop();for(const x of parts)if(x)dir=await dir.getDirectoryHandle(x,{create:true});const fh=await dir.getFileHandle(n,{create:true});const w=await fh.createWritable();try{await w.write(data);await w.close()}catch(e){try{await w.abort()}catch(x){}throw e}}
+/* plain words for what the browser reports */
+function bkWhy(e){const n=e&&e.name||'',m=String(e&&e.message||e);
+  if(m==='missing')return 'this PDF cannot be read in this browser; open the matter and add it again';
+  if(n==='QuotaExceededError')return 'the disk is full';
+  if(n==='NotAllowedError')return 'permission to the backup folder was withdrawn';
+  if(n==='NoModificationAllowedError'||n==='InvalidStateError'||n==='InvalidModificationError')return 'the file is in use by another program (PDF reader, OneDrive or antivirus)';
+  if(n==='NotReadableError')return 'the file could not be read';
+  if(n==='AbortError')return 'Chrome or the antivirus blocked the copy';
+  return m}
 async function bkSize(dir,n){try{return (await (await dir.getFileHandle(n)).getFile()).size}catch(e){return -1}}
-async function bkCopyDir(src,dst){for await(const [n,h] of src.entries()){if(h.kind==='file'){await bkWrite(dst,n,await h.getFile())}else await bkCopyDir(h,await dst.getDirectoryHandle(n,{create:true}))}}
+async function bkCopyDir(src,dst){const names=await bkNames(src);for await(const [n,h] of src.entries()){if(h.kind==='file'){if(n===BKNAMES)continue;await bkPut(dst,n,await h.getFile(),names)}else await bkCopyDir(h,await dst.getDirectoryHandle(n,{create:true}))}}
 async function bkIndex(){
   let names=[];try{names=await BrowserStore.list()}catch(e){}
   const o={format:'excerpt-desk-backup/1',note:'Backup kept by Excerpt Desk. Each matter is a folder under Matters with its PDFs and worksheet.xdesk.json. Do not rename these folders.',
     updated:new Date().toISOString(),device:navigator.userAgent.slice(0,120),matters:names,sync:syncOn()?{url:syncCfg.url,key:syncCfg.key}:null};
-  await bkWrite(BK.h,BKMARK,JSON.stringify(o,null,1));
+  await bkRetry(()=>bkWrite(BK.h,BKMARK,JSON.stringify(o,null,1)));
 }
 /* every write to browser storage is noted and copied to the folder a moment later */
 function bkNote(op,a){
-  if(BK.restoring||!BK.h)return;const p=a[0];
+  if(BK.restoring||!BK.h)return;const p=a[0],was=BK.dirty.get(p);
+  if(was&&!was.files&&op!=='delMatter'&&op!=='rename'){if(!was.full)BK.dirty.set(p,{full:true,gone:!!was.gone});clearTimeout(BK.t);BK.t=setTimeout(bkFlush,1500);return} /* already due for a full copy, or made again after a delete */
   if(op==='writeJson'||op==='create'){const m=BK.dirty.get(p)||{json:false,files:new Set(),del:new Set()};m.json=true;BK.dirty.set(p,m)}
   else if(op==='writeFile'){const m=BK.dirty.get(p)||{json:false,files:new Set(),del:new Set()};m.files.add(a[1]);m.del.delete(a[1]);BK.dirty.set(p,m)}
   else if(op==='delFile'){const m=BK.dirty.get(p)||{json:false,files:new Set(),del:new Set()};m.del.add(a[1]);m.files.delete(a[1]);BK.dirty.set(p,m)}
@@ -5804,55 +5897,70 @@ function bkNote(op,a){
 }
 ['create','writeJson','writeFile','delFile','delMatter','rename'].forEach(op=>{const orig=BrowserStore[op];
   BrowserStore[op]=async function(...a){const r=await orig.apply(BrowserStore,a);try{bkNote(op,a)}catch(e){}return r}});
-async function bkMatterFull(p,force){
-  const j=await BrowserStore.readJson(p);if(!j)return;const d=await bkMatterDir(p,true);
+async function bkMatterFull(p,force,only){
+  const j=await BrowserStore.readJson(p);if(!j)return;j.name=p;const d=await bkMatterDir(p,true),names=await bkNames(d);
   const txt=JSON.stringify(j,null,1);let same=false;
   if(!force){try{same=(await (await (await d.getFileHandle(WS)).getFile()).text())===txt}catch(e){}}
-  if(!same)await bkWrite(d,WS,txt);
+  if(!same)await bkRetry(()=>bkWrite(d,WS,txt));
   let meta={};try{meta=(await idb.get('kv','fmeta:'+p))||{}}catch(e){}
-  for(const f of await BrowserStore.files(p)){const sz=meta[f]?meta[f].size:-2;if(!force&&sz>=0&&(await bkSize(d,f))===sz)continue;
-    await bkWrite(d,f,await BrowserStore.readFile(p,f))}
+  /* one PDF that cannot be copied no longer stops the others */
+  for(const f of only||await BrowserStore.files(p)){const sz=meta[f]?meta[f].size:-2;if(!force&&!only&&sz>=0&&(await bkSize(d,names[f]||f))===sz)continue;
+    try{await bkPut(d,f,await BrowserStore.readFile(p,f),names)}
+    catch(e){if(e&&(e.name==='NotAllowedError'||e.name==='QuotaExceededError'))throw e;
+      if(!(await BrowserStore.files(p)).includes(f))continue; /* deleted or renamed meanwhile: nothing to copy */
+      console.warn('backup',p,f,e);BK.bad.set(p+' › '+f,bkWhy(e))}}
 }
 async function bkGone(p){
   try{const src=await bkMatterDir(p,false);const del=await bkSub('_Deleted matters',true);
-    const dst=await del.getDirectoryHandle(safeName(p+' (deleted '+stamp().replace(/:/g,'')+')'),{create:true});await bkCopyDir(src,dst);
-    await (await bkSub('Matters',false)).removeEntry(p,{recursive:true})}catch(e){if(e&&e.name!=='NotFoundError')throw e}
+    const nm=safeName(p).slice(0,80).trim()+' (deleted '+stamp().replace(/:/g,'')+')';let dst;
+    try{dst=await del.getDirectoryHandle(nm,{create:true})}catch(e){dst=await del.getDirectoryHandle(bkShort(nm),{create:true})}
+    await bkCopyDir(src,dst);await (await bkSub('Matters',false)).removeEntry(src.name,{recursive:true})}catch(e){if(e&&e.name!=='NotFoundError')throw e}
 }
-async function bkFlush(){
+/* is the chosen folder still there? (moved, renamed, deleted, or on a drive that is not connected) */
+async function bkThere(){try{for await(const x of BK.h.entries())break;return true}catch(e){if(e&&e.name==='NotFoundError')return false;throw e}}
+async function bkFlush(say){
   if(!BK.h)return;if(BK.busy){BK.again=true;return}
   if(!BK.ok&&!(await bkPerm(false))){bkPill();return}
-  BK.busy=true;bkPill();
-  try{const work=[...BK.dirty.entries()];BK.dirty.clear();
-    for(const [p,m] of work){try{
-      if(m.gone){await bkGone(p);continue}
-      if(m.moved){try{await (await bkSub('Matters',false)).removeEntry(p,{recursive:true})}catch(e){}continue}
-      if(m.full){await bkMatterFull(p,false);continue}
-      const d=await bkMatterDir(p,true);
-      if(m.json){const j=await BrowserStore.readJson(p);if(j)await bkWrite(d,WS,JSON.stringify(j,null,1))}
-      for(const f of m.files){try{await bkWrite(d,f,await BrowserStore.readFile(p,f))}catch(e){if(String(e.message)!=='missing')throw e}}
-      for(const f of m.del){try{await d.removeEntry(f)}catch(e){}}
-    }catch(e){console.warn('backup',p,e);const old=BK.dirty.get(p);if(!old)BK.dirty.set(p,{full:true});BK.err=e.message||String(e)}}
-    await bkIndex();BK.last=Date.now();try{localStorage.setItem('xdesk:bk:last',BK.last)}catch(e){}if(!BK.dirty.size)BK.err='';
-  }catch(e){console.warn(e);BK.err=e.message||String(e);if(e&&e.name==='NotAllowedError')BK.ok=false}
-  finally{BK.busy=false;bkPill();bkInfo();if(BK.again||BK.dirty.size&&!BK.err){BK.again=false;clearTimeout(BK.t);BK.t=setTimeout(bkFlush,3000)}}
+  if(BK.busy){BK.again=true;return}
+  BK.busy=true;BK.bad=new Map();const work=[...BK.dirty.entries()];BK.dirty.clear();let stop=null,i=0;
+  try{BK.lost=!(await bkThere());if(BK.lost)throw new Error('the backup folder "'+BK.h.name+'" is no longer where it was (moved, renamed, deleted, or its drive is not connected). Click to choose it again');
+    for(const [p,m] of work){i++;if(say===true)toast('Backing up '+i+' of '+work.length+': '+p);const had=BK.bad.size;try{
+      if(m.gone){await bkGone(p);if(!m.full)continue}
+      if(m.moved){try{const old=await bkMatterDir(p,false);await (await bkSub('Matters',false)).removeEntry(old.name,{recursive:true})}catch(e){if(e&&e.name!=='NotFoundError')throw e}continue}
+      if(m.full){await bkMatterFull(p,false);if(BK.bad.size>had&&!BK.dirty.has(p))BK.dirty.set(p,{full:true});continue}
+      if(m.files.size||m.json)await bkMatterFull(p,false,[...m.files]);
+      if(m.del.size){const d=await bkMatterDir(p,true),names=await bkNames(d);for(const f of m.del){try{await d.removeEntry(names[f]||f)}catch(e){}}}
+      if(BK.bad.size>had&&!BK.dirty.has(p))BK.dirty.set(p,{full:true});
+    }catch(e){console.warn('backup',p,e);if(!BK.dirty.has(p))BK.dirty.set(p,m.gone||m.moved?m:{full:true});
+      if(e&&(e.name==='NotAllowedError'||e.name==='QuotaExceededError')){stop=e;break}BK.bad.set(p,bkWhy(e))}}
+    if(stop)throw stop;
+    await bkIndex();if(!BK.bad.size){BK.last=Date.now();try{localStorage.setItem('xdesk:bk:last',BK.last)}catch(e){}}
+    BK.err=BK.bad.size?[...BK.bad].slice(0,6).map(([n,w])=>n+': '+w).join('; ')+(BK.bad.size>6?'; and '+(BK.bad.size-6)+' more':''):'';
+  }catch(e){console.warn(e);BK.err=e&&e.name?bkWhy(e):String(e);if(e&&e.name==='NotAllowedError')BK.ok=false;
+    work.forEach(([p,m])=>{if(!BK.dirty.has(p))BK.dirty.set(p,m.files?{full:true}:m)})} /* nothing is forgotten: it is all copied next time */
+  finally{BK.busy=false;BK.fails=BK.err?BK.fails+1:0;bkPill();bkInfo();clearTimeout(BK.t);
+    if(BK.err){BK.again=false;if(BK.ok)BK.t=setTimeout(bkFlush,Math.min(15,BK.fails*BK.fails)*60000)}  /* tries again by itself after 1, 4, 9, then every 15 minutes */
+    else if(BK.again||BK.dirty.size){BK.again=false;BK.t=setTimeout(bkFlush,3000)}}
 }
 /* full check: everything in browser storage is in the folder (run on start, when access is given, every 15 minutes) */
 async function bkAll(force,say){
   if(!BK.h||!(await bkPerm(false)))return false;
   let names=[];try{names=await BrowserStore.list()}catch(e){return false}
-  names.forEach(n=>BK.dirty.set(n,{full:true}));
-  if(force){BK.busy=true;try{let i=0;for(const n of names){i++;if(say)toast('Backing up '+i+' of '+names.length+': '+n);BK.dirty.delete(n);await bkMatterFull(n,false)}await bkIndex();
-      BK.last=Date.now();try{localStorage.setItem('xdesk:bk:last',BK.last)}catch(e){}BK.err=''}catch(e){BK.err=e.message||String(e);console.warn(e)}finally{BK.busy=false;bkPill();bkInfo()}}
-  else bkFlush();
-  return true;
+  if(force)while(BK.busy)await new Promise(r=>setTimeout(r,300));
+  names.forEach(n=>{const m=BK.dirty.get(n);BK.dirty.set(n,{full:true,gone:!!(m&&m.gone)})});
+  if(force){await bkFlush(!!say);return !BK.err}
+  bkFlush();return true;
 }
 setInterval(()=>{if(BK.h&&BK.ok&&document.visibilityState==='visible')bkAll(false)},15*60000);
 /* restore: the folder (or a backup file) back into this browser — only matters that are missing here */
-function folderSource(){return {
-  async matters(){const out=[];try{for await(const [n,h] of (await bkSub('Matters',false)).entries())if(h.kind==='directory')out.push(n)}catch(e){}return out.sort()},
-  async json(p){const d=await bkMatterDir(p,false);try{return JSON.parse(await (await (await d.getFileHandle(WS)).getFile()).text())}catch(e){return null}},
-  async files(p){const d=await bkMatterDir(p,false),o=[];for await(const [n,h] of d.entries())if(h.kind==='file'&&/\.(pdf|docx)$/i.test(n))o.push(n);return o},
-  async file(p,f){return await (await (await bkMatterDir(p,false)).getFileHandle(f)).getFile()},
+function folderSource(){const real={};return {
+  async matters(){const out=[];try{for await(const [n,h] of (await bkSub('Matters',false)).entries())if(h.kind==='directory'){let nm=n;
+      if(BKSHORT.test(n)){try{nm=JSON.parse(await (await (await h.getFileHandle(WS)).getFile()).text()).name||n}catch(e){}}real[nm]=h;out.push(nm)}}catch(e){}return out.sort()},
+  async dir(p){return real[p]||bkMatterDir(p,false)},
+  async json(p){const d=await this.dir(p);try{return JSON.parse(await (await (await d.getFileHandle(WS)).getFile()).text())}catch(e){return null}},
+  async files(p){const d=await this.dir(p),back={},o=new Set();for(const [n,s] of Object.entries(await bkNames(d)))back[s]=n;
+    for await(const [n,h] of d.entries())if(h.kind==='file'&&/\.(pdf|docx)$/i.test(n))o.add(back[n]||n);return [...o]},
+  async file(p,f){const d=await this.dir(p);return await (await d.getFileHandle((await bkNames(d))[f]||f)).getFile()},
   async index(){try{return JSON.parse(await (await (await BK.h.getFileHandle(BKMARK)).getFile()).text())}catch(e){return null}}}}
 async function restoreFrom(src,ask){
   const have=new Set(await BrowserStore.list());const all=await src.matters();const miss=all.filter(n=>!have.has(n));
@@ -5879,12 +5987,12 @@ async function bkChoose(){
   try{await h.getFileHandle(BKMARK)}catch(e){
     if(h.name!==BKDIR){let found=null;try{const c=await h.getDirectoryHandle(BKDIR);await c.getFileHandle(BKMARK);found=c}catch(x){}
       root=found||await h.getDirectoryHandle(BKDIR,{create:true})}}
-  BK.h=root;BK.ok=true;try{await idb.set('kv','bk:root',root)}catch(e){}
+  BK.h=root;BK.ok=true;BK.lost=false;BK.err='';BK.fails=0;try{await idb.set('kv','bk:root',root)}catch(e){}
   try{localStorage.removeItem('xdesk:bk:no')}catch(e){}
   const back=await folderSource().matters();
   if(back.length)await restoreFrom(folderSource(),true);
   toast('Backup folder: '+(root===h?h.name:h.name+' › '+BKDIR)+'. Copying your matters into it…');
-  await bkAll(true,false);toast('Backup complete: every matter is now also in the folder '+root.name+' on this computer.');
+  toast(await bkAll(true,false)?'Backup complete: every matter is now also in the folder '+root.name+' on this computer.':'Backup not complete. '+BK.err);
   bkInfo();return true;
 }
 function bkFirstRun(){
@@ -5908,12 +6016,14 @@ function bkFirstRun(){
 }
 /* small reminder when Chrome needs your OK to write to the folder again */
 function bkPill(){let p=$('#bkPill');if(!p)return;
-  const need=BK.h&&!BK.ok;p.hidden=!need&&!BK.err;
-  p.textContent=need?'🔒 Backup folder paused — click to allow':BK.err?'⚠ Backup problem — click':'';
-  p.title=need?'Chrome needs your permission to keep writing the backup into '+(BK.h?BK.h.name:'the folder')+'.':'Backup problem: '+BK.err+'. Click to try again.'}
+  /* a file that is busy for a moment is retried quietly; the notice shows only if it fails again, or needs you */
+  const need=BK.h&&!BK.ok,nb=BK.bad.size,show=BK.err&&(BK.fails>1||!nb);p.hidden=!need&&!show;
+  p.textContent=need?'🔒 Backup folder paused — click to allow':BK.lost?'⚠ Backup folder not found — click to choose':show?(nb?'⚠ Backup: '+nb+' not copied — click':'⚠ Backup problem — click'):'';
+  p.title=need?'Chrome needs your permission to keep writing the backup into '+(BK.h?BK.h.name:'the folder')+'.':'Backup problem: '+BK.err+(BK.lost?'.':'. Click to try again.')}
 async function bkPillClick(){if(BK.h&&!BK.ok){if(await bkPerm(true)){toast('Backup folder connected.');await bkAll(false);
     if(!(await BrowserStore.list()).length&&(await folderSource().matters()).length)await restoreFrom(folderSource(),true)}else toast('Permission was not given.')}
-  else{BK.err='';bkAll(false)}}
+  else if(BK.lost){if(await bkThere().catch(()=>false)){toast('Backup folder found again.');bkAll(false)}else await bkChoose()}
+  else{toast('Trying the backup again…');if(await bkAll(true,false))toast('Backup complete.');else toast('Backup not complete. '+BK.err,{label:'Details',run:()=>{openPanel('setPanel');bkInfo();$('#bkInfo').scrollIntoView({block:'center'})}})}}
 function bkInfo(){const el=$('#bkInfo');if(!el)return;
   const zipNote=' A <b>full backup file</b> (one .zip with every matter and PDF) can be saved at any time below.';
   if(!bkSupported){el.innerHTML='This browser cannot write to a folder by itself (iPad and Android browsers do not allow it). Your matters are kept in this app and in Google Drive.'+zipNote+' On the iPad choose <b>Save to Files</b> when asked.';
@@ -5925,7 +6035,7 @@ function bkInfo(){const el=$('#bkInfo');if(!el)return;
 }
 $('#bkPick').onclick=()=>bkChoose();
 $('#bkAllow').onclick=()=>bkPillClick();
-$('#bkNow').onclick=async()=>{if(!(await bkPerm(true))){toast('Permission was not given.');return}await bkAll(true,true);toast('Backup complete.')};
+$('#bkNow').onclick=async()=>{if(!(await bkPerm(true))){toast('Permission was not given.');return}toast(await bkAll(true,true)?'Backup complete.':'Backup not complete. '+BK.err)};
 $('#bkRest').onclick=async()=>{if(!(await bkPerm(true))){toast('Permission was not given.');return}await restoreFrom(folderSource(),true)};
 $('#bkPill').onclick=bkPillClick;
 
