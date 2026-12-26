@@ -2302,7 +2302,8 @@ function caseMenu(btn){
   if(!popMenuEl.hidden&&popMenuEl.dataset.for==='case'){popMenuEl.hidden=true;return}
   const curId=(V()&&V().doc)||active;
   const items=P.docs.map((d,i)=>({label:(d.id===curId?'● ':'')+(i+1)+'. '+(isWordDoc(d)?'W · ':'')+d.title,hint:d.id===curId?'Open now':'',side:docDel(d),run:()=>{showPane('doc');if(d.id!==V().doc)viewShow(V(),d.id)}}));
-  {const c=docById(curId);if(c)items.push({label:'📤 Share the open PDF as a Word file…',hint:'',run:()=>window.shareWord(c)})}
+  P.docs.filter(isWordDoc).forEach(w=>items.push({label:'📤 Share “'+w.title+'”…',hint:'Word file: WhatsApp, Gmail, or save to print',run:()=>window.shareWord(w,btn)}));
+  {const c=docById(curId);if(c&&!isWordDoc(c))items.push({label:'📤 Share the open PDF as a Word file…',hint:'',run:()=>window.shareWord(c)})}
   items.push({label:'＋ Add PDF…',hint:'',run:()=>$('#addBtn').click()});
   if(!scratch())items.push({label:'🔗 Connect a matter…',hint:'',run:openConnect});
   items.push({label:'▤ Open the Library',hint:'',run:openLibrary});
@@ -2311,7 +2312,8 @@ function caseMenu(btn){
 function docMenu(btn){
   if(!P||!P.docs.length)return;if(!popMenuEl.hidden&&popMenuEl.dataset.for==='docs'){popMenuEl.hidden=true;return}const curId=(V()&&V().doc)||active;const shown=new Set(views.map(v=>v.doc));
   const items=P.docs.map((d,i)=>({label:(d.id===curId?'● ':(views.length>1&&shown.has(d.id)?'◦ ':''))+(i+1)+'. '+(isWordDoc(d)?'W · ':'')+d.title,hint:d.id===curId?'Open now':(views.length>1&&shown.has(d.id)?'Open in another view':''),side:docDel(d),run:()=>{if(d.id!==V().doc)viewShow(V(),d.id)}}));
-  {const c=docById(curId);if(c)items.push({label:'📤 Share as Word file…',hint:isWordDoc(c)?'Sends this Word file':'Makes a Word file from the open PDF and shares it',run:()=>window.shareWord(c)})}
+  P.docs.filter(isWordDoc).forEach(w=>items.push({label:'📤 Share “'+w.title+'”…',hint:'Word file: WhatsApp, Gmail, or save to print',run:()=>window.shareWord(w,btn)}));
+  {const c=docById(curId);if(c&&!isWordDoc(c))items.push({label:'📤 Share the open PDF as a Word file…',hint:'Makes a Word file from it and shares it',run:()=>window.shareWord(c)})}
   items.push({label:'＋ Add PDF…',hint:'Add another PDF to this matter',run:()=>$('#addBtn').click()});
   const tab=btn.closest&&btn.closest('.dtab');if(tab)items.push({label:'✎ Rename this PDF…',hint:'Change the name shown here',run:()=>renameTab(tab)});
   popMenu(btn,items);popMenuEl.dataset.for='docs';
@@ -2828,7 +2830,7 @@ function tapHint(mouse){clearTimeout(tapHintT);tapHintT=setTimeout(()=>{if(Date.
   toast(mouse?'Double-click on the worksheet to type there.':'Press and hold on the worksheet to type there. A quick tap is ignored.')},380)}
 
 /* ================= problem recorder: a short diary of recent actions, kept on this device only ================= */
-const APPV='2026-12-26b';
+const APPV='2026-12-26c';
 let crumbs=[];try{crumbs=JSON.parse(localStorage.getItem('xdesk:log')||'[]')}catch(e){crumbs=[]}
 function crumb(m){try{crumbs.push([Date.now(),String(m).slice(0,160)]);if(crumbs.length>90)crumbs=crumbs.slice(-90);localStorage.setItem('xdesk:log',JSON.stringify(crumbs))}catch(e){}}
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
@@ -6316,8 +6318,8 @@ async function showWordView(v,doc,o){
   if(v.doc&&v.cache[v.doc]){v.cache[v.doc].scroll=v.scroller.scrollTop;v.cache[v.doc].pages.forEach(unrenderPage)}
   const my=++v.tok;v.doc=doc.id;if(v===V())active=doc.id;renderTabs();
   if(v.io)v.io.disconnect();v.pages=[];
-  v.pagesEl.innerHTML='<div class="wordview"><div class="wbar"><span><b>Word document</b> · read-only · <span class="wsv"></span></span><span class="grow"></span><button class="btn primary wedit" title="Open it on the right in an editor, ready to type">✎ Open in editor</button></div><div class="whost"><div class="docmsg">Opening <b>'+esc(doc.title)+'</b>…</div></div></div>';
-  v.pagesEl.querySelector('.wedit').onclick=()=>openWordEditor(doc.id);v.pagesEl.querySelector('.wsv').textContent=whenSaved(doc);
+  v.pagesEl.innerHTML='<div class="wordview"><div class="wbar"><span><b>Word document</b> · read-only · <span class="wsv"></span></span><span class="grow"></span><button class="btn wshare" title="Share this Word file: WhatsApp, Gmail, or save it on this PC to print">📤 Share</button><button class="btn primary wedit" title="Open it on the right in an editor, ready to type">✎ Open in editor</button></div><div class="whost"><div class="docmsg">Opening <b>'+esc(doc.title)+'</b>…</div></div></div>';
+  v.pagesEl.querySelector('.wedit').onclick=()=>openWordEditor(doc.id);v.pagesEl.querySelector('.wshare').onclick=e=>window.shareWord(doc,e.currentTarget);v.pagesEl.querySelector('.wsv').textContent=whenSaved(doc);
   if(WE.id===doc.id){const alt=P.docs.find(d=>d.id!==doc.id&&!isWordDoc(d));v.doc=null;if(alt)viewShow(v,alt.id,{record:false});else emptyDocMsg(v);toast('"'+doc.title+'" is open in the editor on the right.');return}
   setHead(v);if(v===V())updateNav();
   const host=v.pagesEl.querySelector('.whost');
@@ -6337,7 +6339,7 @@ async function openWordEditor(id){
   const host=document.querySelector('.deskwrap .dkbody');if(!host)return;
   const el=document.createElement('div');el.className='wed';el.setAttribute('role','region');el.setAttribute('aria-label','Word editor');
   el.innerHTML='<div class="wed-bar"><div class="wed-r1"><b class="wed-t"></b><span class="wed-st"></span><span class="grow"></span>'+
-    '<button class="btn wed-lay" title="Editor below the worksheet, or beside it">⇅</button><button class="btn primary wed-save" title="Save (Ctrl+S)">💾 Save</button><button class="btn wed-close" title="Close this Word file" aria-label="Close this Word file">✕</button></div>'+
+    '<button class="btn wed-lay" title="Editor below the worksheet, or beside it">⇅</button><button class="btn primary wed-save" title="Save (Ctrl+S)">💾 Save</button><button class="btn wed-share" title="Saves your changes, then shares this Word file: WhatsApp, Gmail, or save it on this PC to print">📤 Share</button><button class="btn wed-close" title="Close this Word file" aria-label="Close this Word file">✕</button></div>'+
     '<div class="wed-r2"><button class="btn" data-c="undo" title="Undo (Ctrl+Z)">↶</button><button class="btn" data-c="redo" title="Redo (Ctrl+Y)">↷</button><span class="wsep"></span>'+
     '<select class="wfont" title="Font"><option>Times New Roman</option><option>Arial</option><option>Calibri</option><option>Cambria</option><option>Georgia</option><option>Bookman Old Style</option><option>Garamond</option><option>Verdana</option><option>Mangal</option><option>Kokila</option></select>'+
     '<select class="wsize" title="Font size"><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="16">16</option><option value="18">18</option><option value="20">20</option><option value="24">24</option><option value="28">28</option></select><span class="wsep"></span>'+
@@ -6355,6 +6357,7 @@ async function openWordEditor(id){
   wordStatus(whenSaved(doc));
   el.querySelectorAll('[data-c]').forEach(b=>{b.onpointerdown=e=>e.preventDefault();b.onmousedown=e=>e.preventDefault();b.onclick=e=>{e.preventDefault();const bx=wordEdBox();if(bx&&document.activeElement!==bx){bx.focus({preventScroll:true});if(WE.range){const s2=getSelection();s2.removeAllRanges();s2.addRange(WE.range)}}document.execCommand(b.dataset.c,false,null);wordChanged();wedSyncTools()}});
   el.querySelector('.wed-save').onclick=()=>saveWordEditor();
+  el.querySelector('.wed-share').onclick=e=>{const d=docById(id);if(d)window.shareWord(d,e.currentTarget)};
   el.querySelector('.wed-lay').onclick=()=>{WL.mode=WL.mode==='side'?'stack':'side';wedSaveLay();wedLayout(host)};
   wedGrip(el.querySelector('.wed-grip'),host);
   el.querySelector('.wed-close').onclick=e=>wedAskClose(e.currentTarget);
@@ -8464,17 +8467,31 @@ function downloadDocx(m,st){const b=docxBlob(st);const a=document.createElement(
   let D=null,F=null,ctl=null,N=0;
   async function send(f){
     if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:f.name});toast('Shared.');return}
-      catch(e){if(e&&e.name==='AbortError')return;if(e&&e.name==='NotAllowedError'){toast('The Word file is ready. Press Share.');return}console.warn(e)}}
+      catch(e){if(e&&e.name==='AbortError')return;if(e&&e.name==='NotAllowedError'){toast('“'+f.name+'” is ready.',{label:'📤 Share now',run:()=>send(f)});return}console.warn(e)}}
     downloadBlob(f,f.name,TYPE);toast('This browser cannot open the share sheet. “'+f.name+'” is saved in Downloads; attach it from there.')}
+  /* the Word file itself (a pleading being settled). What is typed in the editor is saved first, so the latest draft goes.
+     iPad / phone: straight to the share sheet. PC: a short list, as there the file is usually wanted for printing or Gmail. */
+  const TOUCHDEV=/iPad|iPhone|Android/i.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
+  async function latest(d){
+    if(WE.id===d.id&&(WE.dirty||WE.busy)){while(WE.busy)await sleep(150);if(WE.dirty)await saveWordEditor();if(WE.dirty)return null} /* the save itself says what went wrong */
+    try{return new File([await proj.store.readFile(proj.name,d.file)],fileSafe(d.title)+'.docx',{type:TYPE})}
+    catch(e){toast('“'+d.title+'” has not reached this device yet. Press ☁ Sync and wait a moment.');return null}}
+  function shareDoc(d,btn){
+    const share=async()=>{const f=await latest(d);if(f)await send(f)};
+    if(TOUCHDEV||!btn){share();return}
+    const save=async after=>{const f=await latest(d);if(!f)return;downloadBlob(f,f.name,TYPE);toast(after||'“'+f.name+'” is saved in Downloads. Open it in Word to print.')};
+    popMenu(btn,[{label:'💾 Save on this PC, to print',hint:'Goes to Downloads; open it in Word and print',run:()=>save()},
+      {label:'✉ Gmail',hint:'Saves the file and opens a new mail; attach it from Downloads',run:()=>{window.open('https://mail.google.com/mail/?view=cm&fs=1&su='+encodeURIComponent(d.title),'_blank','noopener');save('Saved in Downloads. Drag it into the new mail.')}},
+      {label:'📤 WhatsApp and other apps…',hint:'Opens the share window of this PC',run:share}])}
   const reset=()=>{if(ctl){ctl.cancel=true;try{ctl.ac&&ctl.ac.abort()}catch(e){}ctl=null}F=null;$('#wdMsg').textContent='';$('#wdMsg').style.color='';$('#wdGo').textContent='Make and share';$('#wdSave').hidden=$('#wdKeep').hidden=true;paint()};
   const paint=()=>{$('#wdHow').textContent=$('#wdAll').checked?'These pages will be sent to Gemini.':'Typed English pages are copied word for word on this device. '+(hasKey()?'Scanned pages, and pages in Marathi or Hindi, are sent to Gemini to be read (uses your Gemini balance).':'Scanned pages, and pages in Marathi or Hindi, are read by the OCR engine on this device; add a Gemini key in Dictation settings for better results.')};
-  window.shareWord=async d=>{
+  window.shareWord=async (d,btn)=>{
     if(!d||!proj){toast('Open a PDF first.');return}
-    if(isWordDoc(d)){try{const b=await proj.store.readFile(proj.name,d.file);await send(new File([b],fileSafe(d.title)+'.docx',{type:TYPE}))}catch(e){toast('Could not read that Word file.')}return}
+    if(isWordDoc(d)){shareDoc(d,btn);return}
     D=d;reset();$('#wdName').value=d.title;$('#wdAll').checked=false;$('#wdAll').closest('label').hidden=!hasKey();N=0;$('#wdTot').textContent='';$('#wdFrom').value=1;$('#wdTo').value='';$('#wdGo').disabled=true;paint();openPanel('wdPanel');
     try{const rt=await ensureRT(d);if(D!==d)return;N=rt.pdf.numPages;$('#wdTo').value=N;$('#wdFrom').max=$('#wdTo').max=N;$('#wdTot').textContent='of '+N;$('#wdGo').disabled=false}
     catch(e){$('#wdMsg').textContent='This PDF could not be opened.'}};
-  $('#wdBtn').onclick=()=>window.shareWord(docById((V()&&V().doc)||active));
+  $('#wdBtn').onclick=e=>window.shareWord(docById((V()&&V().doc)||active),e.currentTarget);
   ['#wdFrom','#wdTo','#wdAll'].forEach(k=>$(k).addEventListener('change',reset));
   $('#wdName').addEventListener('input',()=>{if(F)F=new File([F],fileSafe($('#wdName').value)+'.docx',{type:TYPE})});
   $('#wdPanel').addEventListener('keydown',e=>{if(e.key!=='Escape')e.stopPropagation()});
