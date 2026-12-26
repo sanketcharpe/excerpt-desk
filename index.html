@@ -42,7 +42,8 @@ html{box-sizing:border-box;height:100%;overflow:hidden;overscroll-behavior:none;
 *,*::before,*::after{box-sizing:inherit}
 body{height:100%;margin:0;background:var(--desk);color:var(--ink);font-family:var(--f-ui);font-size:14px;overflow:hidden}
 button,label.btn,input,select,textarea{font:inherit;color:inherit}
-.app{height:100%;display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+.app{height:100%;display:grid;grid-template-rows:auto auto auto minmax(0,1fr)}
+.app>header.bar{grid-row:1}.app>#daybar{grid-row:2}.app>#connbar{grid-row:3}.app>main.split{grid-row:4}
 /* Dec 2026: optional blank strip at the very top, so the iPad's frosted top edge falls on empty space, not on the buttons */
 html.topgap .app{height:auto;position:absolute;inset:max(24px,env(safe-area-inset-top)) 0 0 0}
 html.topgap body{background:var(--surface)}
@@ -213,6 +214,47 @@ html.topgap body{background:var(--surface)}
 .daybar .dc.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.daybar .dc.on b{background:var(--accent-ink);color:var(--accent)}.daybar .dc.on small{color:inherit;opacity:.85}
 .daybar .dc.miss{opacity:.55}
 .daybar .ic{flex:none}
+/* connected matters: the button by the matter's name, and the strip of labels it opens */
+.cnbtn{flex:none;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;border:1px solid var(--line);border-radius:15px;background:var(--surface);color:var(--ink);font:600 12.5px/1 var(--f-ui);cursor:pointer;white-space:nowrap}
+.cnbtn .c{min-width:18px;height:18px;border-radius:9px;background:var(--accent);color:var(--accent-ink);font-size:11.5px;line-height:18px;text-align:center;padding:0 5px;box-sizing:border-box}
+.cnbtn[aria-expanded="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+@media (max-width:1099px){.cnbtn{padding:0 8px}.cnbtn .bt{display:none}}
+@media (max-width:1250px){.bar:has(#syncBtn:not([hidden])) .cnbtn .bt{display:none}} /* keeps room for the matter's name on the iPad */
+.connbar{display:flex;align-items:center;gap:6px;padding:5px 12px;border-bottom:1px solid var(--line);background:var(--surface);overflow-x:auto;scrollbar-width:thin}
+.connbar .cc{flex:none;display:inline-flex;align-items:stretch;height:32px;max-width:330px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface)}
+.connbar .cc button{border:0;background:transparent;color:inherit;font:600 12.5px/1 var(--f-ui);cursor:pointer}
+.connbar .cc .go{display:flex;align-items:center;gap:6px;min-width:0;padding:0 12px}
+.connbar .cc .go span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}
+.connbar .cc .go small{flex:none;font-weight:500;font-size:11px;color:var(--muted)}
+.connbar .cc .mo{flex:none;width:32px;border-left:1px solid var(--line);color:var(--muted);font-size:15px}
+.connbar .cc:hover{border-color:var(--accent)}
+.connbar .cc.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.connbar .cc.on small{color:inherit;opacity:.85}
+.connbar .cc.root:not(.on){border-color:var(--accent)}
+.connbar .btn{flex:none}
+.cnseg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cnseg .btn{height:44px;justify-content:center;font-weight:600}
+.cnseg .btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+#cnList{max-height:46vh;overflow:auto}
+#cnList li{cursor:pointer;min-height:44px;box-sizing:border-box}
+#cnList li.sel{background:color-mix(in srgb,var(--accent) 12%,var(--surface));cursor:default}
+#cnList li.sel .n{white-space:normal}
+#cnList li small{color:var(--muted);font-size:12px}
+/* Library list: one plain line for each matter; everything else is behind ⋯ */
+#projList li{padding:0 6px 0 0;gap:4px;flex-wrap:nowrap;min-height:50px}
+#projList li.rename{padding:8px 10px;flex-wrap:wrap}
+#projList li.pinhead,#projList li.empty{min-height:0;padding:7px 14px}
+#projList .lrow{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:3px;min-height:50px;padding:7px 8px 7px 14px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+#projList .lrow:hover{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+#projList .lrow .n{flex:none;font-size:15px;font-weight:600;line-height:1.3}
+#projList .lrow .sy{color:var(--muted);font-size:12px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#projList .lrow .sy.bad{color:var(--danger);white-space:normal}
+#projList .lrow mark{background:color-mix(in srgb,#ffd84d 70%,transparent);color:inherit;border-radius:2px}
+#projList li.cur{background:color-mix(in srgb,var(--accent) 9%,var(--surface))}
+#projList .pinsr{margin-left:12px}
+#projList .lm{flex:none;width:44px;height:44px;border-color:transparent;background:transparent;font-size:20px}
+#libTools{display:flex;flex-wrap:wrap;gap:8px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--desk)}
+#libStoreBox .store{margin:8px 0}
+#libStoreBox.need{order:-1}
 .dylist li input{height:32px;border:1px solid var(--line);border-radius:6px;padding:0 7px;font:inherit;color:var(--ink);background:var(--bg,#fff);min-width:0}
 .dylist li .srn{width:56px;text-align:center;font-weight:600}.dylist li .no{width:150px}.dylist li .who{flex:1}
 .dylist li .mn{display:block;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -484,10 +526,13 @@ html[data-theme="dark"] #deskZoomFab button{color:#7fd69c}
 /* floating */
 .selbar,.menu,.ibar{position:fixed;z-index:50;display:flex;align-items:center;gap:6px;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px -10px var(--shadow),0 1px 3px var(--shadow);flex-wrap:wrap;max-width:calc(100vw - 16px)}
 .menu.col{flex-direction:column;align-items:stretch;gap:2px;padding:4px}
-.menu.col>button{border:0;background:transparent;text-align:left;padding:8px 12px;border-radius:5px;cursor:pointer;font-weight:500;white-space:nowrap}
-.menu.col>button:hover,.menu.col>button:focus-visible{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.menu.col :is(button){border:0;background:transparent;text-align:left;padding:8px 12px;border-radius:5px;cursor:pointer;font-weight:500;white-space:nowrap}
+.menu.col :is(button):hover,.menu.col :is(button):focus-visible{background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .menu.col button small{display:block;color:var(--muted);font-weight:400;font-size:12px}
-#popMenu{z-index:80;max-width:min(440px,calc(100vw - 16px))}#popMenu button small{white-space:normal}
+#popMenu{z-index:80;max-width:min(440px,calc(100vw - 16px));max-height:calc(100dvh - 24px);overflow-y:auto}
+#popMenu .pmr{display:flex;align-items:stretch;gap:4px}#popMenu .pmr>button:first-child{flex:1 1 auto;min-width:0}
+#popMenu .pmr>.pmx{flex:none;width:44px;min-height:40px;display:grid;place-items:center;text-align:center;font-size:17px;padding:0;color:var(--danger)}#popMenu .pmr>.pmx:hover{background:color-mix(in srgb,var(--danger) 14%,transparent)}
+#popMenu button small{white-space:normal}
 .rotm{flex-direction:column;align-items:stretch;gap:8px;padding:10px;width:260px}
 .rotm .arrows{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .rotm .arrows button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border:1px solid var(--line);border-radius:6px;background:var(--surface);cursor:pointer;font-weight:600}
@@ -896,7 +941,6 @@ html.paper .rcvbox{background:rgba(60,60,58,.35)}
 .app.reading #addBtn,.app.reading #ngBtn,.app.reading #xoBtn,.app.reading #cmbBtn,.app.reading #rotBtn,.app.reading #pdelBtn,
 .app.reading #cropBtn,.app.reading #spotBtn,.app.reading #addSheet,.app.reading .desk-tools,.app.reading .dxbtn,.app.reading #moreBtn,.app.reading #tbMore,.app.reading #dirBtn{display:none!important}
 /* keep the PDF and worksheet in the last grid row even when bars above are hidden */
-.app.reading>header.bar{grid-row:1}.app.reading>#daybar{grid-row:2}.app.reading>main.split{grid-row:3}
 .app.reading .dtools>*,.app.reading .dtools .drow>*{flex-shrink:0}.app.reading .dtools .grp{flex-wrap:nowrap}
 .app.reading .dtools .dtabs{flex:0 1 auto;min-width:0;max-width:40%;overflow-x:auto;scrollbar-width:none}
 .app.reading~#selbar,.app.reading~#inkbar,.app.reading~#ibar,.app.reading~#hlMenu{display:none!important}
@@ -1035,7 +1079,7 @@ html.modern.paper .bar,html.modern.paper .dtools,html.modern.paper .sheetbar{bac
 <div class="app" id="app" data-pane="doc">
   <header class="bar">
     <span class="brand">Excerpt <b>Desk</b><small class="appv" id="appV"></small></span>
-    <button class="projbtn" id="projBtn" title="Open the library"><span class="nm" id="projName">Loading…</span><span class="ct" id="projStatus"></span></button><button class="mclose" id="mClose" type="button" hidden title="Close this matter (its PDFs and notes close too; everything is saved)" aria-label="Close this matter">×</button>
+    <button class="projbtn" id="projBtn" aria-haspopup="menu" title="This matter's PDFs (open or delete one), and the Library"><span class="nm" id="projName">Loading…</span><span class="ct" id="projStatus"></span></button><button class="mclose" id="mClose" type="button" hidden title="Close this matter (its PDFs and notes close too; everything is saved)" aria-label="Close this matter">×</button><button class="cnbtn" id="cnBtn" type="button" hidden aria-expanded="false" title="Connected matters: show their labels, or connect another matter" aria-label="Connected matters"><span aria-hidden="true">🔗</span><span class="bt">Connected</span><span class="c" id="cnCount" hidden></span></button>
     <div class="tabs" role="group" aria-label="View">
       <button id="tabDoc" aria-pressed="true">PDF</button>
       <button id="tabDesk" aria-pressed="false">Worksheet</button>
@@ -1068,7 +1112,7 @@ html.modern.paper .bar,html.modern.paper .dtools,html.modern.paper .sheetbar{bac
     </div>
   </header>
 
-  <button id="bkPill" hidden></button><div class="daybar" id="daybar"></div>
+  <button id="bkPill" hidden></button><div class="daybar" id="daybar"></div><div class="connbar" id="connbar" role="group" aria-label="Connected matters" hidden></div>
   <main class="split">
     <section class="wrap docwrap" aria-label="PDF">
       <div class="dtools">
@@ -1352,6 +1396,11 @@ html.modern.paper .bar,html.modern.paper .dtools,html.modern.paper .sheetbar{bac
 <!-- Library -->
 <div class="panel" id="libPanel" hidden><div class="pc" role="dialog" aria-labelledby="libTitle">
   <h2 id="libTitle">Library</h2>
+  <div class="libsearch"><input type="text" id="libQ" placeholder="Search by matter or PDF file name" aria-label="Search matters and PDF file names" autocomplete="off"><button class="btn primary" id="libNew">＋ New matter</button><button class="btn" id="libMore" aria-expanded="false" aria-controls="libTools">More ▾</button></div>
+  <div id="libTools" hidden><button class="btn" id="libDay" title="List the matters on board for a date, with their serial numbers; they show as a strip at the top">📅 Day list</button><button class="btn" id="libBoard" title="Read the day's board (cause list) and pin your matters from it automatically">📥 Upload board</button><button class="btn" id="libShin" title="Get the files sent from WhatsApp, Gmail or Files through the Excerpt Desk shortcut">📥 Shared files</button><button class="btn" id="libRcv" title="Add a PDF or photo you received (WhatsApp, e-mail, Files) to a matter">📎 Add a received file</button><input class="sr" type="file" id="rcvIn" multiple accept="application/pdf,.pdf,image/jpeg,image/png,.jpg,.jpeg,.png,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><button class="btn" id="libSyn" hidden title="See whether every matter and PDF is in Google Drive, and what is still waiting">☁ Sync status</button><button class="btn" id="libCz" title="Compress the PDFs already in your matters — all at one go, or only the matters and files you pick — at the same setting as Accept compressed">🗜 Compress PDFs</button><button class="btn" id="openSample">Open the sample</button></div>
+  <ul class="plist" id="projList"></ul>
+  <div class="libjump"><button class="btn" id="libUp" title="Back to the top" aria-label="Scroll to the top">▲</button><button class="btn" id="libDown" title="Scroll down" aria-label="Scroll down">▼</button></div>
+  <details class="drive" id="libStoreBox"><summary>Where matters are kept, and Google Drive sync</summary>
   <div class="store">
     <div><b id="stLabel">Saved in this browser</b><small id="stHelp">Choose a folder on your PC to keep matters as real files.</small></div>
     <div class="row"><button class="btn primary" id="pickFolder">Choose folder on this PC</button><button class="btn" id="reconnect" hidden>Reconnect folder</button><button class="btn" id="useBrowser" hidden>Use browser storage</button></div>
@@ -1363,11 +1412,18 @@ html.modern.paper .bar,html.modern.paper .dtools,html.modern.paper .sheetbar{bac
       <li>From then on notes, highlights, drawings, sheets and PDFs sync by themselves. The <b>☁</b> button shows when it last synced.</li>
     </ol>
   </details>
-  <div class="row"><h3 style="flex:1">Matters</h3><button class="btn" id="libDay" title="List the matters on board for a date, with their serial numbers; they show as a strip at the top">📅 Day list</button><button class="btn" id="libBoard" title="Read the day's board (cause list) and pin your matters from it automatically">📥 Upload board</button><button class="btn" id="libShin" title="Get the files sent from WhatsApp, Gmail or Files through the Excerpt Desk shortcut">📥 Shared files</button><button class="btn" id="libRcv" title="Add a PDF or photo you received (WhatsApp, e-mail, Files) to a matter">📎 Add a received file</button><input class="sr" type="file" id="rcvIn" multiple accept="application/pdf,.pdf,image/jpeg,image/png,.jpg,.jpeg,.png,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><button class="btn" id="libSyn" hidden title="See whether every matter and PDF is in Google Drive, and what is still waiting">☁ Sync status</button><button class="btn" id="libCz" title="Compress the PDFs already in your matters — all at one go, or only the matters and files you pick — at the same setting as Accept compressed">🗜 Compress PDFs</button><button class="btn primary" id="libNew">New matter</button></div>
-  <div class="libsearch"><input type="text" id="libQ" placeholder="Search by matter or PDF file name" aria-label="Search matters and PDF file names" autocomplete="off"></div>
-  <ul class="plist" id="projList"></ul>
-  <div class="libjump"><button class="btn" id="libUp" title="Back to the top" aria-label="Scroll to the top">▲</button><button class="btn" id="libDown" title="Scroll down" aria-label="Scroll down">▼</button></div>
-  <div class="row end"><button class="btn" id="openSample">Open the sample</button><button class="btn" data-close>Close</button></div>
+  </details>
+  <div class="row end"><button class="btn" data-close>Close</button></div>
+</div></div>
+
+<!-- Connect another matter (Dec 2026) -->
+<div class="panel" id="cnPanel" hidden><div class="pc" role="dialog" aria-labelledby="cnTitle">
+  <h2 id="cnTitle">Connect a matter</h2>
+  <p class="muted" id="cnTo" style="margin:0"></p>
+  <div class="cnseg" role="group" aria-label="Kind of connection"><button class="btn" data-t="connected" aria-pressed="false">🔗 Connected matter</button><button class="btn" data-t="identical" aria-pressed="false">≡ Identical matter</button></div>
+  <div id="cnPick" hidden style="display:flex;flex-direction:column;gap:10px"><div class="libsearch"><input type="text" id="cnQ" placeholder="Search by case number or name" aria-label="Search the Library by case number or name" autocomplete="off"></div>
+  <ul class="plist" id="cnList"></ul></div>
+  <div class="row end"><button class="btn" data-close>Close</button></div>
 </div></div>
 
 <!-- What is, and is not yet, in Google Drive (Dec 2026) -->
@@ -1788,11 +1844,12 @@ function placeUnder(el,btn){const r=btn.getBoundingClientRect(),w=el.offsetWidth
   el.style.left=Math.max(8,Math.min(window.innerWidth-w-8,r.left))+'px';el.style.top=(r.bottom+6+h>window.innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px'}
 function popMenu(btn,items){
   popMenuEl.innerHTML='';popMenuEl.dataset.for='';
-  items.forEach(it=>{const b=document.createElement('button');b.setAttribute('role','menuitem');b.innerHTML=esc(it.label)+(it.hint?'<small>'+esc(it.hint)+'</small>':'');b.onclick=()=>{popMenuEl.hidden=true;it.run()};popMenuEl.append(b)});
+  items.forEach(it=>{const b=document.createElement('button');b.setAttribute('role','menuitem');b.innerHTML=esc(it.label)+(it.hint?'<small>'+esc(it.hint)+'</small>':'');b.onclick=()=>{popMenuEl.hidden=true;it.run()};
+    if(it.side){const w=document.createElement('div');w.className='pmr';const x=document.createElement('button');x.className='pmx';x.setAttribute('role','menuitem');x.textContent=it.side.icon;x.title=it.side.title;x.setAttribute('aria-label',it.side.title);x.onclick=()=>{popMenuEl.hidden=true;it.side.run()};w.append(b,x);popMenuEl.append(w)}else popMenuEl.append(b)});
   popMenuEl.hidden=false;placeUnder(popMenuEl,btn);popMenuEl.querySelector('button').focus();
 }
 document.addEventListener('pointerdown',e=>{
-  if(!popMenuEl.hidden&&!popMenuEl.contains(e.target)&&!(popMenuEl.dataset.for==='docs'&&e.target.closest&&e.target.closest('#dtabs .dtab')))popMenuEl.hidden=true;
+  if(!popMenuEl.hidden&&!popMenuEl.contains(e.target)&&!(popMenuEl.dataset.for==='docs'&&e.target.closest&&e.target.closest('#dtabs .dtab'))&&!(popMenuEl.dataset.for==='case'&&e.target.closest&&e.target.closest('#projBtn')))popMenuEl.hidden=true;
   if(!rotMenu.hidden&&!rotMenu.contains(e.target)&&!e.target.closest('#rotBtn'))rotMenu.hidden=true;
 });
 
@@ -1853,7 +1910,7 @@ const fsSupported='showDirectoryPicker' in window;
 
 /* ================= project state ================= */
 let P=null, proj=null;
-const blank=name=>({format:FMT,name,docs:[],items:[],links:[],marks:[],ink:[],sheets:[{id:'s1',name:'Sheet 1'}],hiddenFiles:[],deletedFiles:[],pins:[],meta:{}});
+const blank=name=>({format:FMT,name,docs:[],items:[],links:[],marks:[],ink:[],sheets:[{id:'s1',name:'Sheet 1'}],hiddenFiles:[],deletedFiles:[],pins:[],conn:[],meta:{}});
 const byId=id=>P.items.find(i=>i.id===id);
 const docById=id=>P&&P.docs.find(d=>d.id===id);
 const stripName=s=>String(s||'').toLowerCase().replace(/\.pdf$/,'').replace(/\s*\(annotated\)$/,'').replace(/\s+/g,' ').trim();
@@ -1907,7 +1964,7 @@ function undoRedo(dir){
   to.push(snap());const s=from.pop();lastSnap=s;applySnap(s);updUndo();
 }
 $('#undoBtn').onclick=()=>undoRedo(-1);$('#sheetUndo').onclick=()=>undoRedo(-1);$('#redoBtn').onclick=()=>undoRedo(1);
-function serial(){return {format:FMT,name:P.name,updated:new Date().toISOString(),docs:P.docs,items:P.items,links:P.links,marks:P.marks,ink:P.ink||[],sheets:P.sheets,sheet:curSheet,hiddenFiles:P.hiddenFiles||[],deletedFiles:P.deletedFiles||[],pins:P.pins||[],meta:P.meta||{}}}
+function serial(){return {format:FMT,name:P.name,updated:new Date().toISOString(),docs:P.docs,items:P.items,links:P.links,marks:P.marks,ink:P.ink||[],sheets:P.sheets,sheet:curSheet,hiddenFiles:P.hiddenFiles||[],deletedFiles:P.deletedFiles||[],pins:P.pins||[],conn:P.conn||[],meta:P.meta||{}}}
 async function saveNow(){
   if(!proj)return false;clearTimeout(saveT);saveT=null;
   try{
@@ -2226,9 +2283,21 @@ function renderTabs(){
     b.innerHTML='<span class="t"></span><span class="dv" aria-hidden="true">▾'+(P.docs.length>1?'<span class="n">'+P.docs.length+'</span>':'')+'</span>'+(isWordDoc(d)?'':'<span class="g" role="button" aria-label="Generate notes from this file" title="Generate notes from this file"><span class="ngi">✦</span></span>')+'<span class="x" role="button" aria-label="Close or delete this PDF" title="Close or delete this PDF">×</span>';b.querySelector('.t').textContent=(isWordDoc(d)?'W · ':'')+d.title;if(isWordDoc(d))b.classList.add('wordtab');box.append(b)}
   if(!P.docs.length){const s=document.createElement('span');s.style.color='var(--muted)';s.style.fontSize='12px';s.textContent='No PDFs yet';box.append(s)}
 }
+const docDel=d=>({icon:'🗑',title:'Delete "'+d.title+'" (asks twice)',run:()=>deletePdf(d.id)});
+/* Dec 2026: the matter's name opens the list of its PDFs, each with its own delete button */
+function caseMenu(btn){
+  if(!P||(untitled()&&!P.docs.length)){openLibrary();return}
+  if(!popMenuEl.hidden&&popMenuEl.dataset.for==='case'){popMenuEl.hidden=true;return}
+  const curId=(V()&&V().doc)||active;
+  const items=P.docs.map((d,i)=>({label:(d.id===curId?'● ':'')+(i+1)+'. '+(isWordDoc(d)?'W · ':'')+d.title,hint:d.id===curId?'Open now':'',side:docDel(d),run:()=>{showPane('doc');if(d.id!==V().doc)viewShow(V(),d.id)}}));
+  items.push({label:'＋ Add PDF…',hint:'',run:()=>$('#addBtn').click()});
+  if(!scratch())items.push({label:'🔗 Connect a matter…',hint:'',run:openConnect});
+  items.push({label:'▤ Open the Library',hint:'',run:openLibrary});
+  popMenu(btn,items);popMenuEl.dataset.for='case';
+}
 function docMenu(btn){
   if(!P||!P.docs.length)return;if(!popMenuEl.hidden&&popMenuEl.dataset.for==='docs'){popMenuEl.hidden=true;return}const curId=(V()&&V().doc)||active;const shown=new Set(views.map(v=>v.doc));
-  const items=P.docs.map((d,i)=>({label:(d.id===curId?'● ':(views.length>1&&shown.has(d.id)?'◦ ':''))+(i+1)+'. '+(isWordDoc(d)?'W · ':'')+d.title,hint:d.id===curId?'Open now':(views.length>1&&shown.has(d.id)?'Open in another view':''),run:()=>{if(d.id!==V().doc)viewShow(V(),d.id)}}));
+  const items=P.docs.map((d,i)=>({label:(d.id===curId?'● ':(views.length>1&&shown.has(d.id)?'◦ ':''))+(i+1)+'. '+(isWordDoc(d)?'W · ':'')+d.title,hint:d.id===curId?'Open now':(views.length>1&&shown.has(d.id)?'Open in another view':''),side:docDel(d),run:()=>{if(d.id!==V().doc)viewShow(V(),d.id)}}));
   items.push({label:'＋ Add PDF…',hint:'Add another PDF to this matter',run:()=>$('#addBtn').click()});
   const tab=btn.closest&&btn.closest('.dtab');if(tab)items.push({label:'✎ Rename this PDF…',hint:'Change the name shown here',run:()=>renameTab(tab)});
   popMenu(btn,items);popMenuEl.dataset.for='docs';
@@ -2745,7 +2814,7 @@ function tapHint(mouse){clearTimeout(tapHintT);tapHintT=setTimeout(()=>{if(Date.
   toast(mouse?'Double-click on the worksheet to type there.':'Press and hold on the worksheet to type there. A quick tap is ignored.')},380)}
 
 /* ================= problem recorder: a short diary of recent actions, kept on this device only ================= */
-const APPV='2026-12-25a';
+const APPV='2026-12-26a';
 let crumbs=[];try{crumbs=JSON.parse(localStorage.getItem('xdesk:log')||'[]')}catch(e){crumbs=[]}
 function crumb(m){try{crumbs.push([Date.now(),String(m).slice(0,160)]);if(crumbs.length>90)crumbs=crumbs.slice(-90);localStorage.setItem('xdesk:log',JSON.stringify(crumbs))}catch(e){}}
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
@@ -3624,6 +3693,7 @@ function loadProjectJson(json,name){
   if(json){P.hiddenFiles=Array.isArray(json.hiddenFiles)?json.hiddenFiles:[];P.deletedFiles=Array.isArray(json.deletedFiles)?json.deletedFiles.map(String):[];importInto(json,true);
     allAnchors().forEach(({a})=>{if(a.missing&&!a.rects)delete a.missing});
     P.pins=Array.isArray(json.pins)?json.pins.filter(x=>x&&x.d).map(x=>Object.assign({},x,{id:x.id||'pin-'+x.d})):[];
+    P.conn=Array.isArray(json.conn)?json.conn.filter(c=>c&&c.m&&c.id):[];
     P.meta=json.meta&&typeof json.meta==='object'?json.meta:{}}
 }
 
@@ -3640,7 +3710,7 @@ async function openProject(store,name){
   proj={store,name,mtime:0,blocked:false,savedAt:json&&Date.parse(json.updated)||0};curSyncOk=0;if(store===BrowserStore&&typeof getSt==='function')getSt(name).then(st=>{if(proj&&proj.name===name){curSyncOk=st&&st.ok||0;updateMeta()}});crumb('opened matter ('+store.kind+') · '+P.docs.length+' PDFs · '+P.items.length+' items');
   if(store.kind==='folder'){try{proj.mtime=await FolderStore.mtime(name)}catch(e){}}
   if(store.kind!=='memory'){try{localStorage.setItem('xdesk:last',JSON.stringify({kind:store.kind,name}))}catch(e){}noteRecent(name,store.kind)}
-  setStatus(savedLabel());deskPane.scrollTo(0,0);try{buildDays()}catch(e){}
+  setStatus(savedLabel());deskPane.scrollTo(0,0);try{buildDays()}catch(e){}connOpened(name);
   if(!views.length)await setViews(1);
   views.forEach(v=>{v.cache={};v.back=[];v.fwd=[];v.doc=null;v.pages=[];v.zoom=1;v.pagesEl.innerHTML=''});
   try{relinkLoose()}catch(e){}
@@ -4395,7 +4465,7 @@ async function shPrep(){
   $('#shInfo').textContent='Getting the files ready…';
   try{const out=[];const used=new Set();
     for(const x of list){let data,name,type;
-      if(x.notes){const j=await libStore.readJson(SH.n);data=new TextEncoder().encode(JSON.stringify(j,null,1));name=safeName(SH.n)+' notes.xdesk.json';type='application/json'}
+      if(x.notes){const j=await libStore.readJson(SH.n);if(j)delete j.conn; /* names of other matters are not shared */data=new TextEncoder().encode(JSON.stringify(j,null,1));name=safeName(SH.n)+' notes.xdesk.json';type='application/json'}
       else{data=new Uint8Array(await libStore.readFile(SH.n,x.f));const w=/\.docx$/i.test(x.f);name=safeName(x.t)+(w?'.docx':'.pdf');type=w?'application/vnd.openxmlformats-officedocument.wordprocessingml.document':'application/pdf'}
       let nm=name,k=2;while(used.has(nm.toLowerCase()))nm=name.replace(/(\.[^.]+)$/,' ('+(k++)+')$1');used.add(nm.toLowerCase());out.push({name:nm,data,type})}
     if(my!==SH.tok)return;
@@ -4729,16 +4799,18 @@ async function newMatter(raw,files,combine){
 }
 
 /* Library */
-$('#libBtn').onclick=openLibrary;$('#projBtn').onclick=openLibrary;
-async function openLibrary(){openPanel('libPanel');$('#libQ').value='';await refreshLibrary();if(!NP_TOUCH)setTimeout(()=>$('#libQ').focus(),30)}
+$('#libBtn').onclick=openLibrary;$('#projBtn').onclick=e=>caseMenu(e.currentTarget);
+$('#libMore').onclick=()=>{const t=$('#libTools');t.hidden=!t.hidden;$('#libMore').setAttribute('aria-expanded',String(!t.hidden));$('#libMore').textContent=t.hidden?'More ▾':'More ▴'};
+async function openLibrary(){openPanel('libPanel');if(!$('#libTools').hidden)$('#libMore').click();$('#libPanel>.pc').scrollTop=0;$('#libQ').value='';await refreshLibrary();if(!NP_TOUCH)setTimeout(()=>$('#libQ').focus(),30)}
 async function refreshLibrary(){
   const folder=libStore===FolderStore;
   $('#stLabel').textContent=folder?'Folder on this PC: '+(rootHandle?rootHandle.name:''):(fsSupported?'Saved in this browser':'Saved on this device')+(syncOn()?' · synced with Google Drive':'');
   $('#stHelp').textContent=folder?'Each matter is a sub-folder with its PDFs, worksheet.xdesk.json, Exports and Backups.':(syncOn()?'Matters are kept here and synced with the Excerpt Desk folder in your Google Drive'+(lastSync?' (last at '+hhmm(lastSync)+')':'')+'.':(fsSupported?'Choose a folder on your PC to keep matters as real files (and sync them through Google Drive).':'To share matters with your laptop, set up Google Drive sync in Settings.'));
   $('#pickFolder').textContent=folder?'Change folder':'Choose folder on this PC';$('#pickFolder').hidden=!fsSupported;$('#useBrowser').hidden=!folder;
   const list=$('#projList');list.innerHTML='';let names=[];
+  const sb=$('#libStoreBox');sb.classList.remove('need');
   try{names=await libStore.list();$('#reconnect').hidden=true}
-  catch(e){if(folder){$('#reconnect').hidden=false;$('#stHelp').textContent='Permission to the folder is needed again. Press Reconnect folder.'}}
+  catch(e){if(folder){$('#reconnect').hidden=false;sb.classList.add('need');sb.open=true;$('#stHelp').textContent='Permission to the folder is needed again. Press Reconnect folder.'}}
   libNames=names;libFiles={};libSync={};libUpd={};
   if(!folder&&syncOn()){for(const n of names)libSync[n]=await getSt(n)}
   for(const n of names){try{libUpd[n]=libStore.updated?await libStore.updated(n):0}catch(e){libUpd[n]=0}}
@@ -4763,22 +4835,24 @@ function renderLibList(){
   rows.forEach(({n,fileHits},ri)=>{if(npin&&ri===npin){const h=document.createElement('li');h.className='pinhead rest';h.textContent='All other matters';list.append(h)}
     const li=document.createElement('li');if(proj&&proj.store===libStore&&proj.name===n)li.className='cur';const pp=pmap.get(n);if(pp)li.classList.add('pinned');
     const folderM=libStore===FolderStore,sy=libSync[n];
-    li.innerHTML='<span class="n"></span>'+(folderM&&syncOn()?'<button class="btn" data-a="tosync" title="Copy this matter into this browser\'s storage, which syncs with Google Drive and the iPad">Move to synced storage</button>':'')+'<button class="btn" data-a="share" title="Share this matter by WhatsApp, Gmail or Mail, or export it to this device">📤 Share / Export</button><button class="btn" data-a="pin" title="Put this matter on a day list (with its serial number)">📌 Pin to a day</button><button class="btn" data-a="ren">Rename</button><button class="btn del" data-a="del" title="Delete this matter (asks twice)">Delete</button><button class="btn primary" data-a="open">Open</button>';li.querySelector('.n').innerHTML=q?markHit(n,q):esc(n);
+    li.innerHTML='<button type="button" class="lrow" data-a="open"><span class="n"></span></button><button type="button" class="btn lm" data-a="more" aria-haspopup="menu">⋯</button>';
+    const row=li.querySelector('.lrow'),more=li.querySelector('.lm');row.title='Open '+n;more.title='Pin, share, rename or delete';more.setAttribute('aria-label','More for '+n);
+    li.querySelector('.n').innerHTML=q?markHit(n,q):esc(n);
     if(pp){const s=document.createElement('span');s.className='pinsr';s.title='Pinned for '+dayFmt(pd)+(pp.x.st?' · '+pp.x.st:'');s.textContent=pp.x.sr?'Sr. '+pp.x.sr:'📌';li.prepend(s)}
-    {const sm=document.createElement('small');sm.className='sy';const up=libUpd[n];
-      const syt=!folderM&&syncOn()?(!sy||(!sy.ok&&!sy.err)?'☁ not synced yet':sy.err?'☁ ⚠ not synced: '+sy.err:'☁ synced '+whenTxt(sy.ok)):folderM?'kept in the PC folder':'☁ Google Drive sync is off';
-      sm.textContent=(up?'Updated '+whenTxt(up):'Not updated yet')+'  ·  '+syt;if(sy&&sy.err&&!folderM)sm.classList.add('bad');li.append(sm)}
-    const ts=li.querySelector('[data-a=tosync]');if(ts)ts.onclick=()=>moveToSynced(n,ts);
-    if(fileHits.length){const ul=document.createElement('ul');ul.className='files';fileHits.slice(0,6).forEach(f=>{const l=document.createElement('li');l.innerHTML='PDF: '+markHit(f,q);ul.append(l)});li.append(ul)}
-    li.querySelector('[data-a=open]').onclick=async()=>{$('#libPanel').hidden=true;await openProject(libStore,n);
+    {const sm=document.createElement('span');sm.className='sy';const up=libUpd[n];sm.textContent=up?'Updated '+whenTxt(up):'';
+      if(!folderM&&syncOn()&&sy&&sy.err){sm.textContent='⚠ Not synced: '+sy.err;sm.classList.add('bad')}
+      if(sm.textContent)row.append(sm)}
+    fileHits.slice(0,4).forEach(f=>{const l=document.createElement('span');l.className='sy';l.innerHTML='PDF: '+markHit(f,q);row.append(l)});
+    row.onclick=async()=>{$('#libPanel').hidden=true;await openProject(libStore,n);
       if(fileHits.length){const d=P.docs.find(x=>x.file===fileHits[0]);if(d&&V().doc!==d.id)viewShow(V(),d.id)}};
-    li.querySelector('[data-a=ren]').onclick=()=>startRename(li,n);li.querySelector('[data-a=del]').onclick=()=>deleteMatter(libStore,n);
-    li.querySelector('[data-a=pin]').onclick=()=>dayPin(n);li.querySelector('[data-a=share]').onclick=()=>shareMatter(n);list.append(li)});
+    more.onclick=()=>popMenu(more,[...(folderM&&syncOn()?[{label:'☁ Move to synced storage',hint:'Copies it into this browser\'s storage, which syncs with Google Drive and the iPad',run:()=>moveToSynced(n,more)}]:[]),
+      {label:'📌 Pin to a day…',run:()=>dayPin(n)},{label:'📤 Share / Export…',run:()=>shareMatter(n)},{label:'✎ Rename…',run:()=>startRename(li,n)},{label:'🗑 Delete this matter…',hint:'You will be asked twice',run:()=>deleteMatter(libStore,n)}]);
+    list.append(li)});
 }
 $('#libQ').addEventListener('input',renderLibList);
 $('#libQ').addEventListener('keydown',e=>{if(e.key==='Enter'){const b=$('#projList [data-a=open]');if(b)b.click()}});
 async function moveToSynced(n,btn){
-  btn.disabled=true;btn.textContent='Copying…';
+  btn.disabled=true;btn.textContent='…';toast('Copying "'+n+'"…');
   try{let name=n;const have=await BrowserStore.list();if(have.includes(name))name=n+' (from PC)';let k=2;while(have.includes(name))name=n+' (from PC '+(k++)+')';
     const j=await FolderStore.readJson(n)||blankJson(name);await BrowserStore.create(name);
     for(const f of await FolderStore.files(n)){const b=await FolderStore.readFile(n,f);await BrowserStore.writeFile(name,f,b)}
@@ -4786,16 +4860,16 @@ async function moveToSynced(n,btn){
     libStore=BrowserStore;try{localStorage.setItem('xdesk:mode','browser')}catch(e){}
     $('#libPanel').hidden=true;await openProject(BrowserStore,name);requestSync(name,300);
     toast('"'+name+'" is now in synced storage and is being sent to Google Drive. The PC folder copy is untouched.');}
-  catch(e){console.error(e);toast('Could not copy that matter. Reconnect the folder and try again.');btn.disabled=false;btn.textContent='Move to synced storage'}
+  catch(e){console.error(e);toast('Could not copy that matter. Reconnect the folder and try again.');btn.disabled=false;btn.textContent='⋯'}
 }
 function startRename(li,old){
-  li.innerHTML='';const inp=document.createElement('input');inp.type='text';inp.value=old;inp.maxLength=100;inp.setAttribute('aria-label','New name for '+old);
+  li.innerHTML='';li.classList.add('rename');const inp=document.createElement('input');inp.type='text';inp.value=old;inp.maxLength=100;inp.setAttribute('aria-label','New name for '+old);
   const ok=document.createElement('button');ok.className='btn primary';ok.textContent='Rename';const no=document.createElement('button');no.className='btn';no.textContent='Cancel';
   li.append(inp,no,ok);inp.focus();inp.select();
   const go=async()=>{const nn=safeName(inp.value).replace(/\.+$/,'');if(!nn||nn===old){refreshLibrary();return}
     let names=[];try{names=await libStore.list()}catch(e){}if(names.some(x=>x.toLowerCase()===nn.toLowerCase()&&x!==old)){toast('A matter called "'+nn+'" already exists.');return}
     ok.disabled=true;ok.textContent='Renaming…';const isCur=proj&&proj.store===libStore&&proj.name===old;
-    try{if(isCur)await saveNow();await libStore.rename(old,nn);dayRename(old,nn);try{localStorage.setItem('xdesk:recent',JSON.stringify(recentNames().map(r=>r.name===old&&r.kind===libStore.kind?{name:nn,kind:r.kind}:r)))}catch(e){}
+    try{if(isCur)await saveNow();await libStore.rename(old,nn);dayRename(old,nn);await connRename(old,nn);try{localStorage.setItem('xdesk:recent',JSON.stringify(recentNames().map(r=>r.name===old&&r.kind===libStore.kind?{name:nn,kind:r.kind}:r)))}catch(e){}
       if(isCur){await openProject(libStore,nn);P.name=nn;touch()}toast('Renamed to "'+nn+'"')}
     catch(e){console.error(e);toast('Could not rename. Close any open files from that folder and try again.')}refreshLibrary()};
   ok.onclick=go;no.onclick=refreshLibrary;inp.addEventListener('keydown',e=>{if(e.key==='Enter')go();if(e.key==='Escape')refreshLibrary()});
@@ -4997,6 +5071,91 @@ async function openSample(){
   await openProject(s,'Sample matter');
 }
 
+/* ================= Connected matters (Dec 2026) =================
+   Each matter keeps its connections in its own worksheet ("conn": [{id, m: matter, t: connected|identical}]) and the
+   other matter keeps the same one back, so either opens the other and both sync like notes do.
+   CN.root is the matter you started from: its label stays on the strip while you move between its connected matters,
+   and every matter comes back at the page and sheet where you left it. */
+const CN={root:null,list:[],pos:{},open:false,via:false,busy:false,type:null,sel:null,names:[],files:{}};
+const connMine=()=>P&&!scratch()&&Array.isArray(P.conn)?P.conn:[];
+const CNT={connected:'🔗',identical:'≡'};
+function connOpened(name){if(scratch()){CN.root=null;CN.list=[]}else if(!CN.via||!CN.root){CN.root=name;CN.list=[]}CN.via=false;connPaint()}
+function connPaint(){
+  const btn=$('#cnBtn'),bar=$('#connbar');if(!btn)return;const on=!!(proj&&P&&!scratch());btn.hidden=!on;if(!on){bar.hidden=true;return}
+  const me=proj.name,mine=connMine();if(CN.root===me)CN.list=mine.slice();
+  const rows=[],put=(m,t,own)=>{const o=rows.find(r=>r.m===m);if(o){if(own){o.own=true;o.t=t}}else rows.push({m,t,own})};
+  if(CN.root)put(CN.root,null,false);CN.list.forEach(c=>put(c.m,c.t,false));put(me,null,false);mine.forEach(c=>put(c.m,c.t,true));
+  const others=rows.length-1,c=$('#cnCount');if(c.textContent!==String(others))c.textContent=others;c.hidden=!others;
+  btn.setAttribute('aria-expanded',String(CN.open));bar.hidden=!CN.open;bar.innerHTML='';if(!CN.open)return;
+  rows.forEach(r=>{const cur=r.m===me,d=document.createElement('div');d.className='cc'+(cur?' on':'')+(r.m===CN.root?' root':'');
+    const g=document.createElement('button');g.type='button';g.className='go';g.title=r.m+(cur?' (open now)':'\nTap to open');if(cur)g.setAttribute('aria-current','true');
+    g.innerHTML=(r.t?'<i aria-hidden="true" style="font-style:normal">'+CNT[r.t]+'</i>':'')+'<span>'+esc(r.m)+'</span>'+(cur?'<small>open</small>':r.t==='identical'?'<small>identical</small>':'');
+    g.onclick=()=>connOpen(r.m);d.append(g);
+    if(r.own&&!cur){const x=document.createElement('button');x.type='button';x.className='mo';x.textContent='⋯';x.title='Change or remove this connection';x.setAttribute('aria-label','Change or remove the connection with '+r.m);const ot=r.t==='identical'?'connected':'identical';
+      x.onclick=()=>popMenu(x,[{label:CNT[ot]+' Mark as '+ot+' matter',run:()=>connSet(r.m,ot)},{label:'✕ Remove this connection',hint:'Only the link between the two matters goes. Both files stay as they are.',run:()=>connSet(r.m,null)}]);d.append(x)}
+    bar.append(d)});
+  const a=document.createElement('button');a.type='button';a.className='btn';a.textContent='＋ Connect a matter';a.onclick=openConnect;bar.append(a);
+  const k=bar.querySelector('.cc.on');if(k&&bar.scrollWidth>bar.clientWidth)k.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+$('#cnBtn').onclick=()=>{CN.open=!CN.open;connPaint();setTimeout(()=>{try{views.forEach(relayoutIfNeeded);drawLinks()}catch(e){}},60)};
+async function connOpen(name){
+  if(CN.busy||!proj||proj.name===name)return;CN.busy=true;
+  try{
+    const names=await libStore.list();if(!names.includes(name)){toast('"'+name+'" is not in the Library on this device yet. It may still be syncing.');return}
+    const v=V(),d=v&&docById(v.doc);CN.pos[proj.name]={file:d&&d.file,page:v&&v.cur,sheet:curSheet,at:[deskPane.scrollLeft,deskPane.scrollTop]};
+    clearTimeout(saveT);if(!await saveNow()){toast('This matter could not be saved, so it was kept open.');return}
+    CN.via=true;CN.open=true;await openProject(libStore,name);
+    const s=CN.pos[name];if(s){if(P.sheets.some(x=>x.id===s.sheet))switchSheet(s.sheet);deskPane.scrollTo(s.at[0],s.at[1]);
+      const t=P.docs.find(x=>x.file===s.file);if(t){if(V().doc!==t.id)await viewShow(V(),t.id,{page:s.page,record:false});else if(s.page>1)goPageView(V(),s.page,{record:false})}}
+    try{renderDayBar()}catch(e){}
+  }catch(e){console.error(e);toast('Could not open "'+name+'".')}finally{CN.busy=false;CN.via=false}
+}
+/* change one matter's own list of connections, open or not */
+async function connEdit(n,fn){
+  if(proj&&proj.store===libStore&&proj.name===n&&P){const x=fn(P.conn||[]);if(canon(x)!==canon(P.conn||[])){P.conn=x;touch({hist:false})}return}
+  const j=await libStore.readJson(n);if(!j)return;const x=fn(j.conn||[]);if(canon(x)===canon(j.conn||[]))return;
+  j.conn=x;j.updated=new Date().toISOString();await libStore.writeJson(n,j);if(libStore===BrowserStore&&syncOn()){unsentAdd(n);requestSync(n,1500)}
+}
+const connPut=(m,t)=>l=>[...l.filter(c=>c.m!==m),...(t?[{id:'cn-'+m.toLowerCase(),m,t}]:[])];
+async function connSet(other,t){
+  const me=proj&&proj.name;if(!me||scratch()||other===me)return;
+  try{await connEdit(other,connPut(me,t));await connEdit(me,connPut(other,t));CN.open=true;connPaint();
+    toast(t?'"'+other+'" added as '+(t==='identical'?'an identical':'a connected')+' matter.':'Connection with "'+other+'" removed. Both files are untouched.')}
+  catch(e){console.error(e);toast('Could not save the connection. Try again.')}
+}
+/* a matter was renamed (or, with b null, deleted): put it right wherever it is connected */
+async function connRename(a,b){
+  let names=[];try{names=await libStore.list()}catch(e){}
+  if(CN.root===a)CN.root=b;CN.list=CN.list.filter(c=>c.m!==a);if(b&&CN.pos[a])CN.pos[b]=CN.pos[a];delete CN.pos[a];
+  for(const n of names){try{await connEdit(n,l=>{const c=l.find(x=>x.m===a);return !c?l:b?connPut(b,c.t)(l.filter(x=>x!==c)):l.filter(x=>x!==c)})}catch(e){console.warn('conn',n,e)}}
+  connPaint();
+}
+/* choosing the matter to connect: kind first, then the Library with a search box, then Add */
+const connKey=t=>String(t).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu,' ').trim();
+async function openConnect(){
+  if(!P||scratch()){toast('Save this matter first, then connect another to it.');return}
+  CN.type=null;CN.sel=null;$('#cnQ').value='';$('#cnTo').textContent='To: '+proj.name;$('#cnPick').hidden=true;
+  document.querySelectorAll('.cnseg .btn').forEach(b=>b.setAttribute('aria-pressed','false'));openPanel('cnPanel');
+  try{CN.names=await libStore.list()}catch(e){CN.names=[]}CN.files={};connList();
+  for(const n of CN.names){try{CN.files[n]=await libStore.files(n)}catch(e){}}if($('#cnQ').value.trim())connList();
+}
+document.querySelectorAll('.cnseg .btn').forEach(b=>b.onclick=()=>{CN.type=b.dataset.t;document.querySelectorAll('.cnseg .btn').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  $('#cnPick').hidden=false;connList();if(!NP_TOUCH)$('#cnQ').focus()});
+$('#cnQ').addEventListener('input',()=>{CN.sel=null;connList()});
+$('#cnQ').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')$('#cnPanel').hidden=true;if(e.key==='Enter'){const a=$('#cnList .btn.primary');if(a)a.click();else{const l=$('#cnList li[data-m]');if(l)l.click()}}});
+function connList(){
+  const ul=$('#cnList'),w=connKey($('#cnQ').value).split(' ').filter(Boolean),me=proj&&proj.name,top=ul.scrollTop;ul.innerHTML='';
+  const hit=t=>{const k=connKey(t);return w.every(x=>/^\d+$/.test(x)?k.split(' ').some(y=>y.startsWith(x)):k.includes(x))};
+  const rows=CN.names.filter(n=>n!==me).map(n=>({n,f:w.length&&!hit(n)?(CN.files[n]||[]).find(hit):null,ok:!w.length||hit(n)})).filter(r=>r.ok||r.f);
+  if(!rows.length){const li=document.createElement('li');li.className='empty';li.textContent=w.length?'No matter found for this.':'There is no other matter in the Library.';ul.append(li);return}
+  rows.forEach(r=>{const li=document.createElement('li');li.dataset.m=r.n;const s=document.createElement('span');s.className='n';s.textContent=r.n;li.append(s);const have=connMine().find(c=>c.m===r.n);
+    if(have||r.f){const m=document.createElement('small');m.textContent=have?(have.t==='identical'?'≡ identical':'🔗 connected'):'PDF: '+r.f;li.append(m)}
+    if(CN.sel===r.n){li.className='sel';const same=have&&have.t===CN.type,b=document.createElement('button');b.className='btn primary';b.disabled=!!same;
+      b.textContent=same?'Already added':'＋ Add as '+CN.type+' matter';b.onclick=async e=>{e.stopPropagation();b.disabled=true;$('#cnPanel').hidden=true;await connSet(r.n,CN.type)};li.append(b)}
+    li.onclick=()=>{if(CN.sel===r.n)return;CN.sel=r.n;connList()};ul.append(li)});
+  ul.scrollTop=top;
+}
+
 /* ================= deleting PDFs and matters: always asked twice ================= */
 let dlResolve=null;
 function askDelete(o){
@@ -5046,6 +5205,7 @@ async function deleteMatter(store,name){
   try{
     const wasOpen=proj&&proj.store===store&&proj.name===name;
     await store.delMatter(name);
+    if(store===libStore)await connRename(name,null);
     try{localStorage.setItem('xdesk:recent',JSON.stringify(recentNames().filter(r=>!(r.name===name&&r.kind===store.kind))))}catch(e){}
     if(synced){await addPendingDel('matters',name);requestSync(null,300)}
     if(wasOpen){saveT=null;clearTimeout(saveT);await openUntitled(true)}
@@ -5140,7 +5300,7 @@ let ownWrite=false;const syncOwn=fn=>{ownWrite=true;try{return fn()}finally{ownW
 const CH=2621440; /* 2.5 MB pieces */
 
 /* ---- three-way merge: keeps changes made on both devices, item by item ---- */
-const WSKEYS=['docs','items','links','marks','ink','sheets','pins'];
+const WSKEYS=['docs','items','links','marks','ink','sheets','pins','conn'];
 /* compare content, not the order fields happen to be written in */
 function canon(x){if(Array.isArray(x))return '['+x.map(canon).join(',')+']';if(x&&typeof x==='object')return '{'+Object.keys(x).filter(k=>x[k]!==undefined&&k!=='missing').sort().map(k=>JSON.stringify(k)+':'+canon(x[k])).join(',')+'}';return JSON.stringify(x)}
 function stableWs(j){if(!j)return '';const o={};WSKEYS.forEach(k=>o[k]=(Array.isArray(j[k])?[...j[k]]:[]).sort((a,b)=>String(a&&a.id)<String(b&&b.id)?-1:1));if(Array.isArray(j.sheets))o.sheetOrder=j.sheets.map(x=>x&&x.id);o.hiddenFiles=Array.isArray(j.hiddenFiles)?[...j.hiddenFiles].sort():[];o.deletedFiles=Array.isArray(j.deletedFiles)?[...j.deletedFiles].sort():[];return canon(o)}
@@ -5157,7 +5317,10 @@ function mergeList(B,L,R,preferR){
 }
 function mergeSet(B,L,R){const b=new Set(B||[]),l=new Set(L||[]),r=new Set(R||[]),out=new Set();[...l,...r].forEach(x=>{const a=l.has(x),c=r.has(x);if((a&&c)||(a&&!b.has(x))||(c&&!b.has(x)))out.add(x)});return [...out]}
 function merge3(B,L,R){
-  B=B||{};const preferR=(Date.parse(R.updated)||0)>(Date.parse(L.updated)||0);
+  B=B||{};
+  /* a device still on an older version saves a matter without its connections: that is not a removal */
+  if(R.conn===undefined)R=Object.assign({},R,{conn:B.conn});if(L.conn===undefined)L=Object.assign({},L,{conn:B.conn});
+  const preferR=(Date.parse(R.updated)||0)>(Date.parse(L.updated)||0);
   const M=Object.assign({},preferR?R:L);WSKEYS.forEach(k=>M[k]=mergeList(B[k],L[k],R[k],preferR));M.hiddenFiles=mergeSet(B.hiddenFiles,L.hiddenFiles,R.hiddenFiles);M.deletedFiles=mergeSet(B.deletedFiles,L.deletedFiles,R.deletedFiles);
   {const dl=new Set(M.deletedFiles);const gone=new Set(M.docs.filter(d=>dl.has(d.file)).map(d=>d.id));if(gone.size){M.docs=M.docs.filter(d=>!gone.has(d.id));M.items=M.items.filter(i=>!(i.type==='excerpt'&&i.anchor&&gone.has(i.anchor.doc)));M.items.forEach(i=>{if(i.anchor&&gone.has(i.anchor.doc))delete i.anchor});M.marks=M.marks.filter(m=>!(m.anchor&&gone.has(m.anchor.doc)));M.ink=M.ink.filter(k=>!gone.has(k.doc))}}
   /* the same PDF added on both devices: keep one, point everything at it */
@@ -5228,7 +5391,7 @@ function applyRemote(M){
   views.forEach(v=>{if(v.doc&&!docById(v.doc)){v.doc=null;v.pages=[]}});
   views.forEach(v=>{if(!v.doc){if(P.docs[0])viewShow(v,P.docs[0].id,{record:false});else emptyDocMsg(v)}else relayoutIfNeeded(v)});
   active=V()?V().doc:null;renderTabs();renderItems();drawMarks();updateNav();deskPane.scrollTo(sc[0],sc[1]);
-  lastSnap=snap();setStatus(savedLabel());
+  lastSnap=snap();setStatus(savedLabel());connPaint();
 }
 async function syncMatter(name,R,quiet,goneRemote){
   const st=await getSt(name),baseS=await getBase(name),base=baseS?JSON.parse(baseS):null,open=isOpenLocal(name);
